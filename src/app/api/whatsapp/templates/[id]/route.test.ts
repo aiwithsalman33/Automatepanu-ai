@@ -174,6 +174,16 @@ describe('template lifecycle role gate (GHSA-m4fx-g6pr-hrw8)', () => {
   })
 })
 
+describe('DELETE of a template Meta already deleted', () => {
+  it('removes the local row without asking Meta to delete it again', async () => {
+    templateRow = { ...TEMPLATE, status: 'PENDING_DELETION' }
+    const res = await DELETE(new Request('http://localhost/t'), { params })
+    expect(res.status).toBe(200)
+    expect(meta.deleteMessageTemplate).not.toHaveBeenCalled()
+    expect(templateDeletes).toBe(1)
+  })
+})
+
 describe('template lifecycle rate limit', () => {
   it('answers 429 before calling Meta once the per-user budget is spent', async () => {
     for (let i = 0; i < 30; i++) {

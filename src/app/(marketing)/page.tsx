@@ -178,7 +178,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 4. Logo marquee (placeholders) */}
+      {/* 4. Logo marquee (customer logos) */}
       <LogoMarquee
         title={t('logos.title')}
         logos={LOGOS}

@@ -1,19 +1,40 @@
 /**
- * "Trusted by growing teams" strip.
+ * "Trusted by growing teams" strip — real customer logos.
  *
- * PLACEHOLDERS — these are NOT customers. Replace each entry with a real
- * customer (with their permission) by setting `name` and `src` (an SVG or
- * PNG under public/brand/customers/). Never invent customer names.
+ * Files live in public/brand/customers/ (trimmed, resized to 160px tall,
+ * WebP). Add a customer only with their permission; never invent names.
  */
 export interface MarketingLogo {
   name: string;
   /** null renders a neutral placeholder tile. */
   src: string | null;
   placeholder: boolean;
+  /**
+   * Tile colour behind the logo, for logos drawn for a dark background
+   * (e.g. white lettering on transparent) that vanish on the white strip.
+   */
+  background?: string;
 }
 
-export const LOGOS: MarketingLogo[] = Array.from({ length: 8 }, (_, i) => ({
-  name: `Your logo ${i + 1}`,
-  src: null,
-  placeholder: true,
-}));
+const customer = (
+  name: string,
+  file: string,
+  background?: string,
+): MarketingLogo => ({
+  name,
+  src: `/brand/customers/${file}`,
+  placeholder: false,
+  ...(background ? { background } : {}),
+});
+
+export const LOGOS: MarketingLogo[] = [
+  customer('Prexal DigiAI', 'prexal-digiai.webp'),
+  customer('GoNex Labs', 'gonex-labs.webp'),
+  customer('AK Sports Zone', 'ak-zone.webp', '#0d2a6e'),
+  customer('Right Brains', 'right-brains.webp'),
+  customer('Game On Solution', 'game-on-solution.webp'),
+  customer('AIDA Digital Services', 'aida-digital-services.webp'),
+  customer('One O One Turf', 'one-o-one-turf.webp'),
+  customer('SPM Consultancy', 'spm-consultancy.webp'),
+  customer('Sitara', 'sitara.webp'),
+];

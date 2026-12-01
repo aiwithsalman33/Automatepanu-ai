@@ -265,7 +265,7 @@ export async function DELETE(
 
     const { data: existing, error: lookupErr } = await supabase
       .from('message_templates')
-      .select('id, name, meta_template_id')
+      .select('id, name, status, meta_template_id')
       .eq('id', id)
       .eq('account_id', accountId)
       .maybeSingle()
@@ -273,7 +273,12 @@ export async function DELETE(
       return NextResponse.json({ error: t('templates.notFound') }, { status: 404 })
     }
 
-    if (existing.meta_template_id && !isDryRun()) {
+    // A row Meta already reported as deleted (webhook DELETED event →
+    // PENDING_DELETION) only needs the local cleanup. Asking Meta to
+    // delete it again fails with "Invalid parameter".
+    const alreadyDeletedOnMeta = existing.status === 'PENDING_DELETION'
+
+    if (existing.meta_template_id && !alreadyDeletedOnMeta && !isDryRun()) {
       const { data: config, error: configError } = await supabase
         .from('whatsapp_config')
         .select('*')

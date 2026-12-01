@@ -6,6 +6,7 @@ import {
   toErrorResponse,
 } from '@/lib/auth/account'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { META_DELETED_TEMPLATE_STATUSES } from '@/lib/whatsapp/meta-api'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import type { TemplateButton, TemplateSampleValues } from '@/types'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
@@ -24,6 +25,12 @@ const t = getT('Api')
  *
  * Locally-created templates (no Meta counterpart) are NOT deleted —
  * they remain visible so the user can notice drift and clean up.
+ *
+ * Rows that WERE on Meta (meta_template_id set) but are no longer in
+ * Meta's list — or that Meta now reports as DELETED / PENDING_DELETION —
+ * are removed locally: the template was deleted in WhatsApp Manager, so
+ * keeping it here only leaves a row that can't be sent or deleted.
+ * Pruning only runs when the full list was fetched (not truncated).
  */
 
 const META_API_VERSION = 'v21.0'
@@ -204,9 +211,18 @@ export async function POST() {
 
     let inserted = 0
     let updated = 0
+    let removed = 0
     const errors: { name: string; language: string; message: string }[] = []
+    const truncated = pageCount >= PAGE_CAP && nextUrl !== null
 
-    for (const t of metaTemplates) {
+    // Templates deleted in WhatsApp Manager can linger in Meta's list
+    // as DELETED / PENDING_DELETION. Don't import them; treat them as gone.
+    const liveTemplates = metaTemplates.filter(
+      (mt) => !META_DELETED_TEMPLATE_STATUSES.has((mt.status ?? '').toUpperCase()),
+    )
+    const liveMetaIds = new Set(liveTemplates.map((mt) => mt.id))
+
+    for (const t of liveTemplates) {
       const body = (t.components ?? []).find((c) => c.type === 'BODY')
       const header = (t.components ?? []).find((c) => c.type === 'HEADER')
       const footer = (t.components ?? []).find((c) => c.type === 'FOOTER')
@@ -294,13 +310,44 @@ export async function POST() {
       }
     }
 
+    if (!truncated) {
+      const { data: synced, error: listErr } = await supabase
+        .from('message_templates')
+        .select('id, meta_template_id')
+        .eq('account_id', accountId)
+        .not('meta_template_id', 'is', null)
+      if (listErr) {
+        errors.push({ name: '*', language: '*', message: listErr.message })
+      } else {
+        const stale = (
+          (synced ?? []) as { id: string; meta_template_id?: string | null }[]
+        ).filter((r) => r.meta_template_id && !liveMetaIds.has(r.meta_template_id))
+        if (stale.length) {
+          const { error: delErr } = await supabase
+            .from('message_templates')
+            .delete()
+            .eq('account_id', accountId)
+            .in(
+              'id',
+              stale.map((r) => r.id),
+            )
+          if (delErr) {
+            errors.push({ name: '*', language: '*', message: delErr.message })
+          } else {
+            removed = stale.length
+          }
+        }
+      }
+    }
+
     return NextResponse.json({
       success: errors.length === 0,
-      total: metaTemplates.length,
+      total: liveTemplates.length,
       inserted,
       updated,
+      removed,
       errors,
-      truncated: pageCount >= PAGE_CAP && nextUrl !== null,
+      truncated,
     })
   } catch (error) {
     // Auth failures map to 401/403 rather than being folded into the

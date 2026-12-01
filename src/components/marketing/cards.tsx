@@ -133,15 +133,25 @@ export function LogoMarquee({
             <li
               key={i}
               aria-hidden={i >= logos.length}
-              className="flex h-12 w-40 items-center justify-center"
+              className="flex h-16 w-44 shrink-0 items-center justify-center"
             >
               {logo.src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={logo.src}
-                  alt={logo.name}
-                  className="max-h-10 w-auto opacity-70 grayscale"
-                />
+                <span
+                  className={`flex h-full w-full items-center justify-center ${
+                    logo.background ? 'rounded-xl px-3 py-2' : ''
+                  }`}
+                  style={logo.background ? { backgroundColor: logo.background } : undefined}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logo.src}
+                    alt={i >= logos.length ? '' : logo.name}
+                    title={logo.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-h-12 max-w-full object-contain"
+                  />
+                </span>
               ) : (
                 <span
                   title={placeholderLabel}
