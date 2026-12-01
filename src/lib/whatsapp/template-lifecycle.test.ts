@@ -221,4 +221,35 @@ describe('deleteMessageTemplate', () => {
       }),
     ).rejects.toThrow(/boom/);
   });
+
+  it('treats "Invalid parameter" as done when the template no longer exists on Meta', async () => {
+    // Deleted in WhatsApp Manager first: Meta answers the DELETE with a
+    // 400 (#100) and the follow-up lookup says the object is gone.
+    fetchMock
+      .mockResolvedValueOnce(
+        errorResponse(400, { error: { message: 'Invalid parameter', code: 100 } }),
+      )
+      .mockResolvedValueOnce(
+        errorResponse(400, {
+          error: { message: 'Unsupported get request.', code: 100, error_subcode: 33 },
+        }),
+      );
+    await expect(
+      deleteMessageTemplate({ wabaId: 'W', accessToken: 't', name: 'x', metaTemplateId: 'y' }),
+    ).resolves.toBeUndefined();
+    const [lookupUrl, lookupInit] = fetchMock.mock.calls[1];
+    expect(lookupUrl).toContain('/y?fields=id,status');
+    expect(lookupInit.method ?? 'GET').toBe('GET');
+  });
+
+  it('still throws "Invalid parameter" when the template does exist on Meta', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        errorResponse(400, { error: { message: 'Invalid parameter', code: 100 } }),
+      )
+      .mockResolvedValueOnce(okResponse({ id: 'y', status: 'APPROVED' }));
+    await expect(
+      deleteMessageTemplate({ wabaId: 'W', accessToken: 't', name: 'x', metaTemplateId: 'y' }),
+    ).rejects.toThrow(/Invalid parameter/);
+  });
 });

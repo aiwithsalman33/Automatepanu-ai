@@ -814,7 +814,55 @@ export async function deleteMessageTemplate(
   // side, and we still want the local row removed.
   if (response.status === 404) return
   if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
+    const err = await readMetaError(response, `Meta API error: ${response.status}`)
+    // A template already deleted in WhatsApp Manager does not come back
+    // as a 404: Meta answers 400 "(#100) Invalid parameter". Ask Meta
+    // whether the template still exists; if it doesn't, the delete has
+    // already happened and the caller should drop the local row.
+    if (metaTemplateId) {
+      const exists = await messageTemplateExistsOnMeta({ metaTemplateId, accessToken })
+      if (exists === false) return
+    }
+    throw err
+  }
+}
+
+/** Meta statuses that mean the template is gone (or going) on Meta's side. */
+export const META_DELETED_TEMPLATE_STATUSES: ReadonlySet<string> = new Set([
+  'DELETED',
+  'PENDING_DELETION',
+])
+
+/**
+ * Look a template up by its Meta id.
+ *
+ * - `true`  — it exists and is not deleted / pending deletion
+ * - `false` — Meta says the object no longer exists, or it is deleted
+ * - `null`  — we couldn't tell (auth error, network failure, …); callers
+ *             must not assume it's gone.
+ */
+export async function messageTemplateExistsOnMeta(args: {
+  metaTemplateId: string
+  accessToken: string
+}): Promise<boolean | null> {
+  const { metaTemplateId, accessToken } = args
+  try {
+    const response = await fetch(
+      `${META_API_BASE}/${encodeURIComponent(metaTemplateId)}?fields=id,status`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    )
+    if (response.status === 404) return false
+    if (response.ok) {
+      const data = (await response.json().catch(() => ({}))) as { status?: string }
+      const status = (data.status ?? '').toUpperCase()
+      return !META_DELETED_TEMPLATE_STATUSES.has(status)
+    }
+    const err = await readMetaError(response, `Meta API error: ${response.status}`)
+    // (#100) with subcode 33: "Object with ID … does not exist".
+    if (err.code === 100) return false
+    return null
+  } catch {
+    return null
   }
 }
 

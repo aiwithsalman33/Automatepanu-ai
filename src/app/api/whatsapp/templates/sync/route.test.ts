@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const templateUpdates: { patch: Record<string, unknown>; id: unknown }[] = []
 const templateInserts: Record<string, unknown>[] = []
-let localTemplates: { id: string }[] = []
+const templateDeletes: unknown[][] = []
+let localTemplates: { id: string; meta_template_id?: string | null }[] = []
 
 function makeSupabaseMock() {
   function builder(table: string) {
     const filters: [string, unknown][] = []
     let pendingUpdate: Record<string, unknown> | null = null
+    let pendingDelete = false
 
     const result = () => {
       switch (table) {
@@ -29,7 +31,15 @@ function makeSupabaseMock() {
 
     const b: Record<string, unknown> = {}
     const chain = () => b
-    for (const m of ['select', 'order', 'limit']) b[m] = vi.fn(chain)
+    for (const m of ['select', 'order', 'limit', 'not']) b[m] = vi.fn(chain)
+    b.delete = vi.fn(() => {
+      pendingDelete = true
+      return b
+    })
+    b.in = vi.fn((_column: string, values: unknown[]) => {
+      if (pendingDelete && table === 'message_templates') templateDeletes.push(values)
+      return b
+    })
     b.eq = vi.fn((column: string, value: unknown) => {
       filters.push([column, value])
       if (pendingUpdate && column === 'id') {
@@ -55,7 +65,11 @@ function makeSupabaseMock() {
       return result()
     })
     b.then = (resolve: (v: unknown) => unknown) =>
-      resolve(pendingUpdate || table !== 'message_templates' ? { data: null, error: null } : result())
+      resolve(
+        pendingUpdate || pendingDelete || table !== 'message_templates'
+          ? { data: null, error: null }
+          : result(),
+      )
     return b
   }
 
@@ -95,6 +109,7 @@ beforeEach(() => {
   __resetRateLimitForTests()
   templateUpdates.length = 0
   templateInserts.length = 0
+  templateDeletes.length = 0
   localTemplates = []
   supabaseMock = makeSupabaseMock()
   vi.stubGlobal(
@@ -145,5 +160,59 @@ describe('POST /api/whatsapp/templates/sync', () => {
 
     expect(body).toMatchObject({ success: true, updated: 1, errors: [] })
     expect(templateUpdates[0].id).toBe('newest')
+  })
+
+  it('removes local rows whose template was deleted in WhatsApp Manager', async () => {
+    localTemplates = [
+      { id: 'kept', meta_template_id: 'meta-1' },
+      { id: 'gone', meta_template_id: 'meta-deleted' },
+      { id: 'draft', meta_template_id: null },
+    ]
+
+    const body = await (await POST()).json()
+
+    expect(body).toMatchObject({ success: true, removed: 1 })
+    expect(templateDeletes).toEqual([['gone']])
+  })
+
+  it('does not import templates Meta reports as DELETED, and prunes their rows', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              data: [META_TEMPLATE, { ...META_TEMPLATE, id: 'meta-2', name: 'old', status: 'DELETED' }],
+            }),
+            { status: 200 },
+          ),
+      ),
+    )
+    localTemplates = [{ id: 'old-row', meta_template_id: 'meta-2' }]
+
+    const body = await (await POST()).json()
+
+    expect(body).toMatchObject({ total: 1, removed: 1 })
+    expect(templateInserts.map((r) => r.name)).not.toContain('old')
+    expect(templateDeletes).toEqual([['old-row']])
+  })
+
+  it('does not prune anything when the Meta list was truncated', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ data: [META_TEMPLATE], paging: { next: 'https://graph.example/next' } }),
+            { status: 200 },
+          ),
+      ),
+    )
+    localTemplates = [{ id: 'gone', meta_template_id: 'meta-deleted' }]
+
+    const body = await (await POST()).json()
+
+    expect(body.truncated).toBe(true)
+    expect(templateDeletes).toEqual([])
   })
 })
