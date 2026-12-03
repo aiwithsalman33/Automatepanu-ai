@@ -47,6 +47,11 @@ export interface AutomationContext {
   agent_id?: string
   /** Button / list-row id the customer tapped, for interactive_reply. */
   interactive_reply_id?: string
+  /** meta_lead_received: the captured lead and where it came from. */
+  lead_id?: string
+  form_id?: string
+  campaign_id?: string
+  ad_id?: string
 }
 
 export interface DispatchInput {

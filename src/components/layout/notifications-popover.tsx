@@ -4,12 +4,13 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { Bell, CheckCheck, UserPlus } from "lucide-react";
+import { Bell, CheckCheck, Magnet, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
+import { notificationHref } from "@/lib/notifications/display";
 import type { Notification } from "@/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 const LIMIT = 8;
 const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   conversation_assigned: UserPlus,
+  lead_received: Magnet,
 };
 
 /**
@@ -84,7 +86,8 @@ export function NotificationsPopover({ unread }: { unread: number }) {
   const openItem = (n: Notification) => {
     if (!n.read_at) void markRead(n.id);
     setOpen(false);
-    if (n.conversation_id) router.push(`/inbox?c=${n.conversation_id}`);
+    const href = notificationHref(n);
+    if (href) router.push(href);
   };
 
   return (
@@ -148,7 +151,9 @@ export function NotificationsPopover({ unread }: { unread: number }) {
                         <Icon className="size-4" aria-hidden />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-foreground">{n.title}</span>
+                        <span className="block text-sm font-medium text-foreground">
+                          {n.type === "lead_received" ? tn("leadReceived", { name: n.title }) : n.title}
+                        </span>
                         {n.body ? (
                           <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{n.body}</span>
                         ) : null}

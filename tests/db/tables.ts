@@ -678,6 +678,55 @@ export const TABLES: TableSpec[] = [
       leads: 1,
     }),
   },
+  // Lead capture (0011). Same shape: members read, writes service-only
+  // (agents change status/assignee through /api/leads, scoped by
+  // account_id). Raw webhook events are admin-only.
+  {
+    table: 'meta_lead_forms',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      page_id: `${Math.floor(Math.random() * 1e15)}`,
+      form_id: `${Math.floor(Math.random() * 1e15)}`,
+      name: 'Kitchen enquiry',
+    }),
+  },
+  {
+    table: 'meta_leads',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      leadgen_id: `${Math.floor(Math.random() * 1e15)}`,
+      created_time: new Date().toISOString(),
+      full_name: 'isolationmarker lead',
+      phone: '+919800000000',
+    }),
+  },
+  {
+    table: 'meta_lead_events',
+    pk: 'id',
+    read: 'admin',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    blindColumn: 'received_at',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      leadgen_id: `${Math.floor(Math.random() * 1e15)}`,
+      status: 'received',
+    }),
+  },
   {
     table: 'notifications',
     pk: 'id',

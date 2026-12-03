@@ -49,6 +49,7 @@ it. Grant the minimum.
 | `contacts:write`     | Create and update contacts               |
 | `conversations:read` | List and read conversations              |
 | `broadcasts:send`    | Launch broadcast campaigns               |
+| `leads:read`         | List Meta lead-form leads                |
 | `webhooks:manage`    | Register and manage outbound webhooks    |
 
 A key with **no scopes** still authenticates and can call
@@ -194,6 +195,44 @@ or phone) and `?tag=<tagId>`.
 }
 ```
 
+### `GET /api/v1/leads`
+
+List leads captured from Meta Lead Ads forms, newest first. Scope:
+`leads:read`. Paginated (see [Pagination](#pagination); `limit` up to
+100). Optional filters:
+
+| Param         | Meaning                                                      |
+| ------------- | ------------------------------------------------------------ |
+| `search`      | Matches name, email or phone                                 |
+| `status`      | Comma-separated: `new`, `contacted`, `qualified`, `unqualified`, `converted`, `lost` |
+| `form_id`     | Only leads from this Meta form                               |
+| `campaign_id` | Only leads from this campaign                                |
+| `from`, `to`  | `YYYY-MM-DD`, inclusive, by when the person submitted (UTC)  |
+
+`phone` is E.164 when it could be parsed (numbers without a country
+code get `META_LEADS_DEFAULT_COUNTRY_CODE`, default `91`); otherwise it
+is `null` and the typed value is in `phone_raw`. `answers` holds form
+questions that aren't mapped to a contact field.
+
+```json
+{
+  "data": [
+    {
+      "id": "…", "leadgen_id": "1234567890", "created_time": "…",
+      "status": "new", "name": "Priya Sharma", "email": "priya@example.com",
+      "phone": "+919876543210", "phone_raw": null, "city": "Pune",
+      "answers": [{ "key": "budget", "label": "Budget?", "value": "5-10L" }],
+      "contact_id": "…", "page_id": "…", "form_id": "…",
+      "form_name": "Kitchen enquiry", "campaign_id": "…",
+      "campaign_name": "Kitchen – Pune", "adset_id": "…", "adset_name": "…",
+      "ad_id": "…", "ad_name": "…", "platform": "fb", "is_organic": false,
+      "source": "webhook"
+    }
+  ],
+  "meta": { "next_cursor": null }
+}
+```
+
 ### `POST /api/v1/contacts`
 
 Create a contact. Scope: `contacts:write`. `phone` (E.164, leading `+`
@@ -311,6 +350,7 @@ things happen in your account.
 | `message.received`       | An inbound message arrives from a contact         |
 | `message.status_updated` | A message you sent changed delivery status        |
 | `conversation.created`   | A new conversation is opened for a contact (by an inbound message or `POST /api/v1/messages`) |
+| `lead.created`           | A new Meta Lead Ads lead is captured (once per lead; `data` has `lead_id`, `contact_id`, `contact_created`, form, campaign/ad ids, `name`, `email`, `phone`, `city`, `answers`) |
 
 ### Managing endpoints
 

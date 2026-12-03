@@ -97,6 +97,7 @@ export const APP_SURFACE_PREFIXES = [
   "/pipelines",
   "/broadcasts",
   "/ads",
+  "/leads",
   "/automations",
   "/flows",
   "/agents",

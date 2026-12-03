@@ -24,6 +24,7 @@ import { ActivityFeed } from '@/components/dashboard/activity-feed'
 import { AttentionRow } from '@/components/dashboard/attention-row'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
 import { KpiRow } from '@/components/dashboard/kpi-row'
+import { LeadsCard } from '@/components/dashboard/leads-card'
 import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
 import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
@@ -171,6 +172,7 @@ function DashboardPageInner() {
             <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 xl:flex xl:flex-col *:data-[slot=card]:h-auto">
               <PipelineCard data={data} currency={defaultCurrency} />
               <CampaignsCard data={data} compact />
+              <LeadsCard />
               <div className="flex flex-1 flex-col md:col-span-2 xl:col-span-1 *:data-[slot=card]:h-auto *:data-[slot=card]:flex-1">
                 <TeamCard data={data} now={now} />
               </div>

@@ -354,6 +354,15 @@
           "unavailable": "Status unknown",
           "not_connected": "Not connected"
         }
+      },
+      "leads": {
+        "title": "Meta leads",
+        "viewAll": "View all",
+        "last7": "in the last 7 days",
+        "vsPrevious": "{change} vs previous 7 days",
+        "noChange": "No change vs previous 7 days",
+        "awaiting": "{count, plural, one {# lead is} other {# leads are}} still New",
+        "empty": "No leads yet. New ones appear here as soon as someone fills in your form."
       }
     }
   },
@@ -1300,7 +1309,7 @@
         },
         "new_contact_created": {
           "label": "New Contact Created",
-          "hint": "When a contact is auto-created from an incoming message"
+          "hint": "When a contact is auto-created from an incoming message or a Meta lead"
         },
         "conversation_assigned": {
           "label": "Conversation Assigned",
@@ -1313,6 +1322,10 @@
         "time_based": {
           "label": "Time-Based",
           "hint": "On a recurring schedule"
+        },
+        "meta_lead_received": {
+          "label": "Meta Lead Received",
+          "hint": "Someone submits one of your Meta Lead Ads forms"
         }
       },
       "trigger": "Trigger",
@@ -2396,6 +2409,28 @@
         "needs_attention": "Needs attention",
         "broken": "Broken",
         "unavailable": "Status unknown"
+      },
+      "leadFields": {
+        "title": "Lead form fields",
+        "description": "Choose where each question of your lead forms is saved in the CRM.",
+        "empty": "Your forms appear here after their first lead, or within 15 minutes of picking a Page.",
+        "questions": "{count, plural, one {# question} other {# questions}}",
+        "noQuestions": "Meta didn’t return any questions for this form.",
+        "targetFor": "Where to save “{question}”",
+        "targets": {
+          "name": "Full name",
+          "first_name": "First name",
+          "last_name": "Last name",
+          "email": "Email",
+          "phone": "Phone",
+          "city": "City",
+          "custom": "Custom answer",
+          "ignore": "Don’t save"
+        },
+        "appliesToNew": "Applies to new leads.",
+        "save": "Save fields",
+        "saved": "Fields saved.",
+        "saveFailed": "Couldn’t save the fields."
       }
     }
   },
@@ -2508,7 +2543,8 @@
     "groupToday": "Today",
     "groupEarlier": "Earlier",
     "allCaughtUp": "You are all caught up",
-    "loadFailed": "Could not load notifications"
+    "loadFailed": "Could not load notifications",
+    "leadReceived": "New lead: {name}"
   },
   "Agents": {
     "title": "AI Agents",
@@ -3139,6 +3175,13 @@
         "unknown": "Meta refused the request. Try again, or reconnect Meta."
       },
       "invalidReportQuery": "That report filter isn’t valid. Pick a date range of up to 400 days."
+    },
+    "leads": {
+      "invalidQuery": "That filter isn’t valid.",
+      "invalidBody": "That request isn’t valid.",
+      "notAMember": "That person isn’t a member of this workspace.",
+      "notFound": "Lead not found.",
+      "noPages": "Pick a Facebook Page for lead capture in Settings → Meta Ads & Leads first."
     }
   },
   "Marketing": {
@@ -3527,7 +3570,8 @@
       "settings": "Settings",
       "notifications": "Alerts",
       "more": "More",
-      "ads": "Ads"
+      "ads": "Ads",
+      "leads": "Leads"
     },
     "title": {
       "home": "Home",
@@ -3540,7 +3584,8 @@
       "aiAgent": "AI Agent",
       "notifications": "Notifications",
       "settings": "Settings",
-      "ads": "Ads"
+      "ads": "Ads",
+      "leads": "Leads"
     },
     "primaryNav": "Main",
     "mobileNav": "Main (mobile)",
@@ -3680,10 +3725,119 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "leads": "Leads",
-        "cpl": "Cost per lead"
+        "cpl": "Cost per lead",
+        "quality": "Lead quality"
       },
       "total": "Total ({count})",
-      "unnamed": "Unnamed ({id})"
+      "unnamed": "Unnamed ({id})",
+      "qualityValue": "{rate} ({qualified} of {crm})"
+    }
+  },
+  "Leads": {
+    "subtitle": "People who filled in your Meta Lead Ads forms.",
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "qualified": "Qualified",
+      "unqualified": "Unqualified",
+      "converted": "Converted",
+      "lost": "Lost"
+    },
+    "source": {
+      "webhook": "webhook",
+      "reconcile": "catch-up check",
+      "backfill": "backfill"
+    },
+    "platform": {
+      "fb": "Facebook",
+      "ig": "Instagram",
+      "msg": "Messenger",
+      "an": "Audience Network"
+    },
+    "filters": {
+      "search": "Search name, phone or email",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "form": "Form",
+      "allForms": "All forms",
+      "campaign": "Campaign",
+      "allCampaigns": "All campaigns",
+      "range": "Date range",
+      "allTime": "All time",
+      "lastDays": "Last {days} days",
+      "clear": "Clear filters"
+    },
+    "lastChecked": "Checked with Meta {time}",
+    "backfill": {
+      "action": "Backfill last 90 days",
+      "started": "Backfill started. Older leads appear over the next few minutes.",
+      "failed": "Couldn’t start the backfill.",
+      "running": "Backfilling…"
+    },
+    "bulk": {
+      "selected": "{count} selected",
+      "setStatus": "Set status",
+      "assign": "Assign to",
+      "clear": "Clear selection",
+      "selectAll": "Select all leads on this page",
+      "select": "Select {name}"
+    },
+    "table": {
+      "lead": "Lead",
+      "status": "Status",
+      "form": "Form",
+      "campaign": "Campaign",
+      "assigned": "Assigned to",
+      "received": "Received"
+    },
+    "unassigned": "Unassigned",
+    "noName": "No name",
+    "noContactDetails": "No phone or email",
+    "organic": "Organic",
+    "loadMore": "Load more",
+    "loadFailed": "Couldn’t load more leads.",
+    "updated": "{count, plural, one {Lead updated.} other {# leads updated.}}",
+    "updateFailed": "Couldn’t update the leads.",
+    "empty": {
+      "notConnected": {
+        "title": "Connect Meta to capture leads",
+        "description": "Leads from your Meta Lead Ads forms appear here once Meta is connected.",
+        "action": "Connect Meta"
+      },
+      "noPages": {
+        "title": "Pick a Page for lead capture",
+        "description": "Choose which Facebook Pages send their leads here in Settings → Meta Ads & Leads.",
+        "action": "Choose Pages"
+      },
+      "noLeads": {
+        "title": "No leads yet",
+        "description": "New leads appear here within seconds of someone submitting your form. To bring in older ones, backfill the last 90 days."
+      },
+      "noMatch": {
+        "title": "No leads match",
+        "description": "Try a different search or clear the filters."
+      }
+    },
+    "drawer": {
+      "title": "Lead",
+      "received": "Received {time}",
+      "openChat": "Open chat",
+      "openContact": "Open contact",
+      "noContact": "No contact was created: the lead didn’t include a valid phone number.",
+      "contactUnlinked": "Not linked to a contact. The contact it was linked to may have been deleted.",
+      "details": "Contact details",
+      "phone": "Phone",
+      "phoneInvalid": "This number couldn’t be read as an international number, so no WhatsApp contact was created.",
+      "email": "Email",
+      "city": "City",
+      "answers": "Answers",
+      "source": "Source",
+      "campaign": "Campaign",
+      "adset": "Ad set",
+      "ad": "Ad",
+      "platform": "Platform",
+      "leadId": "Meta lead ID",
+      "captured": "Captured by {source} · {attempts, plural, one {# attempt} other {# attempts}}"
     }
   }
 }

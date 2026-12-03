@@ -354,6 +354,15 @@
           "unavailable": "Status desconhecido",
           "not_connected": "Não conectada"
         }
+      },
+      "leads": {
+        "title": "Leads do Meta",
+        "viewAll": "Ver todos",
+        "last7": "nos últimos 7 dias",
+        "vsPrevious": "{change} em relação aos 7 dias anteriores",
+        "noChange": "Sem alteração em relação aos 7 dias anteriores",
+        "awaiting": "{count, plural, one {# lead ainda está} other {# leads ainda estão}} como Novo",
+        "empty": "Ainda não há leads. Os novos aparecem aqui assim que alguém preenche seu formulário."
       }
     }
   },
@@ -1300,7 +1309,7 @@
         },
         "new_contact_created": {
           "label": "Novo contato criado",
-          "hint": "Quando um contato é criado automaticamente a partir de uma mensagem recebida"
+          "hint": "Quando um contato é criado automaticamente a partir de uma mensagem recebida ou de um lead do Meta"
         },
         "conversation_assigned": {
           "label": "Conversa atribuída",
@@ -1313,6 +1322,10 @@
         "time_based": {
           "label": "Por horário",
           "hint": "Em um agendamento recorrente"
+        },
+        "meta_lead_received": {
+          "label": "Lead do Meta recebido",
+          "hint": "Alguém envia um dos seus formulários de Meta Lead Ads"
         }
       },
       "trigger": "Gatilho",
@@ -2396,6 +2409,28 @@
         "needs_attention": "Requer atenção",
         "broken": "Com erro",
         "unavailable": "Status desconhecido"
+      },
+      "leadFields": {
+        "title": "Campos dos formulários",
+        "description": "Escolha onde cada pergunta dos seus formulários de leads é salva no CRM.",
+        "empty": "Seus formulários aparecem aqui após o primeiro lead, ou em até 15 minutos depois de escolher uma Página.",
+        "questions": "{count, plural, one {# pergunta} other {# perguntas}}",
+        "noQuestions": "O Meta não retornou perguntas para este formulário.",
+        "targetFor": "Onde salvar “{question}”",
+        "targets": {
+          "name": "Nome completo",
+          "first_name": "Nome",
+          "last_name": "Sobrenome",
+          "email": "E-mail",
+          "phone": "Telefone",
+          "city": "Cidade",
+          "custom": "Resposta personalizada",
+          "ignore": "Não salvar"
+        },
+        "appliesToNew": "Vale para novos leads.",
+        "save": "Salvar campos",
+        "saved": "Campos salvos.",
+        "saveFailed": "Não foi possível salvar os campos."
       }
     }
   },
@@ -2508,7 +2543,8 @@
     "groupToday": "Hoje",
     "groupEarlier": "Anteriores",
     "allCaughtUp": "Você está em dia",
-    "loadFailed": "Não foi possível carregar as notificações"
+    "loadFailed": "Não foi possível carregar as notificações",
+    "leadReceived": "Novo lead: {name}"
   },
   "Agents": {
     "title": "Agentes de IA",
@@ -3139,6 +3175,13 @@
         "unknown": "A Meta recusou a solicitação. Tente novamente ou reconecte a Meta."
       },
       "invalidReportQuery": "Esse filtro de relatório não é válido. Escolha um período de até 400 dias."
+    },
+    "leads": {
+      "invalidQuery": "Esse filtro não é válido.",
+      "invalidBody": "Essa solicitação não é válida.",
+      "notAMember": "Essa pessoa não é membro deste espaço de trabalho.",
+      "notFound": "Lead não encontrado.",
+      "noPages": "Primeiro escolha uma Página do Facebook para captar leads em Configurações → Meta Ads e leads."
     }
   },
   "Marketing": {
@@ -3527,7 +3570,8 @@
       "settings": "Ajustes",
       "notifications": "Avisos",
       "more": "Mais",
-      "ads": "Anúncios"
+      "ads": "Anúncios",
+      "leads": "Leads"
     },
     "title": {
       "home": "Início",
@@ -3540,7 +3584,8 @@
       "aiAgent": "Agente de IA",
       "notifications": "Notificações",
       "settings": "Configurações",
-      "ads": "Anúncios"
+      "ads": "Anúncios",
+      "leads": "Leads"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (celular)",
@@ -3680,10 +3725,119 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "leads": "Leads",
-        "cpl": "Custo por lead"
+        "cpl": "Custo por lead",
+        "quality": "Qualidade dos leads"
       },
       "total": "Total ({count})",
-      "unnamed": "Sem nome ({id})"
+      "unnamed": "Sem nome ({id})",
+      "qualityValue": "{rate} ({qualified} de {crm})"
+    }
+  },
+  "Leads": {
+    "subtitle": "Pessoas que preencheram seus formulários de Meta Lead Ads.",
+    "status": {
+      "new": "Novo",
+      "contacted": "Contatado",
+      "qualified": "Qualificado",
+      "unqualified": "Não qualificado",
+      "converted": "Convertido",
+      "lost": "Perdido"
+    },
+    "source": {
+      "webhook": "webhook",
+      "reconcile": "verificação de recuperação",
+      "backfill": "importação"
+    },
+    "platform": {
+      "fb": "Facebook",
+      "ig": "Instagram",
+      "msg": "Messenger",
+      "an": "Audience Network"
+    },
+    "filters": {
+      "search": "Buscar nome, telefone ou e-mail",
+      "status": "Status",
+      "allStatuses": "Todos os status",
+      "form": "Formulário",
+      "allForms": "Todos os formulários",
+      "campaign": "Campanha",
+      "allCampaigns": "Todas as campanhas",
+      "range": "Período",
+      "allTime": "Todo o período",
+      "lastDays": "Últimos {days} dias",
+      "clear": "Limpar filtros"
+    },
+    "lastChecked": "Verificado com o Meta {time}",
+    "backfill": {
+      "action": "Importar últimos 90 dias",
+      "started": "Importação iniciada. Leads anteriores aparecem nos próximos minutos.",
+      "failed": "Não foi possível iniciar a importação.",
+      "running": "Importando…"
+    },
+    "bulk": {
+      "selected": "{count} selecionados",
+      "setStatus": "Alterar status",
+      "assign": "Atribuir a",
+      "clear": "Limpar seleção",
+      "selectAll": "Selecionar todos os leads desta página",
+      "select": "Selecionar {name}"
+    },
+    "table": {
+      "lead": "Lead",
+      "status": "Status",
+      "form": "Formulário",
+      "campaign": "Campanha",
+      "assigned": "Atribuído a",
+      "received": "Recebido"
+    },
+    "unassigned": "Sem responsável",
+    "noName": "Sem nome",
+    "noContactDetails": "Sem telefone ou e-mail",
+    "organic": "Orgânico",
+    "loadMore": "Carregar mais",
+    "loadFailed": "Não foi possível carregar mais leads.",
+    "updated": "{count, plural, one {Lead atualizado.} other {# leads atualizados.}}",
+    "updateFailed": "Não foi possível atualizar os leads.",
+    "empty": {
+      "notConnected": {
+        "title": "Conecte o Meta para captar leads",
+        "description": "Os leads dos seus formulários de Meta Lead Ads aparecem aqui quando o Meta estiver conectado.",
+        "action": "Conectar Meta"
+      },
+      "noPages": {
+        "title": "Escolha uma Página para captar leads",
+        "description": "Escolha quais Páginas do Facebook enviam seus leads para cá em Configurações → Meta Ads e leads.",
+        "action": "Escolher Páginas"
+      },
+      "noLeads": {
+        "title": "Ainda não há leads",
+        "description": "Novos leads aparecem aqui segundos depois que alguém envia seu formulário. Para trazer os anteriores, importe os últimos 90 dias."
+      },
+      "noMatch": {
+        "title": "Nenhum lead encontrado",
+        "description": "Tente outra busca ou limpe os filtros."
+      }
+    },
+    "drawer": {
+      "title": "Lead",
+      "received": "Recebido {time}",
+      "openChat": "Abrir conversa",
+      "openContact": "Abrir contato",
+      "noContact": "Nenhum contato foi criado: o lead não tinha um número de telefone válido.",
+      "contactUnlinked": "Não está vinculado a um contato. O contato vinculado pode ter sido excluído.",
+      "details": "Dados de contato",
+      "phone": "Telefone",
+      "phoneInvalid": "Não foi possível ler este número como internacional, então nenhum contato do WhatsApp foi criado.",
+      "email": "E-mail",
+      "city": "Cidade",
+      "answers": "Respostas",
+      "source": "Origem",
+      "campaign": "Campanha",
+      "adset": "Conjunto de anúncios",
+      "ad": "Anúncio",
+      "platform": "Plataforma",
+      "leadId": "ID do lead no Meta",
+      "captured": "Captado por {source} · {attempts, plural, one {# tentativa} other {# tentativas}}"
     }
   }
 }

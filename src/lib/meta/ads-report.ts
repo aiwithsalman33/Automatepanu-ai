@@ -32,6 +32,14 @@ export interface AdsRow extends AdsTotals {
   campaignId: string | null
   adsetId: string | null
   adAccountId: string
+  /** CRM outcome of this row's Meta leads (Leads page statuses); null until merged. */
+  quality?: LeadQuality | null
+}
+
+/** crm = leads captured in the CRM, qualified = marked qualified or converted. */
+export interface LeadQuality {
+  crm: number
+  qualified: number
 }
 
 export interface AdsReport {
@@ -46,6 +54,8 @@ export interface AdsReport {
   series: AdsSeriesPoint[]
   rows: AdsRow[]
   rowsTruncated: boolean
+  /** Sum of the rows' lead quality (only set after mergeLeadQuality). */
+  qualityTotals?: LeadQuality | null
 }
 
 export interface AdsAdAccount {
@@ -141,13 +151,14 @@ export function derive(t: Pick<AdsTotals, 'spend' | 'impressions' | 'clicks' | '
   }
 }
 
-export type SortKey = 'name' | 'spend' | 'impressions' | 'clicks' | 'ctr' | 'cpc' | 'leads' | 'cpl'
+export type SortKey = 'name' | 'spend' | 'impressions' | 'clicks' | 'ctr' | 'cpc' | 'leads' | 'cpl' | 'quality'
 
 /** Sort table rows; derived columns sort with "no value" last either way. */
 export function sortRows(rows: readonly AdsRow[], key: SortKey, dir: 'asc' | 'desc'): AdsRow[] {
   const value = (r: AdsRow): number | string | null => {
     if (key === 'name') return (r.name ?? r.id).toLocaleLowerCase()
     if (key === 'ctr' || key === 'cpc' || key === 'cpl') return derive(r)[key]
+    if (key === 'quality') return qualityRate(r.quality)
     return r[key]
   }
   const sign = dir === 'asc' ? 1 : -1
@@ -237,4 +248,27 @@ export function attributionKey(setting: string | null | undefined): string {
     default:
       return setting ? 'other' : 'unknown'
   }
+}
+
+/**
+ * Join meta_lead_quality() output ({"<id>": {crm, qualified}}) onto the
+ * report rows. Rows with no CRM leads get {crm: 0, qualified: 0}.
+ */
+export function mergeLeadQuality(report: AdsReport, raw: unknown): AdsReport {
+  const map = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, Record<string, unknown>>) : {}
+  const num = (v: unknown) => (typeof v === 'number' ? v : Number(v) || 0)
+  const totals: LeadQuality = { crm: 0, qualified: 0 }
+  const rows = report.rows.map((r) => {
+    const q = map[r.id]
+    const quality = { crm: num(q?.crm), qualified: num(q?.qualified) }
+    totals.crm += quality.crm
+    totals.qualified += quality.qualified
+    return { ...r, quality }
+  })
+  return { ...report, rows, qualityTotals: totals }
+}
+
+/** Share of CRM leads that turned out qualified, or null with none yet. */
+export function qualityRate(q: LeadQuality | null | undefined): number | null {
+  return q && q.crm > 0 ? q.qualified / q.crm : null
 }

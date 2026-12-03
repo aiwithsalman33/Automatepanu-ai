@@ -1,8 +1,8 @@
 /**
  * Test-only: a small in-memory stand-in for the PostgREST client, with
  * enough of the query builder for the Meta service code (eq, neq, in,
- * gte, lte, or, order, limit, select-after-write, upsert, maybeSingle,
- * single) and the one unique index that matters (a Page can be selected
+ * gte, lte, lt, ilike, not, or, order, limit, select-after-write, upsert
+ * (incl. ignoreDuplicates), maybeSingle, single) and the one unique index that matters (a Page can be selected
  * by only one workspace). Not imported by app code.
  */
 import type { DbClient } from '@/lib/db/server'
@@ -22,17 +22,58 @@ function cmp(a: unknown, b: unknown): number {
   return String(a) < String(b) ? -1 : 1
 }
 
-/** PostgREST `or` syntax, the subset we use: `col.is.null`, `col.lt.v`, `col.eq.v`. */
-function parseOr(expr: string): Filter {
-  const parts = expr.split(/,(?=[a-z_]+\.(?:is|lt|gt|eq|lte|gte)\.)/)
-  const tests = parts.map((p) => {
+/** SQL LIKE / ILIKE (case-insensitive) with backslash escapes. */
+function likeToRegex(pattern: string): RegExp {
+  const esc = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  let re = ''
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i]
+    if (c === '\\' && i + 1 < pattern.length) re += esc(pattern[++i])
+    else if (c === '%') re += '.*'
+    else if (c === '_') re += '.'
+    else re += esc(c)
+  }
+  return new RegExp(`^${re}$`, 'i')
+}
+
+/** Split on top-level commas, leaving `and(...)` groups and "quoted" values whole. */
+function splitTop(expr: string): string[] {
+  const out: string[] = []
+  let depth = 0
+  let quoted = false
+  let cur = ''
+  for (const c of expr) {
+    if (c === '"') quoted = !quoted
+    else if (!quoted && c === '(') depth++
+    else if (!quoted && c === ')') depth--
+    if (c === ',' && depth === 0 && !quoted) {
+      out.push(cur)
+      cur = ''
+    } else cur += c
+  }
+  out.push(cur)
+  return out
+}
+
+/**
+ * PostgREST logic-tree syntax, the subset we use: `col.is.null`,
+ * `col.not.is.null`, `col.(eq|lt|lte|gt|gte).v`, `col.ilike.*x*`, nested
+ * `and(...)` / `or(...)`, and "double-quoted" values.
+ */
+function parseOr(expr: string, mode: 'or' | 'and' = 'or'): Filter {
+  const tests = splitTop(expr).map((p): Filter => {
+    const group = /^(and|or)\((.*)\)$/.exec(p)
+    if (group) return parseOr(group[2], group[1] as 'and' | 'or')
     const [col, op, ...rest] = p.split('.')
-    const v = rest.join('.')
+    let v = rest.join('.')
+    if (v.startsWith('"') && v.endsWith('"')) v = v.slice(1, -1)
     return (r: Row) => {
       const x = r[col]
+      if (op === 'not') return v === 'is.null' ? x != null : false
       if (op === 'is') return v === 'null' ? x == null : String(x) === v
       if (x == null) return false
       if (op === 'eq') return String(x) === v
+      if (op === 'ilike') return likeToRegex(v.replace(/\*/g, '%')).test(String(x))
       if (op === 'lt') return cmp(x, v) < 0
       if (op === 'lte') return cmp(x, v) <= 0
       if (op === 'gt') return cmp(x, v) > 0
@@ -40,7 +81,7 @@ function parseOr(expr: string): Filter {
       return false
     }
   })
-  return (r) => tests.some((t) => t(r))
+  return mode === 'or' ? (r) => tests.some((t) => t(r)) : (r) => tests.every((t) => t(r))
 }
 
 export interface FakeDb {
@@ -60,9 +101,10 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
     let patch: Row = {}
     let inserted: Row[] = []
     let onConflict: string[] = []
-    let order: { col: string; asc: boolean; nullsFirst: boolean } | null = null
+    const orders: { col: string; asc: boolean; nullsFirst: boolean }[] = []
     let limit: number | null = null
     let returning = false
+    let ignoreDuplicates = false
 
     const rows = () => (tables[table] ??= [])
     const matching = () => rows().filter((r) => filters.every((f) => f(r)))
@@ -78,13 +120,16 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
     function run(): { data: unknown; error: unknown } {
       if (op === 'select') {
         let out = matching()
-        if (order) {
-          const { col, asc, nullsFirst } = order
+        if (orders.length) {
           out = [...out].sort((a, b) => {
-            if (a[col] == null && b[col] == null) return 0
-            if (a[col] == null) return nullsFirst ? -1 : 1
-            if (b[col] == null) return nullsFirst ? 1 : -1
-            return cmp(a[col], b[col]) * (asc ? 1 : -1)
+            for (const { col, asc, nullsFirst } of orders) {
+              if (a[col] == null && b[col] == null) continue
+              if (a[col] == null) return nullsFirst ? -1 : 1
+              if (b[col] == null) return nullsFirst ? 1 : -1
+              const c = cmp(a[col], b[col])
+              if (c !== 0) return c * (asc ? 1 : -1)
+            }
+            return 0
           })
         }
         if (limit !== null) out = out.slice(0, limit)
@@ -110,18 +155,26 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
         rows().push(...made)
         return { data: made, error: null }
       }
+      const written: Row[] = []
       for (const r of inserted) {
         const hit = rows().find((x) => onConflict.every((k) => x[k] === r[k]))
-        if (hit) Object.assign(hit, r)
-        else rows().push({ id: `id-${++seq}`, is_selected: false, leadgen_subscribed_at: null, last_error: null, ...r })
+        if (hit) {
+          if (ignoreDuplicates) continue
+          Object.assign(hit, r)
+          written.push(hit)
+        } else {
+          const made = { id: `id-${++seq}`, is_selected: false, leadgen_subscribed_at: null, last_error: null, ...r }
+          rows().push(made)
+          written.push(made)
+        }
       }
-      return { data: null, error: null }
+      return { data: returning ? written : null, error: null }
     }
 
     const b: Record<string, unknown> = {
       select: () => ((returning = op !== 'select'), b),
       order: (col: string, o: { ascending?: boolean; nullsFirst?: boolean } = {}) => (
-        (order = { col, asc: o.ascending !== false, nullsFirst: Boolean(o.nullsFirst) }), b
+        orders.push({ col, asc: o.ascending !== false, nullsFirst: Boolean(o.nullsFirst) }), b
       ),
       limit: (n: number) => ((limit = n), b),
       eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), b),
@@ -129,12 +182,19 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
       in: (k: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[k])), b),
       gte: (k: string, v: unknown) => (filters.push((r) => r[k] != null && cmp(r[k], v) >= 0), b),
       lte: (k: string, v: unknown) => (filters.push((r) => r[k] != null && cmp(r[k], v) <= 0), b),
+      lt: (k: string, v: unknown) => (filters.push((r) => r[k] != null && cmp(r[k], v) < 0), b),
+      ilike: (k: string, pattern: string) => (filters.push((r) => r[k] != null && likeToRegex(pattern).test(String(r[k]))), b),
+      not: (k: string, o: string, v: unknown) => (filters.push((r) => (o === 'is' && v === null ? r[k] != null : r[k] !== v)), b),
       or: (expr: string) => (filters.push(parseOr(expr)), b),
       update: (p: Row) => ((op = 'update'), (patch = p), b),
       delete: () => ((op = 'delete'), b),
       insert: (r: Row | Row[]) => ((op = 'insert'), (inserted = Array.isArray(r) ? r : [r]), b),
-      upsert: (r: Row[], o: { onConflict: string }) => (
-        (op = 'upsert'), (inserted = r), (onConflict = o.onConflict.split(',')), b
+      upsert: (r: Row | Row[], o: { onConflict: string; ignoreDuplicates?: boolean }) => (
+        (op = 'upsert'),
+        (inserted = Array.isArray(r) ? r : [r]),
+        (onConflict = o.onConflict.split(',')),
+        (ignoreDuplicates = Boolean(o.ignoreDuplicates)),
+        b
       ),
       maybeSingle: async () => {
         const { data, error } = run()

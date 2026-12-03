@@ -201,7 +201,7 @@ export interface Conversation {
 // Notifications (migration 027)
 // ============================================================
 
-export type NotificationType = 'conversation_assigned';
+export type NotificationType = 'conversation_assigned' | 'lead_received';
 
 export interface Notification {
   id: string;
@@ -211,6 +211,8 @@ export interface Notification {
   type: NotificationType;
   conversation_id?: string;
   contact_id?: string;
+  /** lead_received: the captured Meta lead. */
+  lead_id?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;
   title: string;
@@ -490,7 +492,10 @@ export type AutomationTriggerType =
   | 'time_based'
   /** Customer tapped a reply button / list row whose id matches; lets
    *  multi-step menus be chained across automations. */
-  | 'interactive_reply';
+  | 'interactive_reply'
+  /** A Meta Lead Ads lead was captured (fires for every lead, new
+   *  contact or not). Context carries lead_id / form_id / campaign_id. */
+  | 'meta_lead_received';
 
 export type AutomationStepType =
   | 'send_message'

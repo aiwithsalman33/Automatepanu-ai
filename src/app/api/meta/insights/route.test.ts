@@ -18,7 +18,7 @@ const REPORT = {
   totals: { spend: '100.50', impressions: 1000, clicks: 10, linkClicks: 5, leads: 2 },
   previous: { spend: 0, days: 0 },
   series: [],
-  rows: [],
+  rows: [{ id: '5', name: 'Kitchen', spend: 100.5, impressions: 1000, clicks: 10, linkClicks: 5, leads: 2 }],
 }
 
 const req = (qs: string) => new Request(`http://app.test/api/meta/insights?${qs}`)
@@ -29,12 +29,12 @@ beforeEach(() => {
     {
       meta_connections: [{ id: 'c', account_id: 'acc-1', status: 'connected' }],
       meta_ad_accounts: [
-        { id: 'a1', account_id: 'acc-1', ad_account_id: 'act_1', name: 'Main', currency: 'INR', is_selected: true },
+        { id: 'a1', account_id: 'acc-1', ad_account_id: 'act_1', name: 'Main', currency: 'INR', timezone_name: 'Asia/Kolkata', is_selected: true },
         { id: 'a2', account_id: 'acc-1', ad_account_id: 'act_2', name: 'Off', currency: 'INR', is_selected: false },
         { id: 'b1', account_id: 'acc-2', ad_account_id: 'act_9', name: 'Other tenant', is_selected: true },
       ],
     },
-    { meta_ads_report: () => REPORT },
+    { meta_ads_report: () => REPORT, meta_lead_quality: () => ({ '5': { crm: 4, qualified: 1 } }) },
   )
   h.getCurrentAccount.mockImplementation(async () => ({
     supabase: fake.db,
@@ -77,7 +77,22 @@ describe('GET /api/meta/insights', () => {
           p_adset_id: null,
         },
       },
+      {
+        fn: 'meta_lead_quality',
+        args: {
+          p_account: 'acc-1',
+          p_from: '2026-11-01',
+          p_to: '2026-11-07',
+          p_tz: 'Asia/Kolkata',
+          p_level: 'adset',
+          p_campaign_id: '5',
+          p_adset_id: null,
+        },
+      },
     ])
+    // CRM lead quality joined onto the rows, plus a total.
+    expect(body.report.rows[0].quality).toEqual({ crm: 4, qualified: 1 })
+    expect(body.report.qualityTotals).toEqual({ crm: 4, qualified: 1 })
   })
 
   it('lets admins sync', async () => {

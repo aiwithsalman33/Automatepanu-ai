@@ -7,7 +7,17 @@ import { useTranslations } from 'next-intl'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { derive, sortRows, sumRows, type AdsLevel, type AdsReport, type AdsRow, type SortKey } from '@/lib/meta/ads-report'
+import {
+  derive,
+  qualityRate,
+  sortRows,
+  sumRows,
+  type AdsLevel,
+  type AdsReport,
+  type AdsRow,
+  type LeadQuality,
+  type SortKey,
+} from '@/lib/meta/ads-report'
 import { cn } from '@/lib/utils'
 import { useAdsFormat } from './use-ads-format'
 
@@ -25,6 +35,7 @@ const COLUMNS: Column[] = [
   { key: 'cpc', numeric: true },
   { key: 'leads', numeric: true },
   { key: 'cpl', numeric: true },
+  { key: 'quality', numeric: true },
 ]
 
 /**
@@ -53,7 +64,14 @@ export function AdsTable({
   const toggle = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'name' ? 'asc' : 'desc' }))
 
-  const cells = (r: Pick<AdsRow, 'spend' | 'impressions' | 'clicks' | 'leads'>) => {
+  /** "42% (5 of 12)": qualified share of the leads captured in the CRM. */
+  const quality = (q: LeadQuality | null | undefined) => {
+    const rate = qualityRate(q)
+    if (rate === null || !q) return '—'
+    return t('qualityValue', { rate: f.percent(rate), qualified: q.qualified, crm: q.crm })
+  }
+
+  const cells = (r: Pick<AdsRow, 'spend' | 'impressions' | 'clicks' | 'leads' | 'quality'>) => {
     const d = derive(r)
     return [
       f.money(r.spend),
@@ -63,6 +81,7 @@ export function AdsTable({
       f.unitMoney(d.cpc),
       f.count(r.leads),
       f.unitMoney(d.cpl),
+      quality(r.quality),
     ]
   }
 
@@ -141,7 +160,7 @@ export function AdsTable({
             <TableFooter>
               <TableRow>
                 <TableCell className="pl-6 font-semibold">{t('total', { count: rows.length })}</TableCell>
-                {cells(totals).map((v, i) => (
+                {cells({ ...totals, quality: report.qualityTotals }).map((v, i) => (
                   <TableCell key={i} className="text-right font-semibold">
                     {v}
                   </TableCell>

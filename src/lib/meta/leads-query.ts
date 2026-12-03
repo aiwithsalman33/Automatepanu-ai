@@ -1,0 +1,205 @@
+/**
+ * Listing leads: query parsing, filters and the API shape, shared by the
+ * Leads page route, the public API (GET /api/v1/leads) and the export.
+ * Pure apart from applying filters to a PostgREST builder.
+ */
+
+import { phoneSearchDigits, sanitizeContactSearch } from '@/lib/contacts/search-filter'
+
+export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted', 'lost'] as const
+export type LeadStatus = (typeof LEAD_STATUSES)[number]
+
+export function isLeadStatus(v: unknown): v is LeadStatus {
+  return typeof v === 'string' && (LEAD_STATUSES as readonly string[]).includes(v)
+}
+
+export const LEAD_COLUMNS =
+  'id, leadgen_id, page_id, form_id, ad_id, ad_name, adset_id, adset_name, campaign_id, campaign_name, platform, is_organic, ' +
+  'created_time, full_name, email, phone, phone_raw, city, answers, contact_id, contact_created, status, status_changed_at, ' +
+  'assigned_to, source, created_at, updated_at'
+
+export interface LeadRow {
+  id: string
+  leadgen_id: string
+  page_id: string | null
+  form_id: string | null
+  ad_id: string | null
+  ad_name: string | null
+  adset_id: string | null
+  adset_name: string | null
+  campaign_id: string | null
+  campaign_name: string | null
+  platform: string | null
+  is_organic: boolean
+  created_time: string
+  full_name: string | null
+  email: string | null
+  phone: string | null
+  phone_raw: string | null
+  city: string | null
+  answers: { key: string; label: string; value: string }[] | null
+  contact_id: string | null
+  contact_created: boolean
+  status: LeadStatus
+  status_changed_at: string | null
+  assigned_to: string | null
+  source: string
+  created_at: string
+  updated_at: string
+}
+
+export interface LeadsQuery {
+  q: string | null
+  statuses: LeadStatus[]
+  formId: string | null
+  campaignId: string | null
+  /** Inclusive dates (YYYY-MM-DD), compared with created_time in `tz`. */
+  from: string | null
+  to: string | null
+  limit: number
+  cursor: { createdTime: string; id: string } | null
+}
+
+export const DEFAULT_PAGE = 50
+export const MAX_PAGE = 100
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+const META_ID = /^[0-9]{1,30}$/
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function validDate(s: string | null): s is string {
+  return !!s && DATE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`))
+}
+
+export function encodeLeadCursor(row: { created_time: string; id: string }): string {
+  return Buffer.from(`${row.created_time}|${row.id}`, 'utf8').toString('base64url')
+}
+
+export function decodeLeadCursor(raw: string | null): LeadsQuery['cursor'] {
+  if (!raw || raw.length > 200) return null
+  try {
+    const [createdTime, id] = Buffer.from(raw, 'base64url').toString('utf8').split('|')
+    if (!createdTime || !id || !UUID.test(id) || Number.isNaN(Date.parse(createdTime))) return null
+    // Kept verbatim (not via toISOString): Postgres stores microseconds,
+    // and rounding to milliseconds would skip rows inside that millisecond.
+    // The character whitelist keeps it safe inside a quoted `.or()` value.
+    if (!/^[0-9T:.+\- Z]+$/.test(createdTime)) return null
+    return { createdTime, id }
+  } catch {
+    return null
+  }
+}
+
+/** null = a parameter is malformed (callers answer 400). */
+export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
+  const rawStatus = params.get('status')
+  const statuses = rawStatus ? rawStatus.split(',').filter(Boolean) : []
+  if (!statuses.every(isLeadStatus)) return null
+
+  const formId = params.get('form') || params.get('form_id') || null
+  const campaignId = params.get('campaign') || params.get('campaign_id') || null
+  if (formId && !META_ID.test(formId)) return null
+  if (campaignId && !META_ID.test(campaignId)) return null
+
+  const from = params.get('from') || null
+  const to = params.get('to') || null
+  if ((from && !validDate(from)) || (to && !validDate(to))) return null
+  if (from && to && to < from) return null
+
+  const rawLimit = Number(params.get('limit'))
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), MAX_PAGE) : DEFAULT_PAGE
+  const q = sanitizeContactSearch(params.get('q') ?? params.get('search') ?? '').slice(0, 100) || null
+
+  return { q, statuses: [...new Set(statuses)] as LeadStatus[], formId, campaignId, from, to, limit, cursor: decodeLeadCursor(params.get('cursor')) }
+}
+
+/** `YYYY-MM-DD` start of day in `tz`, as an ISO instant. */
+export function dayStartIso(date: string, tz: string): string {
+  const utc = Date.parse(`${date}T00:00:00Z`)
+  // Offset of tz at that moment: format the UTC instant in tz and diff.
+  let offsetMs = 0
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).formatToParts(new Date(utc))
+    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value)
+    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'))
+    offsetMs = asUtc - utc
+  } catch {
+    offsetMs = 0
+  }
+  return new Date(utc - offsetMs).toISOString()
+}
+
+/** Text search across name, email and phone, safe to embed in `.or()`. */
+export function leadSearchFilter(q: string): string | null {
+  const term = sanitizeContactSearch(q).replace(/_/g, '\\_')
+  if (!term) return null
+  const conditions = [`full_name.ilike.*${term}*`, `email.ilike.*${term}*`]
+  const digits = phoneSearchDigits(q)
+  conditions.push(`phone.ilike.*${digits ?? term}*`)
+  return conditions.join(',')
+}
+
+// Loosely typed: PostgREST builders differ between our clients.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Builder = any
+
+/** Apply filters + keyset to a `from('meta_leads').select(…)` builder. */
+export function applyLeadFilters(query: Builder, accountId: string, f: LeadsQuery, tz = 'UTC'): Builder {
+  let q = query.eq('account_id', accountId)
+  if (f.statuses.length) q = q.in('status', f.statuses)
+  if (f.formId) q = q.eq('form_id', f.formId)
+  if (f.campaignId) q = q.eq('campaign_id', f.campaignId)
+  if (f.from) q = q.gte('created_time', dayStartIso(f.from, tz))
+  if (f.to) {
+    const next = new Date(Date.parse(`${f.to}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10)
+    q = q.lt('created_time', dayStartIso(next, tz))
+  }
+  if (f.q) {
+    const search = leadSearchFilter(f.q)
+    if (search) q = q.or(search)
+  }
+  if (f.cursor) {
+    const { createdTime, id } = f.cursor
+    // Quoted: the timestamp holds `:` and `.`, which PostgREST's logic-tree parser reserves.
+    q = q.or(`created_time.lt."${createdTime}",and(created_time.eq."${createdTime}",id.lt.${id})`)
+  }
+  return q.order('created_time', { ascending: false }).order('id', { ascending: false })
+}
+
+/** Public API / webhook shape (snake_case, stable). */
+export function serializeLead(r: LeadRow, formName?: string | null) {
+  return {
+    id: r.id,
+    leadgen_id: r.leadgen_id,
+    created_time: r.created_time,
+    status: r.status,
+    name: r.full_name,
+    email: r.email,
+    phone: r.phone,
+    phone_raw: r.phone_raw,
+    city: r.city,
+    answers: r.answers ?? [],
+    contact_id: r.contact_id,
+    page_id: r.page_id,
+    form_id: r.form_id,
+    form_name: formName ?? null,
+    campaign_id: r.campaign_id,
+    campaign_name: r.campaign_name,
+    adset_id: r.adset_id,
+    adset_name: r.adset_name,
+    ad_id: r.ad_id,
+    ad_name: r.ad_name,
+    platform: r.platform,
+    is_organic: r.is_organic,
+    source: r.source,
+  }
+}

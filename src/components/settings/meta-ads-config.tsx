@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { SettingsPanelHead } from './settings-panel-head';
 import { SettingsChip } from './settings-chip';
+import { LeadFormMapping } from './lead-form-mapping';
 
 // ---- API shapes (no tokens ever reach the browser) -----------------
 
@@ -458,6 +459,8 @@ export function MetaAdsConfig() {
               </Button>
             </div>
           ) : null}
+
+          <LeadFormMapping />
         </>
       )}
 

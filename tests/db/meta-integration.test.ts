@@ -161,3 +161,83 @@ describe('meta_ads_report (SECURITY INVOKER)', () => {
     expect(o.status === 'error' && o.code === PRIVILEGE_ERROR, describeOutcome(o)).toBe(true);
   });
 });
+
+describe('meta_lead_quality (SECURITY INVOKER, 0011)', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const quality = (accountId: string) =>
+    `SELECT public.meta_lead_quality('${accountId}'::uuid, '${today}'::date - 6, '${today}'::date, 'UTC', 'campaign') AS r`;
+
+  beforeAll(async () => {
+    for (const t of [fx.A, fx.B]) {
+      await c.query(`UPDATE meta_leads SET campaign_id = '42', status = 'qualified', created_time = now() WHERE id = $1`, [
+        t.ids.meta_leads,
+      ]);
+    }
+  });
+
+  it('is not SECURITY DEFINER', async () => {
+    const { rows } = await c.query(
+      "SELECT prosecdef FROM pg_proc WHERE proname = 'meta_lead_quality' AND pronamespace = 'public'::regnamespace"
+    );
+    expect(rows).toEqual([{ prosecdef: false }]);
+  });
+
+  it('a viewer of A sees A’s lead counts', async () => {
+    const o = await asPrincipal(c, user(fx.A.members.viewer), (cc) => attempt(cc, quality(fx.A.accountId)));
+    expect(o.status === 'ok' && o.rows[0].r, describeOutcome(o)).toEqual({ '42': { crm: 1, qualified: 1 } });
+  });
+
+  it('pointing it at B’s account returns nothing of B’s', async () => {
+    for (const m of Object.values(fx.A.members)) {
+      const o = await asPrincipal(c, user(m), (cc) => attempt(cc, quality(fx.B.accountId)));
+      expect(o.status === 'ok' && o.rows[0].r, `${m.label}: ${describeOutcome(o)}`).toEqual({});
+    }
+  });
+
+  it('anon cannot run it', async () => {
+    const o = await asPrincipal(c, { kind: 'anon' }, (cc) => attempt(cc, quality(fx.A.accountId)));
+    expect(o.status === 'error' && o.code === PRIVILEGE_ERROR, describeOutcome(o)).toBe(true);
+  });
+});
+
+describe('lead notifications (0011)', () => {
+  it('the service role files a lead_received notification', async () => {
+    const o = await asPrincipal(c, service, (cc) =>
+      attempt(
+        cc,
+        `INSERT INTO notifications (account_id, user_id, type, title, lead_id)
+         VALUES ($1, $2, 'lead_received', 'Priya', $3) RETURNING id`,
+        [fx.A.accountId, fx.A.members.agent.userId, fx.A.ids.meta_leads]
+      )
+    );
+    expect(o.status === 'ok' && o.rows.length, describeOutcome(o)).toBe(1);
+  });
+
+  it('only its recipient reads it', async () => {
+    // Seeded outside a principal block (those roll back their writes).
+    const { rows } = await c.query(
+      `INSERT INTO notifications (account_id, user_id, type, title, lead_id)
+       VALUES ($1, $2, 'lead_received', 'Priya', $3) RETURNING id`,
+      [fx.A.accountId, fx.A.members.agent.userId, fx.A.ids.meta_leads]
+    );
+    const id = rows[0].id;
+    const mine = await asPrincipal(c, user(fx.A.members.agent), (cc) =>
+      attempt(cc, 'SELECT id FROM notifications WHERE id = $1', [id])
+    );
+    expect(mine.status === 'ok' && mine.rows.length, describeOutcome(mine)).toBe(1);
+    for (const m of [fx.A.members.owner, fx.B.members.owner]) {
+      const other = await asPrincipal(c, user(m), (cc) => attempt(cc, 'SELECT id FROM notifications WHERE id = $1', [id]));
+      expect(other.status === 'ok' && other.rows.length, `${m.label}: ${describeOutcome(other)}`).toBe(0);
+    }
+  });
+
+  it('an unknown notification type is rejected', async () => {
+    const o = await asPrincipal(c, service, (cc) =>
+      attempt(cc, `INSERT INTO notifications (account_id, user_id, type, title) VALUES ($1, $2, 'spam', 'x')`, [
+        fx.A.accountId,
+        fx.A.ownerId,
+      ])
+    );
+    expect(o.status === 'error' && o.code === '23514', describeOutcome(o)).toBe(true);
+  });
+});
