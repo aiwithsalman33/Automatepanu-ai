@@ -8,9 +8,20 @@ import { ChevronDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState } from '@/components/ui/error-state';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FIELD_TARGETS, type FieldTarget } from '@/lib/meta/lead-fields';
+import { customFieldId, FIELD_TARGETS, type FieldTarget } from '@/lib/meta/lead-fields';
 import { cn } from '@/lib/utils';
 
 interface FormQuestion {
@@ -30,9 +41,10 @@ interface LeadForm {
 }
 
 /**
- * Settings → Meta Ads & Leads → Lead form fields. For each form, where
- * each question lands in the CRM (name, email, phone, city, a custom
- * answer, or ignored). Forms appear after their first lead or the first
+ * Settings → Meta Ads & Leads → Lead form fields. The default country code
+ * for numbers typed without one, and for each form where each question
+ * lands in the CRM (name, email, phone, city, company, a contact custom
+ * field, a custom answer, or ignored). Forms appear after their first lead or the first
  * reconciliation; owners and admins can change the mapping.
  */
 export function LeadFormMapping() {
@@ -43,15 +55,27 @@ export function LeadFormMapping() {
   const [open, setOpen] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, Record<string, FieldTarget>>>({});
   const [saving, setSaving] = useState<string | null>(null);
+  const [customFields, setCustomFields] = useState<{ id: string; name: string }[]>([]);
+  const [countryCode, setCountryCode] = useState('');
+  const [savedCountry, setSavedCountry] = useState<string | null>(null);
+  const [savingCountry, setSavingCountry] = useState(false);
 
   const load = useCallback(async () => {
     setFailed(false);
     try {
       const res = await fetch('/api/meta/lead-forms', { cache: 'no-store' });
       if (!res.ok) throw new Error();
-      const body = (await res.json()) as { forms: LeadForm[]; canManage: boolean };
+      const body = (await res.json()) as {
+        forms: LeadForm[];
+        canManage: boolean;
+        customFields: { id: string; name: string }[];
+        countryCode: string | null;
+      };
       setForms(body.forms);
       setCanManage(body.canManage);
+      setCustomFields(body.customFields ?? []);
+      setSavedCountry(body.countryCode);
+      setCountryCode(body.countryCode ?? '');
     } catch {
       setFailed(true);
     }
@@ -87,13 +111,81 @@ export function LeadFormMapping() {
     }
   };
 
+  const saveCountry = async () => {
+    const value = countryCode.trim().replace(/^[+]/, '');
+    if (value && !/^[1-9][0-9]{0,3}$/.test(value)) {
+      toast.error(t('countryInvalid'));
+      return;
+    }
+    setSavingCountry(true);
+    try {
+      const res = await fetch('/api/meta/lead-forms', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ countryCode: value || null }),
+      });
+      if (!res.ok) throw new Error();
+      const body = (await res.json()) as { countryCode: string | null };
+      setSavedCountry(body.countryCode);
+      setCountryCode(body.countryCode ?? '');
+      toast.success(t('countrySaved'));
+    } catch {
+      toast.error(t('saveFailed'));
+    } finally {
+      setSavingCountry(false);
+    }
+  };
+
+  const targetLabel = (target: FieldTarget) => {
+    const id = customFieldId(target);
+    if (!id) return t(`targets.${target}`);
+    return customFields.find((f) => f.id === id)?.name ?? t('targets.custom');
+  };
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
+        {forms ? (
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="lead-country-code">{t('countryTitle')}</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground" aria-hidden>
+                  +
+                </span>
+                <Input
+                  id="lead-country-code"
+                  inputMode="numeric"
+                  maxLength={5}
+                  placeholder="91"
+                  className="w-24"
+                  value={countryCode}
+                  disabled={!canManage}
+                  onChange={(e) => setCountryCode(e.target.value)}
+                  aria-describedby="lead-country-code-hint"
+                />
+                {canManage ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void saveCountry()}
+                    disabled={savingCountry || countryCode.trim().replace(/^[+]/, '') === (savedCountry ?? '')}
+                  >
+                    {savingCountry ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+                    {t('countrySave')}
+                  </Button>
+                ) : null}
+              </div>
+              <p id="lead-country-code-hint" className="text-xs text-muted-foreground">
+                {t('countryDescription')}
+              </p>
+            </div>
+          </div>
+        ) : null}
         {failed ? (
           <ErrorState compact onRetry={() => void load()} />
         ) : !forms ? (
@@ -148,7 +240,7 @@ export function LeadFormMapping() {
                                 }
                               >
                                 <SelectTrigger className="w-44" aria-label={t('targetFor', { question: q.label ?? q.key })}>
-                                  <SelectValue>{t(`targets.${value}`)}</SelectValue>
+                                  <SelectValue>{targetLabel(value)}</SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
                                   {FIELD_TARGETS.map((target) => (
@@ -156,6 +248,19 @@ export function LeadFormMapping() {
                                       {t(`targets.${target}`)}
                                     </SelectItem>
                                   ))}
+                                  {customFields.length > 0 ? (
+                                    <>
+                                      <SelectSeparator />
+                                      <SelectGroup>
+                                        <SelectLabel>{t('customFieldsGroup')}</SelectLabel>
+                                        {customFields.map((f) => (
+                                          <SelectItem key={f.id} value={`field:${f.id}`}>
+                                            {f.name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectGroup>
+                                    </>
+                                  ) : null}
                                 </SelectContent>
                               </Select>
                             </div>

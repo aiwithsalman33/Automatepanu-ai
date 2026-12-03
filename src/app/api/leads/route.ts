@@ -6,6 +6,7 @@ import { serviceDb } from '@/lib/db/server'
 import { getT } from '@/lib/i18n/translate'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { crossOriginRefused, metaErrorResponse } from '@/lib/meta/route-helpers'
+import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
 import {
   applyLeadFilters,
   encodeLeadCursor,
@@ -30,7 +31,7 @@ function validTz(tz: string | null): string {
 }
 
 /**
- * GET /api/leads?q=&status=new,contacted&form=&campaign=&from=&to=&cursor=&tz=
+ * GET /api/leads?q=&status=new,contacted&form=&campaign=&page=&auto_message=&from=&to=&cursor=&tz=
  *
  * The Leads page: one page of leads (newest first, keyset cursor) plus
  * what the filters and bulk actions need. Any member may read; the RLS
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
     if (!query) return NextResponse.json({ error: t('invalidQuery') }, { status: 400 })
     const tz = validTz(params.get('tz'))
 
-    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes] = await Promise.all([
+    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes] = await Promise.all([
       applyLeadFilters(supabase.from('meta_leads').select(LEAD_COLUMNS), accountId, query, tz).limit(query.limit + 1),
       supabase.from('meta_lead_forms').select('form_id, name, page_id').eq('account_id', accountId).order('name'),
       supabase
@@ -64,6 +65,7 @@ export async function GET(request: Request) {
         .select('page_id, name, leads_synced_at, leads_backfill_requested_at, leads_backfilled_at, leads_sync_error')
         .eq('account_id', accountId)
         .eq('is_selected', true),
+      supabase.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
     ])
     if (leadsRes.error) throw new Error(leadsRes.error.message)
 
@@ -98,6 +100,7 @@ export async function GET(request: Request) {
           backfilledAt: p.leads_backfilled_at,
           syncError: p.leads_sync_error,
         })),
+        tags: (tagsRes.data ?? []) as { id: string; name: string; color: string | null }[],
         canEdit: hasMinRole(role, 'agent'),
         canManage: canEditSettings(role),
       },
@@ -109,17 +112,17 @@ export async function GET(request: Request) {
 }
 
 /**
- * PATCH /api/leads  { ids: uuid[], status?: LeadStatus, assignedTo?: uuid | null }
+ * PATCH /api/leads  { ids: uuid[], status?: LeadStatus, assignedTo?: uuid | null, addTagId?: uuid }
  *
  * Bulk status change / assignment (also used for a single lead from the
- * drawer). Agent or above. Writes with the service role, scoped by the
+ * drawer), and tagging the leads' contacts. Agent or above. Writes with the service role, scoped by the
  * caller's account, so ids from another workspace simply match nothing.
  */
 export async function PATCH(request: Request) {
   if (!isSameOrigin(request)) return crossOriginRefused()
   try {
     const { accountId } = await requireRole('agent')
-    let body: { ids?: unknown; status?: unknown; assignedTo?: unknown }
+    let body: { ids?: unknown; status?: unknown; assignedTo?: unknown; addTagId?: unknown }
     try {
       body = await request.json()
     } catch {
@@ -154,16 +157,45 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
       }
     }
-    if (Object.keys(patch).length === 0) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    let tagId: string | null = null
+    if (body.addTagId !== undefined) {
+      if (typeof body.addTagId !== 'string' || !UUID.test(body.addTagId)) {
+        return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+      }
+      const { data: tag } = await db.from('tags').select('id').eq('account_id', accountId).eq('id', body.addTagId).maybeSingle()
+      if (!tag) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+      tagId = body.addTagId
+    }
+    if (Object.keys(patch).length === 0 && !tagId) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
 
-    const { data, error } = await db
-      .from('meta_leads')
-      .update(patch)
-      .eq('account_id', accountId)
-      .in('id', ids as string[])
-      .select('id')
-    if (error) throw new Error(error.message)
-    return NextResponse.json({ updated: (data ?? []).length })
+    let updated = 0
+    if (Object.keys(patch).length > 0) {
+      const { data, error } = await db
+        .from('meta_leads')
+        .update(patch)
+        .eq('account_id', accountId)
+        .in('id', ids as string[])
+        .select('id')
+      if (error) throw new Error(error.message)
+      updated = (data ?? []).length
+    }
+
+    let tagged = 0
+    if (tagId) {
+      const { data: leads, error } = await db
+        .from('meta_leads')
+        .select('contact_id')
+        .eq('account_id', accountId)
+        .in('id', ids as string[])
+        .not('contact_id', 'is', null)
+      if (error) throw new Error(error.message)
+      const contactIds = [...new Set(((leads ?? []) as { contact_id: string }[]).map((l) => l.contact_id))]
+      for (const contactId of contactIds) {
+        await addContactTagIfAbsent(db, { accountId, contactId, tagId })
+        tagged++
+      }
+    }
+    return NextResponse.json(tagId ? { updated, tagged } : { updated })
   } catch (err) {
     return metaErrorResponse(err, 'leads PATCH')
   }

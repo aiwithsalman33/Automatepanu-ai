@@ -362,7 +362,12 @@
         "vsPrevious": "{change} vs previous 7 days",
         "noChange": "No change vs previous 7 days",
         "awaiting": "{count, plural, one {# lead is} other {# leads are}} still New",
-        "empty": "No leads yet. New ones appear here as soon as someone fills in your form."
+        "empty": "No leads yet. New ones appear here as soon as someone fills in your form.",
+        "today": "Today",
+        "thisWeek": "Last 7 days",
+        "costPerLead": "Cost per lead",
+        "responseRate": "Replied on WhatsApp",
+        "responseRateHint": "{replied} of {total} in the last 7 days"
       }
     }
   },
@@ -2186,7 +2191,9 @@
         "video": "🎬 Video",
         "document": "📄 Document",
         "location": "📍 Location",
-        "template": "📋 Template"
+        "template": "📋 Template",
+        "lead": "New Meta lead",
+        "leadFrom": "New lead from {form}"
       }
     },
     "apiKeys": {
@@ -2424,13 +2431,20 @@
           "email": "Email",
           "phone": "Phone",
           "city": "City",
+          "company": "Company",
           "custom": "Custom answer",
           "ignore": "Don’t save"
         },
         "appliesToNew": "Applies to new leads.",
         "save": "Save fields",
         "saved": "Fields saved.",
-        "saveFailed": "Couldn’t save the fields."
+        "saveFailed": "Couldn’t save the fields.",
+        "customFieldsGroup": "Contact custom fields",
+        "countryTitle": "Default country code",
+        "countryDescription": "Used for phone numbers typed without a country code, e.g. 91 for India.",
+        "countrySave": "Save",
+        "countrySaved": "Country code saved.",
+        "countryInvalid": "Enter 1 to 4 digits, without the +."
       }
     }
   },
@@ -3730,7 +3744,9 @@
       },
       "total": "Total ({count})",
       "unnamed": "Unnamed ({id})",
-      "qualityValue": "{rate} ({qualified} of {crm})"
+      "qualityDeals": "{count, plural, one {# deal} other {# deals}} · {cost} each",
+      "qualityNoDeals": "No deals yet",
+      "qualityReplied": "{replied} of {crm} replied"
     }
   },
   "Leads": {
@@ -3739,9 +3755,9 @@
       "new": "New",
       "contacted": "Contacted",
       "qualified": "Qualified",
-      "unqualified": "Unqualified",
-      "converted": "Converted",
-      "lost": "Lost"
+      "won": "Won",
+      "lost": "Lost",
+      "invalid": "Invalid"
     },
     "source": {
       "webhook": "webhook",
@@ -3765,7 +3781,11 @@
       "range": "Date range",
       "allTime": "All time",
       "lastDays": "Last {days} days",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "page": "Page",
+      "allPages": "All Pages",
+      "autoMessage": "Auto-message",
+      "allAutoMessages": "Any auto-message"
     },
     "lastChecked": "Checked with Meta {time}",
     "backfill": {
@@ -3780,7 +3800,12 @@
       "assign": "Assign to",
       "clear": "Clear selection",
       "selectAll": "Select all leads on this page",
-      "select": "Select {name}"
+      "select": "Select {name}",
+      "addTag": "Add tag",
+      "tagged": "{count, plural, one {Tag added to # contact.} other {Tag added to # contacts.}}",
+      "tagFailed": "Couldn’t add the tag.",
+      "noContacts": "None of the selected leads has a WhatsApp contact.",
+      "sendTemplate": "Send template"
     },
     "table": {
       "lead": "Lead",
@@ -3788,7 +3813,9 @@
       "form": "Form",
       "campaign": "Campaign",
       "assigned": "Assigned to",
-      "received": "Received"
+      "received": "Received",
+      "platform": "Platform",
+      "autoMessage": "WhatsApp"
     },
     "unassigned": "Unassigned",
     "noName": "No name",
@@ -3837,7 +3864,37 @@
       "ad": "Ad",
       "platform": "Platform",
       "leadId": "Meta lead ID",
-      "captured": "Captured by {source} · {attempts, plural, one {# attempt} other {# attempts}}"
+      "captured": "Captured by {source} · {attempts, plural, one {# attempt} other {# attempts}}",
+      "company": "Company",
+      "consent": "WhatsApp consent",
+      "consentYes": "Agreed on the form",
+      "consentNo": "Didn’t tick the consent box",
+      "consentUnknown": "The form has no consent checkbox",
+      "timeline": "Timeline",
+      "tlReceived": "Lead received",
+      "tlSent": "WhatsApp template sent",
+      "tlDelivered": "Delivered",
+      "tlRead": "Read",
+      "tlFailed": "WhatsApp template failed",
+      "tlSkipped": "WhatsApp template skipped",
+      "tlPending": "WhatsApp template queued",
+      "tlReplied": "Replied on WhatsApp",
+      "createDeal": "Create deal",
+      "dealCreated": "Deal created.",
+      "noPipeline": "Create a pipeline first to add deals.",
+      "dealTitle": "Lead: {name}"
+    },
+    "autoMessage": {
+      "title": "WhatsApp auto-message",
+      "pending": "Queued",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "none": "No auto-message",
+      "tooltip": "WhatsApp auto-message: {status}",
+      "tooltipError": "WhatsApp auto-message: {status}. {error}"
     }
   }
 }

@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { cleanMapping, defaultTarget, humanizeKey, mapLeadFields, parseLeadgenWebhook, toE164 } from './lead-fields'
+import {
+  cleanMapping,
+  customFieldId,
+  defaultTarget,
+  humanizeKey,
+  isFieldTarget,
+  mapLeadFields,
+  parseConsent,
+  parseLeadgenWebhook,
+  toE164,
+} from './lead-fields'
 
 describe('toE164', () => {
   it('keeps numbers that already have a country code', () => {
@@ -64,6 +74,7 @@ describe('mapLeadFields', () => {
       phone: '+919876543210',
       phoneRaw: null,
       city: 'Bengaluru',
+      company: null,
       answers: [
         { key: 'budget', label: 'What is your budget?', value: '5-8 lakh' },
         { key: 'rooms', label: 'Rooms', value: 'Kitchen, Wardrobe' },
@@ -123,5 +134,55 @@ describe('parseLeadgenWebhook', () => {
     expect(parseLeadgenWebhook({ object: 'whatsapp_business_account', entry: [] })).toEqual([])
     expect(parseLeadgenWebhook(null)).toEqual([])
     expect(parseLeadgenWebhook({ object: 'page', entry: [{ changes: 'x' }] })).toEqual([])
+  })
+})
+
+describe('custom-field targets and company', () => {
+  const FIELD = 'field:2b1f6a8e-1c2d-4e5f-8a9b-0c1d2e3f4a5b'
+
+  it('recognises field:<uuid> targets only', () => {
+    expect(isFieldTarget(FIELD)).toBe(true)
+    expect(customFieldId(FIELD)).toBe('2b1f6a8e-1c2d-4e5f-8a9b-0c1d2e3f4a5b')
+    expect(isFieldTarget('field:nope')).toBe(false)
+    expect(customFieldId('company')).toBeNull()
+    expect(isFieldTarget('company')).toBe(true)
+  })
+
+  it('maps company by default and custom-field answers with their field id', () => {
+    const out = mapLeadFields(
+      [
+        { name: 'company_name', values: ['Sharma Interiors'] },
+        { name: 'budget', values: ['5 lakh'] },
+      ],
+      [{ key: 'budget', label: 'Budget?', type: 'CUSTOM' }],
+      { budget: FIELD },
+    )
+    expect(out.company).toBe('Sharma Interiors')
+    expect(out.answers).toEqual([
+      { key: 'budget', label: 'Budget?', value: '5 lakh', fieldId: '2b1f6a8e-1c2d-4e5f-8a9b-0c1d2e3f4a5b' },
+    ])
+  })
+})
+
+describe('parseConsent', () => {
+  it('is unknown without responses', () => {
+    expect(parseConsent(undefined)).toEqual({ consent: null, responses: null })
+    expect(parseConsent([])).toEqual({ consent: null, responses: null })
+    expect(parseConsent('yes')).toEqual({ consent: null, responses: null })
+  })
+
+  it('prefers a WhatsApp checkbox over the others', () => {
+    const out = parseConsent([
+      { checkbox_key: 'terms', is_checked: '1' },
+      { checkbox_key: 'whatsapp_optin', is_checked: false },
+    ])
+    expect(out.consent).toBe(false)
+    expect(out.responses).toHaveLength(2)
+    expect(parseConsent([{ checkbox_key: 'WhatsApp updates', is_checked: true }]).consent).toBe(true)
+  })
+
+  it('falls back to any ticked disclaimer when none mentions WhatsApp', () => {
+    expect(parseConsent([{ checkbox_key: 'marketing', is_checked: '1' }]).consent).toBe(true)
+    expect(parseConsent([{ checkbox_key: 'marketing', is_checked: '0' }]).consent).toBe(false)
   })
 })

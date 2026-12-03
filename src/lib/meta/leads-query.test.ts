@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyLeadFilters,
   dayStartIso,
   decodeLeadCursor,
   encodeLeadCursor,
@@ -13,7 +14,7 @@ const qs = (s: string) => parseLeadsQuery(new URLSearchParams(s))
 
 describe('parseLeadsQuery', () => {
   it('reads filters with defaults', () => {
-    expect(qs('')).toEqual({ q: null, statuses: [], formId: null, campaignId: null, from: null, to: null, limit: 50, cursor: null })
+    expect(qs('')).toEqual({ q: null, statuses: [], formId: null, campaignId: null, pageId: null, autoMessage: null, from: null, to: null, limit: 50, cursor: null })
     expect(qs('status=new,contacted,new&form=12&campaign_id=34&from=2026-11-01&to=2026-11-30&limit=500&q=priya')).toMatchObject({
       statuses: ['new', 'contacted'],
       formId: '12',
@@ -25,7 +26,16 @@ describe('parseLeadsQuery', () => {
     })
   })
 
+  it('reads the Page and auto-message filters', () => {
+    expect(qs('page=111&auto_message=failed')).toMatchObject({ pageId: '111', autoMessage: 'failed' })
+    expect(qs('page_id=222&auto_message=none')).toMatchObject({ pageId: '222', autoMessage: 'none' })
+    expect(qs('status=won,lost,invalid')?.statuses).toEqual(['won', 'lost', 'invalid'])
+  })
+
   it('rejects malformed filters', () => {
+    expect(qs('page=abc')).toBeNull()
+    expect(qs('auto_message=bounced')).toBeNull()
+    expect(qs('status=converted')).toBeNull()
     expect(qs('status=hot')).toBeNull()
     expect(qs('form=abc')).toBeNull()
     expect(qs('from=2026-13-01')).toBeNull()
@@ -74,5 +84,56 @@ describe('serializeLead', () => {
     expect(out).toMatchObject({ id: 'l1', leadgen_id: '9', name: 'A', answers: [], form_name: 'Kitchen form' })
     expect(out).not.toHaveProperty('assigned_to')
     expect(out).not.toHaveProperty('field_data')
+  })
+
+  it('includes consent and auto-message state, and keeps custom-field ids internal', () => {
+    const out = serializeLead({
+      id: 'l1',
+      leadgen_id: '9',
+      company: 'Sharma Interiors',
+      whatsapp_consent: true,
+      auto_message_status: 'failed',
+      auto_message_error: 'Not a WhatsApp number',
+      replied_at: null,
+      answers: [{ key: 'budget', label: 'Budget', value: '5 lakh', fieldId: 'f1' }],
+    } as unknown as LeadRow)
+    expect(out).toMatchObject({
+      company: 'Sharma Interiors',
+      whatsapp_consent: true,
+      auto_message_status: 'failed',
+      auto_message_error: 'Not a WhatsApp number',
+      replied_at: null,
+      answers: [{ key: 'budget', label: 'Budget', value: '5 lakh' }],
+    })
+    expect(out.answers[0]).not.toHaveProperty('fieldId')
+  })
+})
+
+describe('applyLeadFilters', () => {
+  const recorder = () => {
+    const calls: unknown[][] = []
+    const b: Record<string, (...a: unknown[]) => unknown> = {}
+    for (const m of ['eq', 'in', 'is', 'gte', 'lt', 'or', 'order', 'limit']) {
+      b[m] = (...a: unknown[]) => {
+        calls.push([m, ...a])
+        return b
+      }
+    }
+    return { b, calls }
+  }
+
+  it('scopes to the account and filters by Page and auto-message status', () => {
+    const { b, calls } = recorder()
+    applyLeadFilters(b, 'A', qs('page=111&auto_message=read')!)
+    expect(calls).toContainEqual(['eq', 'account_id', 'A'])
+    expect(calls).toContainEqual(['eq', 'page_id', '111'])
+    expect(calls).toContainEqual(['eq', 'auto_message_status', 'read'])
+  })
+
+  it('"none" means no auto-message was attempted', () => {
+    const { b, calls } = recorder()
+    applyLeadFilters(b, 'A', qs('auto_message=none')!)
+    expect(calls).toContainEqual(['is', 'auto_message_status', null])
+    expect(calls.some((c) => c[0] === 'eq' && c[1] === 'auto_message_status')).toBe(false)
   })
 })

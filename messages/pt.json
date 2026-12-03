@@ -362,7 +362,12 @@
         "vsPrevious": "{change} em relação aos 7 dias anteriores",
         "noChange": "Sem alteração em relação aos 7 dias anteriores",
         "awaiting": "{count, plural, one {# lead ainda está} other {# leads ainda estão}} como Novo",
-        "empty": "Ainda não há leads. Os novos aparecem aqui assim que alguém preenche seu formulário."
+        "empty": "Ainda não há leads. Os novos aparecem aqui assim que alguém preenche seu formulário.",
+        "today": "Hoje",
+        "thisWeek": "Últimos 7 dias",
+        "costPerLead": "Custo por lead",
+        "responseRate": "Responderam no WhatsApp",
+        "responseRateHint": "{replied} de {total} nos últimos 7 dias"
       }
     }
   },
@@ -2186,7 +2191,9 @@
         "video": "🎬 Vídeo",
         "document": "📄 Documento",
         "location": "📍 Localização",
-        "template": "📋 Modelo"
+        "template": "📋 Modelo",
+        "lead": "Novo lead da Meta",
+        "leadFrom": "Novo lead de {form}"
       }
     },
     "apiKeys": {
@@ -2424,13 +2431,20 @@
           "email": "E-mail",
           "phone": "Telefone",
           "city": "Cidade",
+          "company": "Empresa",
           "custom": "Resposta personalizada",
           "ignore": "Não salvar"
         },
         "appliesToNew": "Vale para novos leads.",
         "save": "Salvar campos",
         "saved": "Campos salvos.",
-        "saveFailed": "Não foi possível salvar os campos."
+        "saveFailed": "Não foi possível salvar os campos.",
+        "customFieldsGroup": "Campos personalizados do contato",
+        "countryTitle": "Código de país padrão",
+        "countryDescription": "Usado para números digitados sem código de país, por exemplo 91 para a Índia.",
+        "countrySave": "Salvar",
+        "countrySaved": "Código de país salvo.",
+        "countryInvalid": "Digite de 1 a 4 dígitos, sem o +."
       }
     }
   },
@@ -3730,7 +3744,9 @@
       },
       "total": "Total ({count})",
       "unnamed": "Sem nome ({id})",
-      "qualityValue": "{rate} ({qualified} de {crm})"
+      "qualityDeals": "{count, plural, one {# negócio} other {# negócios}} · {cost} cada",
+      "qualityNoDeals": "Nenhum negócio ainda",
+      "qualityReplied": "{replied} de {crm} responderam"
     }
   },
   "Leads": {
@@ -3739,9 +3755,9 @@
       "new": "Novo",
       "contacted": "Contatado",
       "qualified": "Qualificado",
-      "unqualified": "Não qualificado",
-      "converted": "Convertido",
-      "lost": "Perdido"
+      "won": "Ganho",
+      "lost": "Perdido",
+      "invalid": "Inválido"
     },
     "source": {
       "webhook": "webhook",
@@ -3765,7 +3781,11 @@
       "range": "Período",
       "allTime": "Todo o período",
       "lastDays": "Últimos {days} dias",
-      "clear": "Limpar filtros"
+      "clear": "Limpar filtros",
+      "page": "Página",
+      "allPages": "Todas as páginas",
+      "autoMessage": "Mensagem automática",
+      "allAutoMessages": "Qualquer mensagem automática"
     },
     "lastChecked": "Verificado com o Meta {time}",
     "backfill": {
@@ -3780,7 +3800,12 @@
       "assign": "Atribuir a",
       "clear": "Limpar seleção",
       "selectAll": "Selecionar todos os leads desta página",
-      "select": "Selecionar {name}"
+      "select": "Selecionar {name}",
+      "addTag": "Adicionar etiqueta",
+      "tagged": "{count, plural, one {Etiqueta adicionada a # contato.} other {Etiqueta adicionada a # contatos.}}",
+      "tagFailed": "Não foi possível adicionar a etiqueta.",
+      "noContacts": "Nenhum dos leads selecionados tem um contato do WhatsApp.",
+      "sendTemplate": "Enviar modelo"
     },
     "table": {
       "lead": "Lead",
@@ -3788,7 +3813,9 @@
       "form": "Formulário",
       "campaign": "Campanha",
       "assigned": "Atribuído a",
-      "received": "Recebido"
+      "received": "Recebido",
+      "platform": "Plataforma",
+      "autoMessage": "WhatsApp"
     },
     "unassigned": "Sem responsável",
     "noName": "Sem nome",
@@ -3837,7 +3864,37 @@
       "ad": "Anúncio",
       "platform": "Plataforma",
       "leadId": "ID do lead no Meta",
-      "captured": "Captado por {source} · {attempts, plural, one {# tentativa} other {# tentativas}}"
+      "captured": "Captado por {source} · {attempts, plural, one {# tentativa} other {# tentativas}}",
+      "company": "Empresa",
+      "consent": "Consentimento do WhatsApp",
+      "consentYes": "Concordou no formulário",
+      "consentNo": "Não marcou a caixa de consentimento",
+      "consentUnknown": "O formulário não tem caixa de consentimento",
+      "timeline": "Linha do tempo",
+      "tlReceived": "Lead recebido",
+      "tlSent": "Modelo do WhatsApp enviado",
+      "tlDelivered": "Entregue",
+      "tlRead": "Lido",
+      "tlFailed": "Falha no modelo do WhatsApp",
+      "tlSkipped": "Modelo do WhatsApp ignorado",
+      "tlPending": "Modelo do WhatsApp na fila",
+      "tlReplied": "Respondeu no WhatsApp",
+      "createDeal": "Criar negócio",
+      "dealCreated": "Negócio criado.",
+      "noPipeline": "Crie um funil primeiro para adicionar negócios.",
+      "dealTitle": "Lead: {name}"
+    },
+    "autoMessage": {
+      "title": "Mensagem automática do WhatsApp",
+      "pending": "Na fila",
+      "sent": "Enviada",
+      "delivered": "Entregue",
+      "read": "Lida",
+      "failed": "Falhou",
+      "skipped": "Ignorada",
+      "none": "Sem mensagem automática",
+      "tooltip": "Mensagem automática do WhatsApp: {status}",
+      "tooltipError": "Mensagem automática do WhatsApp: {status}. {error}"
     }
   }
 }

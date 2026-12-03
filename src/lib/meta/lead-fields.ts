@@ -9,8 +9,17 @@
  * {@link defaultTarget}.
  */
 
-export const FIELD_TARGETS = ['name', 'first_name', 'last_name', 'email', 'phone', 'city', 'custom', 'ignore'] as const
-export type FieldTarget = (typeof FIELD_TARGETS)[number]
+export const FIELD_TARGETS = ['name', 'first_name', 'last_name', 'email', 'phone', 'city', 'company', 'custom', 'ignore'] as const
+export type BaseFieldTarget = (typeof FIELD_TARGETS)[number]
+/** `field:<uuid>` = one of the workspace's contact custom fields. */
+export type FieldTarget = BaseFieldTarget | `field:${string}`
+
+const CUSTOM_FIELD_TARGET = /^field:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+/** The custom field id of a `field:<uuid>` target, else null. */
+export function customFieldId(target: string): string | null {
+  return CUSTOM_FIELD_TARGET.test(target) ? target.slice(6) : null
+}
 
 export interface MetaFieldData {
   name: string
@@ -27,6 +36,8 @@ export interface LeadAnswer {
   key: string
   label: string
   value: string
+  /** Set when the question is mapped to a contact custom field. */
+  fieldId?: string
 }
 
 export interface MappedLead {
@@ -37,12 +48,16 @@ export interface MappedLead {
   /** The number as typed, kept only when it didn't parse. */
   phoneRaw: string | null
   city: string | null
-  /** Everything mapped to `custom` (and unknown keys), in form order. */
+  company: string | null
+  /**
+   * Everything not mapped to a contact column, in form order: `custom`,
+   * unknown keys and custom-field answers (those carry `fieldId`).
+   */
   answers: LeadAnswer[]
 }
 
 export function isFieldTarget(v: unknown): v is FieldTarget {
-  return typeof v === 'string' && (FIELD_TARGETS as readonly string[]).includes(v)
+  return typeof v === 'string' && ((FIELD_TARGETS as readonly string[]).includes(v) || CUSTOM_FIELD_TARGET.test(v))
 }
 
 const DEFAULTS: Record<string, FieldTarget> = {
@@ -56,6 +71,8 @@ const DEFAULTS: Record<string, FieldTarget> = {
   phone: 'phone',
   work_phone_number: 'phone',
   city: 'city',
+  company_name: 'company',
+  company: 'company',
 }
 
 /** Where a question goes when the form's mapping doesn't say. */
@@ -77,6 +94,8 @@ export function defaultTarget(key: string, type?: string): FieldTarget {
       return 'phone'
     case 'CITY':
       return 'city'
+    case 'COMPANY_NAME':
+      return 'company'
     default:
       return 'custom'
   }
@@ -151,6 +170,7 @@ export function mapLeadFields(
   let email: string | null = null
   let phoneTyped: string | null = null
   let city: string | null = null
+  let company: string | null = null
   const answers: LeadAnswer[] = []
 
   for (const f of fieldData ?? []) {
@@ -179,10 +199,15 @@ export function mapLeadFields(
       case 'city':
         city ??= value
         break
+      case 'company':
+        company ??= value.slice(0, 200)
+        break
       case 'ignore':
         break
-      default:
-        answers.push({ key: f.name, label: q?.label || humanizeKey(f.name), value })
+      default: {
+        const fieldId = customFieldId(target)
+        answers.push({ key: f.name, label: q?.label || humanizeKey(f.name), value, ...(fieldId ? { fieldId } : {}) })
+      }
     }
   }
 
@@ -194,8 +219,35 @@ export function mapLeadFields(
     phone,
     phoneRaw: phone ? null : phoneTyped,
     city,
+    company,
     answers,
   }
+}
+
+export interface ConsentResult {
+  /** true = ticked, false = shown but not ticked, null = no checkbox on the form. */
+  consent: boolean | null
+  /** What Meta sent, kept as proof (null when there was nothing). */
+  responses: { checkbox_key: string; is_checked: boolean }[] | null
+}
+
+const ticked = (v: unknown) => v === true || v === 1 || v === '1' || v === 'true'
+
+/**
+ * WhatsApp opt-in from a lead's `custom_disclaimer_responses`
+ * (`[{checkbox_key, is_checked: "1"}]`). When a checkbox key mentions
+ * WhatsApp, only those count; otherwise any ticked checkbox does, since a
+ * form usually has a single "I agree to be contacted" box.
+ */
+export function parseConsent(raw: unknown): ConsentResult {
+  if (!Array.isArray(raw)) return { consent: null, responses: null }
+  const responses = raw
+    .filter((r): r is { checkbox_key?: unknown; is_checked?: unknown } => !!r && typeof r === 'object')
+    .map((r) => ({ checkbox_key: String(r.checkbox_key ?? '').slice(0, 200), is_checked: ticked(r.is_checked) }))
+  if (responses.length === 0) return { consent: null, responses: null }
+  const whatsapp = responses.filter((r) => /whats\s*app/i.test(r.checkbox_key))
+  const relevant = whatsapp.length ? whatsapp : responses
+  return { consent: relevant.some((r) => r.is_checked), responses }
 }
 
 export interface LeadgenChange {

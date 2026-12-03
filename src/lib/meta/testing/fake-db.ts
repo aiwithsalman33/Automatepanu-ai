@@ -1,8 +1,9 @@
 /**
  * Test-only: a small in-memory stand-in for the PostgREST client, with
  * enough of the query builder for the Meta service code (eq, neq, in,
- * gte, lte, lt, ilike, not, or, order, limit, select-after-write, upsert
- * (incl. ignoreDuplicates), maybeSingle, single) and the one unique index that matters (a Page can be selected
+ * gte, lte, lt, ilike, is, not, or, order, limit, select-after-write,
+ * select with { count, head }, upsert (incl. ignoreDuplicates),
+ * maybeSingle, single) and the one unique index that matters (a Page can be selected
  * by only one workspace). Not imported by app code.
  */
 import type { DbClient } from '@/lib/db/server'
@@ -105,6 +106,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
     let limit: number | null = null
     let returning = false
     let ignoreDuplicates = false
+    let counting: { head: boolean } | null = null
 
     const rows = () => (tables[table] ??= [])
     const matching = () => rows().filter((r) => filters.every((f) => f(r)))
@@ -133,6 +135,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
           })
         }
         if (limit !== null) out = out.slice(0, limit)
+        if (counting) return { data: counting.head ? null : out, count: out.length, error: null } as { data: unknown; error: unknown }
         return { data: out, error: null }
       }
       if (op === 'delete') {
@@ -172,7 +175,9 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
     }
 
     const b: Record<string, unknown> = {
-      select: () => ((returning = op !== 'select'), b),
+      select: (_cols?: string, o?: { count?: string; head?: boolean }) => (
+        (returning = op !== 'select'), o?.count ? (counting = { head: Boolean(o.head) }) : null, b
+      ),
       order: (col: string, o: { ascending?: boolean; nullsFirst?: boolean } = {}) => (
         orders.push({ col, asc: o.ascending !== false, nullsFirst: Boolean(o.nullsFirst) }), b
       ),
@@ -184,6 +189,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
       lte: (k: string, v: unknown) => (filters.push((r) => r[k] != null && cmp(r[k], v) <= 0), b),
       lt: (k: string, v: unknown) => (filters.push((r) => r[k] != null && cmp(r[k], v) < 0), b),
       ilike: (k: string, pattern: string) => (filters.push((r) => r[k] != null && likeToRegex(pattern).test(String(r[k]))), b),
+      is: (k: string, v: unknown) => (filters.push((r) => (v === null ? r[k] == null : r[k] === v)), b),
       not: (k: string, o: string, v: unknown) => (filters.push((r) => (o === 'is' && v === null ? r[k] != null : r[k] !== v)), b),
       or: (expr: string) => (filters.push(parseOr(expr)), b),
       update: (p: Row) => ((op = 'update'), (patch = p), b),

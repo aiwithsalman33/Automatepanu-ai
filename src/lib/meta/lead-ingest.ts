@@ -18,7 +18,7 @@ import { runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { explainMetaAdsError } from './errors'
-import { cleanMapping, mapLeadFields, type LeadQuestion, type MappedLead } from './lead-fields'
+import { cleanMapping, mapLeadFields, parseConsent, type LeadQuestion, type MappedLead } from './lead-fields'
 import { fetchForm, fetchLead, type MetaLead, type MetaLeadForm } from './leads-graph'
 
 export type LeadSource = 'webhook' | 'reconcile' | 'backfill'
@@ -44,7 +44,7 @@ export type IngestResult =
 
 /** A lead event is retried by the reconciler up to this many attempts. */
 export const MAX_ATTEMPTS = 5
-export const META_LEAD_TAG = 'Meta lead'
+export const META_LEAD_TAG = 'meta-lead'
 const TAG_COLOR = '#6366f1'
 
 interface PageRow {
@@ -60,10 +60,23 @@ interface FormRow {
   field_mapping: Record<string, unknown> | null
 }
 
-/** Default country for numbers typed without a code. */
+const COUNTRY_CODE = /^[1-9]\d{0,3}$/
+
+/** Default country for numbers typed without a code (env, else 91 = India). */
 export function defaultCountryCode(env: Record<string, string | undefined> = process.env): string {
   const v = (env.META_LEADS_DEFAULT_COUNTRY_CODE ?? '').replace(/^\+/, '')
-  return /^[1-9]\d{0,3}$/.test(v) ? v : '91'
+  return COUNTRY_CODE.test(v) ? v : '91'
+}
+
+/** The workspace's own setting (Settings → Meta Ads & Leads) wins over the env default. */
+async function accountCountryCode(db: DbClient, accountId: string): Promise<string> {
+  const { data } = await db
+    .from('accounts')
+    .select('lead_phone_country_code')
+    .eq('id', accountId)
+    .maybeSingle<{ lead_phone_country_code: string | null }>()
+  const v = data?.lead_phone_country_code ?? ''
+  return COUNTRY_CODE.test(v) ? v : defaultCountryCode()
 }
 
 export async function ingestLead(input: IngestInput): Promise<IngestResult> {
@@ -106,8 +119,9 @@ export async function ingestLead(input: IngestInput): Promise<IngestResult> {
       lead.field_data,
       form?.questions ?? [],
       cleanMapping(form?.field_mapping),
-      defaultCountryCode(),
+      await accountCountryCode(db, accountId),
     )
+    const consent = parseConsent(lead.custom_disclaimer_responses)
 
     // 4. Link or create the contact.
     const auditUserId = await resolveAuditUser(db, accountId)
@@ -138,9 +152,12 @@ export async function ingestLead(input: IngestInput): Promise<IngestResult> {
           phone: mapped.phone,
           phone_raw: mapped.phoneRaw,
           city: mapped.city,
+          company: mapped.company,
           answers: mapped.answers,
           contact_id: contact?.id ?? null,
           contact_created: contact?.created ?? false,
+          whatsapp_consent: consent.consent,
+          consent_responses: consent.responses ? { responses: consent.responses, received_at: now.toISOString() } : null,
           source: input.source,
         },
         { onConflict: 'account_id,leadgen_id', ignoreDuplicates: true },
@@ -153,7 +170,10 @@ export async function ingestLead(input: IngestInput): Promise<IngestResult> {
 
     // 6. Tags, automations, notifications, webhooks. Each is best-effort:
     //    the lead is stored, so a failure here must not fail the ingest.
-    if (contact) await tagContact(db, accountId, auditUserId, contact.id, form?.name ?? null)
+    if (contact) {
+      await tagContact(db, accountId, auditUserId, contact.id, [form?.name ?? null, lead.campaign_name ?? null])
+      await fillCustomFields(db, accountId, contact.id, mapped)
+    }
     await announceLead(db, {
       accountId,
       leadId,
@@ -326,12 +346,12 @@ async function linkContact(
   auditUserId: string,
   mapped: MappedLead,
 ): Promise<LinkedContact | null> {
-  type Row = { id: string; name?: string | null; email?: string | null }
+  type Row = { id: string; name?: string | null; email?: string | null; company?: string | null }
   let existing: Row | null = mapped.phone ? await findExistingContact(db, accountId, mapped.phone) : null
   if (!existing && mapped.email) {
     const { data } = await db
       .from('contacts')
-      .select('id, name, email')
+      .select('id, name, email, company')
       .eq('account_id', accountId)
       .ilike('email', escapeLike(mapped.email))
       .limit(1)
@@ -341,6 +361,7 @@ async function linkContact(
     const patch: Record<string, string> = {}
     if (!existing.name && mapped.fullName) patch.name = mapped.fullName
     if (!existing.email && mapped.email) patch.email = mapped.email
+    if (!existing.company && mapped.company) patch.company = mapped.company
     if (Object.keys(patch).length) {
       await db.from('contacts').update(patch).eq('id', existing.id).eq('account_id', accountId)
     }
@@ -356,6 +377,7 @@ async function linkContact(
       phone: mapped.phone,
       name: mapped.fullName ?? mapped.phone,
       email: mapped.email,
+      company: mapped.company,
     })
     .select('id')
     .single<{ id: string }>()
@@ -382,15 +404,17 @@ async function findOrCreateTag(db: DbClient, accountId: string, auditUserId: str
   return created?.id ?? null
 }
 
-/** "Meta lead" plus the form's name, so leads can be filtered in Contacts. */
+/** "meta-lead" plus the form and campaign names, so leads can be filtered in Contacts. */
 async function tagContact(
   db: DbClient,
   accountId: string,
   auditUserId: string,
   contactId: string,
-  formName: string | null,
+  extra: (string | null)[],
 ) {
-  const names = [META_LEAD_TAG, formName?.trim().slice(0, 50)].filter((n): n is string => Boolean(n))
+  const names = [...new Set([META_LEAD_TAG, ...extra.map((n) => n?.trim().slice(0, 50))])].filter(
+    (n): n is string => Boolean(n),
+  )
   for (const name of names) {
     try {
       const tagId = await findOrCreateTag(db, accountId, auditUserId, name)
@@ -398,6 +422,44 @@ async function tagContact(
     } catch (err) {
       console.warn('[meta-leads] tagging failed:', err instanceof Error ? err.message : err)
     }
+  }
+}
+
+/**
+ * Answers mapped to contact custom fields. Only fields of this workspace,
+ * and only where the contact has no value yet: CRM data is never
+ * overwritten by a form.
+ */
+async function fillCustomFields(db: DbClient, accountId: string, contactId: string, mapped: MappedLead) {
+  const wanted = mapped.answers.filter((a) => a.fieldId)
+  if (!wanted.length) return
+  try {
+    const { data: fields } = await db
+      .from('custom_fields')
+      .select('id')
+      .eq('account_id', accountId)
+      .in('id', [...new Set(wanted.map((a) => a.fieldId!))])
+    const allowed = new Set(((fields as { id: string }[] | null) ?? []).map((f) => f.id))
+    const { data: present } = await db
+      .from('contact_custom_values')
+      .select('custom_field_id, value')
+      .eq('contact_id', contactId)
+    const filled = new Set(
+      ((present as { custom_field_id: string; value: string | null }[] | null) ?? [])
+        .filter((v) => (v.value ?? '').trim() !== '')
+        .map((v) => v.custom_field_id),
+    )
+    const rows = wanted
+      .filter((a) => allowed.has(a.fieldId!) && !filled.has(a.fieldId!))
+      .map((a) => ({ contact_id: contactId, custom_field_id: a.fieldId!, value: a.value }))
+    if (rows.length) {
+      const { error } = await db
+        .from('contact_custom_values')
+        .upsert(rows, { onConflict: 'contact_id,custom_field_id' })
+      if (error) console.warn('[meta-leads] custom fields failed:', error.message)
+    }
+  } catch (err) {
+    console.warn('[meta-leads] custom fields failed:', err instanceof Error ? err.message : err)
   }
 }
 

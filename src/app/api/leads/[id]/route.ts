@@ -12,7 +12,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /**
  * GET /api/leads/:id — everything the lead drawer shows: the lead, its
  * form's questions (to label raw answers), the linked contact and its
- * conversation (for "Open chat"). Admins also see the capture event.
+ * conversation (for "Open chat"), the auto-message (for the timeline) and
+ * the first pipeline (for "Create deal"). Admins also see the capture event.
  * RLS client: another workspace's lead is a plain 404.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -25,20 +26,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
     const { data: lead, error } = await supabase
       .from('meta_leads')
-      .select(`${LEAD_COLUMNS}, field_data`)
+      .select(`${LEAD_COLUMNS}, field_data, auto_message_id, consent_responses`)
       .eq('account_id', accountId)
       .eq('id', id)
       .maybeSingle()
     if (error) throw new Error(error.message)
     if (!lead) return NextResponse.json({ error: t('notFound') }, { status: 404 })
-    const row = lead as LeadRow & { field_data: unknown }
+    const row = lead as unknown as LeadRow & { field_data: unknown; auto_message_id: string | null }
 
-    const [form, contact, conversation, event] = await Promise.all([
+    const [form, contact, conversation, event, autoMessage, pipeline] = await Promise.all([
       row.form_id
         ? supabase.from('meta_lead_forms').select('form_id, name, questions').eq('account_id', accountId).eq('form_id', row.form_id).maybeSingle()
         : Promise.resolve({ data: null }),
       row.contact_id
-        ? supabase.from('contacts').select('id, name, phone, email').eq('account_id', accountId).eq('id', row.contact_id).maybeSingle()
+        ? supabase.from('contacts').select('id, name, phone, email, company').eq('account_id', accountId).eq('id', row.contact_id).maybeSingle()
         : Promise.resolve({ data: null }),
       row.contact_id
         ? supabase
@@ -57,7 +58,32 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             .eq('leadgen_id', row.leadgen_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
+      // messages has no account_id: scope through the lead's own contact's
+      // conversations (RLS applies too).
+      row.auto_message_id && row.contact_id
+        ? supabase
+            .from('messages')
+            .select('id, status, created_at, conversation_id, conversations!inner(account_id, contact_id)')
+            .eq('id', row.auto_message_id)
+            .eq('conversations.account_id', accountId)
+            .eq('conversations.contact_id', row.contact_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      hasMinRole(role, 'agent')
+        ? supabase
+            .from('pipelines')
+            .select('id, name, pipeline_stages(id, pipeline_id, name, position, color, created_at)')
+            .eq('account_id', accountId)
+            .order('created_at')
+            .limit(1)
+        : Promise.resolve({ data: [] }),
     ])
+    const am = autoMessage.data as { id: string; status: string; created_at: string } | null
+    const pl = ((pipeline.data ?? []) as {
+      id: string
+      name: string
+      pipeline_stages: { id: string; pipeline_id: string; name: string; position: number; color: string; created_at: string }[]
+    }[])[0]
 
     return NextResponse.json(
       {
@@ -66,6 +92,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         contact: contact.data ?? null,
         conversationId: ((conversation.data ?? []) as { id: string }[])[0]?.id ?? null,
         event: event.data ?? null,
+        autoMessage: am ? { id: am.id, status: am.status, sentAt: am.created_at } : null,
+        pipeline: pl
+          ? { id: pl.id, name: pl.name, stages: [...(pl.pipeline_stages ?? [])].sort((a, b) => a.position - b.position) }
+          : null,
         canEdit: hasMinRole(role, 'agent'),
       },
       { headers: { 'Cache-Control': 'private, no-store' } },

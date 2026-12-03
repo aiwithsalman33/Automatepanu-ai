@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
   derive,
-  qualityRate,
+  costPerDeal,
   sortRows,
   sumRows,
   type AdsLevel,
@@ -64,14 +64,23 @@ export function AdsTable({
   const toggle = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'name' ? 'asc' : 'desc' }))
 
-  /** "42% (5 of 12)": qualified share of the leads captured in the CRM. */
-  const quality = (q: LeadQuality | null | undefined) => {
-    const rate = qualityRate(q)
-    if (rate === null || !q) return '—'
-    return t('qualityValue', { rate: f.percent(rate), qualified: q.qualified, crm: q.crm })
+  /** Deals and the spend per deal, over how many CRM leads replied on WhatsApp. */
+  const quality = (q: LeadQuality | null | undefined, spend: number): ReactNode => {
+    if (!q || q.crm === 0) return '—'
+    const cost = costPerDeal(spend, q)
+    return (
+      <>
+        <span className="block whitespace-nowrap">
+          {cost === null ? t('qualityNoDeals') : t('qualityDeals', { count: q.deals, cost: f.unitMoney(cost) })}
+        </span>
+        <span className="block text-xs font-normal whitespace-nowrap text-muted-foreground">
+          {t('qualityReplied', { replied: q.replied, crm: q.crm })}
+        </span>
+      </>
+    )
   }
 
-  const cells = (r: Pick<AdsRow, 'spend' | 'impressions' | 'clicks' | 'leads' | 'quality'>) => {
+  const cells = (r: Pick<AdsRow, 'spend' | 'impressions' | 'clicks' | 'leads' | 'quality'>): ReactNode[] => {
     const d = derive(r)
     return [
       f.money(r.spend),
@@ -81,7 +90,7 @@ export function AdsTable({
       f.unitMoney(d.cpc),
       f.count(r.leads),
       f.unitMoney(d.cpl),
-      quality(r.quality),
+      quality(r.quality, r.spend),
     ]
   }
 

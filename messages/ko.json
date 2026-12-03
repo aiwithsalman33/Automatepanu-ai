@@ -362,7 +362,12 @@
         "vsPrevious": "이전 7일 대비 {change}",
         "noChange": "이전 7일과 같음",
         "awaiting": "{count, plural, other {#건}}이 아직 신규 상태입니다",
-        "empty": "아직 리드가 없습니다. 누군가 양식을 작성하면 바로 여기에 표시됩니다."
+        "empty": "아직 리드가 없습니다. 누군가 양식을 작성하면 바로 여기에 표시됩니다.",
+        "today": "오늘",
+        "thisWeek": "최근 7일",
+        "costPerLead": "리드당 비용",
+        "responseRate": "WhatsApp 답장",
+        "responseRateHint": "최근 7일 동안 {total}명 중 {replied}명"
       }
     }
   },
@@ -2186,7 +2191,9 @@
         "video": "🎬 동영상",
         "document": "📄 문서",
         "location": "📍 위치",
-        "template": "📋 템플릿"
+        "template": "📋 템플릿",
+        "lead": "새 Meta 리드",
+        "leadFrom": "{form}에서 새 리드"
       }
     },
     "apiKeys": {
@@ -2424,13 +2431,20 @@
           "email": "이메일",
           "phone": "전화번호",
           "city": "도시",
+          "company": "회사",
           "custom": "맞춤 답변",
           "ignore": "저장 안 함"
         },
         "appliesToNew": "새 리드에 적용됩니다.",
         "save": "필드 저장",
         "saved": "필드를 저장했습니다.",
-        "saveFailed": "필드를 저장하지 못했습니다."
+        "saveFailed": "필드를 저장하지 못했습니다.",
+        "customFieldsGroup": "연락처 사용자 지정 필드",
+        "countryTitle": "기본 국가 코드",
+        "countryDescription": "국가 코드 없이 입력된 전화번호에 사용됩니다(예: 인도는 91).",
+        "countrySave": "저장",
+        "countrySaved": "국가 코드를 저장했습니다.",
+        "countryInvalid": "+ 없이 1~4자리 숫자를 입력하세요."
       }
     }
   },
@@ -3730,7 +3744,9 @@
       },
       "total": "합계({count})",
       "unnamed": "이름 없음({id})",
-      "qualityValue": "{rate} ({crm}건 중 {qualified}건)"
+      "qualityDeals": "거래 {count}건 · 건당 {cost}",
+      "qualityNoDeals": "아직 거래 없음",
+      "qualityReplied": "{crm}명 중 {replied}명 답장"
     }
   },
   "Leads": {
@@ -3739,9 +3755,9 @@
       "new": "신규",
       "contacted": "연락함",
       "qualified": "적격",
-      "unqualified": "부적격",
-      "converted": "전환됨",
-      "lost": "실패"
+      "won": "성사",
+      "lost": "실패",
+      "invalid": "무효"
     },
     "source": {
       "webhook": "웹훅",
@@ -3765,7 +3781,11 @@
       "range": "기간",
       "allTime": "전체 기간",
       "lastDays": "최근 {days}일",
-      "clear": "필터 지우기"
+      "clear": "필터 지우기",
+      "page": "페이지",
+      "allPages": "모든 페이지",
+      "autoMessage": "자동 메시지",
+      "allAutoMessages": "모든 자동 메시지"
     },
     "lastChecked": "Meta 확인 {time}",
     "backfill": {
@@ -3780,7 +3800,12 @@
       "assign": "담당자 지정",
       "clear": "선택 해제",
       "selectAll": "이 페이지의 모든 리드 선택",
-      "select": "{name} 선택"
+      "select": "{name} 선택",
+      "addTag": "태그 추가",
+      "tagged": "연락처 {count}명에게 태그를 추가했습니다.",
+      "tagFailed": "태그를 추가하지 못했습니다.",
+      "noContacts": "선택한 리드 중 WhatsApp 연락처가 있는 리드가 없습니다.",
+      "sendTemplate": "템플릿 보내기"
     },
     "table": {
       "lead": "리드",
@@ -3788,7 +3813,9 @@
       "form": "양식",
       "campaign": "캠페인",
       "assigned": "담당자",
-      "received": "수신"
+      "received": "수신",
+      "platform": "플랫폼",
+      "autoMessage": "WhatsApp"
     },
     "unassigned": "미지정",
     "noName": "이름 없음",
@@ -3837,7 +3864,37 @@
       "ad": "광고",
       "platform": "플랫폼",
       "leadId": "Meta 리드 ID",
-      "captured": "{source}(으)로 수집 · {attempts, plural, other {#회 시도}}"
+      "captured": "{source}(으)로 수집 · {attempts, plural, other {#회 시도}}",
+      "company": "회사",
+      "consent": "WhatsApp 수신 동의",
+      "consentYes": "양식에서 동의함",
+      "consentNo": "동의 체크박스를 선택하지 않음",
+      "consentUnknown": "양식에 동의 체크박스가 없음",
+      "timeline": "타임라인",
+      "tlReceived": "리드 접수",
+      "tlSent": "WhatsApp 템플릿 보냄",
+      "tlDelivered": "전달됨",
+      "tlRead": "읽음",
+      "tlFailed": "WhatsApp 템플릿 실패",
+      "tlSkipped": "WhatsApp 템플릿 건너뜀",
+      "tlPending": "WhatsApp 템플릿 대기 중",
+      "tlReplied": "WhatsApp으로 답장함",
+      "createDeal": "거래 만들기",
+      "dealCreated": "거래를 만들었습니다.",
+      "noPipeline": "거래를 추가하려면 먼저 파이프라인을 만드세요.",
+      "dealTitle": "리드: {name}"
+    },
+    "autoMessage": {
+      "title": "WhatsApp 자동 메시지",
+      "pending": "대기 중",
+      "sent": "보냄",
+      "delivered": "전달됨",
+      "read": "읽음",
+      "failed": "실패",
+      "skipped": "건너뜀",
+      "none": "자동 메시지 없음",
+      "tooltip": "WhatsApp 자동 메시지: {status}",
+      "tooltipError": "WhatsApp 자동 메시지: {status}. {error}"
     }
   }
 }

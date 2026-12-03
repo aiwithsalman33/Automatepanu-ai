@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   attributionKey,
+  costPerDeal,
   derive,
+  mergeLeadQuality,
   normalizeReport,
   parseAdsQuery,
   presetRange,
+  qualityRate,
   sortRows,
   sumRows,
   type AdsRow,
@@ -123,5 +126,36 @@ describe('attributionKey', () => {
     expect(attributionKey('mixed')).toBe('mixed')
     expect(attributionKey('28d_view')).toBe('other')
     expect(attributionKey(null)).toBe('unknown')
+  })
+})
+
+describe('lead quality', () => {
+  const report = (ids: string[]) =>
+    ({ rows: ids.map((id) => ({ id, name: id })), currencies: ['INR'] }) as unknown as Parameters<typeof mergeLeadQuality>[0]
+
+  it('joins CRM leads, WhatsApp replies and deals onto each row, with totals', () => {
+    const out = mergeLeadQuality(report(['1', '2', '3']), {
+      '1': { crm: 4, replied: 2, deals: 1 },
+      '2': { crm: '3', replied: 0, deals: 0 },
+    })
+    expect(out.rows.map((r) => r.quality)).toEqual([
+      { crm: 4, replied: 2, deals: 1 },
+      { crm: 3, replied: 0, deals: 0 },
+      { crm: 0, replied: 0, deals: 0 },
+    ])
+    expect(out.qualityTotals).toEqual({ crm: 7, replied: 2, deals: 1 })
+  })
+
+  it('treats garbage as no quality data', () => {
+    expect(mergeLeadQuality(report(['1']), null).qualityTotals).toEqual({ crm: 0, replied: 0, deals: 0 })
+    expect(mergeLeadQuality(report(['1']), [1, 2]).rows[0].quality).toEqual({ crm: 0, replied: 0, deals: 0 })
+  })
+
+  it('rates deals per CRM lead and spend per deal', () => {
+    expect(qualityRate({ crm: 4, replied: 2, deals: 1 })).toBe(0.25)
+    expect(qualityRate({ crm: 0, replied: 0, deals: 0 })).toBeNull()
+    expect(costPerDeal(1000, { crm: 4, replied: 2, deals: 2 })).toBe(500)
+    expect(costPerDeal(1000, { crm: 4, replied: 2, deals: 0 })).toBeNull()
+    expect(costPerDeal(1000, null)).toBeNull()
   })
 })

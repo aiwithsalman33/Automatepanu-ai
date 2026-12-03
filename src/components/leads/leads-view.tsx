@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { History, Loader2, Magnet, Plug, Search, X } from 'lucide-react'
+import { History, Loader2, Magnet, Megaphone, Plug, Search, X } from 'lucide-react'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -16,8 +16,18 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { isLeadStatus, LEAD_STATUSES, type LeadRow, type LeadStatus } from '@/lib/meta/leads-query'
+import {
+  AUTO_MESSAGE_FILTERS,
+  isAutoMessageFilter,
+  isLeadStatus,
+  LEAD_STATUSES,
+  type AutoMessageFilter,
+  type LeadRow,
+  type LeadStatus,
+} from '@/lib/meta/leads-query'
+import { BROADCAST_PREFILL_KEY } from '@/lib/broadcast-prefill'
 import { cn } from '@/lib/utils'
+import { AutoMessageStatusIcon } from './auto-message-status'
 import { LeadDrawer } from './lead-drawer'
 import { LeadStatusBadge, LeadStatusSelect } from './lead-status'
 
@@ -38,6 +48,7 @@ export interface LeadsResponse {
     backfilledAt: string | null
     syncError: string | null
   }[]
+  tags: { id: string; name: string; color: string | null }[]
   canEdit: boolean
   canManage: boolean
 }
@@ -54,7 +65,7 @@ function rangeFrom(range: Range): string | null {
 
 /**
  * The Leads page. Filters live in the URL (?q, status, form, campaign,
- * range, lead) so a filtered view can be shared and the drawer survives
+ * page, auto, range, lead) so a filtered view can be shared and the drawer survives
  * a reload. Newest first; "Load more" follows the keyset cursor.
  */
 export function LeadsView() {
@@ -69,6 +80,9 @@ export function LeadsView() {
   const status: LeadStatus | null = isLeadStatus(statusParam) ? statusParam : null
   const form = params.get('form')
   const campaign = params.get('campaign')
+  const pageFilter = params.get('page')
+  const autoParam = params.get('auto')
+  const auto: AutoMessageFilter | null = isAutoMessageFilter(autoParam) ? autoParam : null
   const rawRange = params.get('range')
   const range: Range = (RANGES as readonly string[]).includes(rawRange ?? '') ? (rawRange as Range) : 'all'
   const openLead = params.get('lead')
@@ -108,11 +122,13 @@ export function LeadsView() {
     if (status) sp.set('status', status)
     if (form) sp.set('form', form)
     if (campaign) sp.set('campaign', campaign)
+    if (pageFilter) sp.set('page', pageFilter)
+    if (auto) sp.set('auto_message', auto)
     const from = rangeFrom(range)
     if (from) sp.set('from', from)
     sp.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone)
     return sp.toString()
-  }, [q, status, form, campaign, range])
+  }, [q, status, form, campaign, pageFilter, auto, range])
 
   const load = useCallback(async () => {
     const id = ++requestRef.current
@@ -160,7 +176,7 @@ export function LeadsView() {
   }
 
   const leads = useMemo(() => [...(data?.leads ?? []), ...extra], [data, extra])
-  const filtered = Boolean(q || status || form || campaign || range !== 'all')
+  const filtered = Boolean(q || status || form || campaign || pageFilter || auto || range !== 'all')
   const memberName = useMemo(() => new Map((data?.members ?? []).map((m) => [m.userId, m.name])), [data])
 
   const update = async (ids: string[], patch: { status?: LeadStatus; assignedTo?: string | null }) => {
@@ -190,6 +206,45 @@ export function LeadsView() {
     } finally {
       setBusy(false)
     }
+  }
+
+  const addTag = async (tagId: string) => {
+    const ids = [...selected]
+    if (!leads.some((l) => ids.includes(l.id) && l.contact_id)) {
+      toast.error(t('bulk.noContacts'))
+      return
+    }
+    setBusy(true)
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids, addTagId: tagId }),
+      })
+      if (!res.ok) throw new Error()
+      const body = (await res.json()) as { tagged?: number }
+      toast.success(t('bulk.tagged', { count: body.tagged ?? 0 }))
+    } catch {
+      toast.error(t('bulk.tagFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Hand the selected leads' numbers to the broadcast wizard as its audience. */
+  const sendTemplate = () => {
+    const chosen = leads.filter((l) => selected.has(l.id) && l.phone)
+    if (chosen.length === 0) {
+      toast.error(t('bulk.noContacts'))
+      return
+    }
+    const rows = [...new Map(chosen.map((l) => [l.phone!, { phone: l.phone!, name: l.full_name ?? undefined }])).values()]
+    try {
+      sessionStorage.setItem(BROADCAST_PREFILL_KEY, JSON.stringify({ csvContacts: rows, at: Date.now() }))
+    } catch {
+      // Private mode / quota: the wizard just opens without an audience.
+    }
+    router.push('/broadcasts/new?prefill=leads')
   }
 
   const backfill = async () => {
@@ -309,6 +364,36 @@ export function LeadsView() {
             </SelectContent>
           </Select>
         ) : null}
+        {data && data.pages.length > 1 ? (
+          <Select value={pageFilter ?? 'all'} onValueChange={(v) => setParams({ page: v === 'all' ? null : v })}>
+            <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-48" aria-label={t('filters.page')}>
+              <SelectValue>
+                {pageFilter ? (data.pages.find((pg) => pg.pageId === pageFilter)?.name ?? pageFilter) : t('filters.allPages')}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('filters.allPages')}</SelectItem>
+              {data.pages.map((pg) => (
+                <SelectItem key={pg.pageId} value={pg.pageId}>
+                  {pg.name ?? pg.pageId}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+        <Select value={auto ?? 'all'} onValueChange={(v) => setParams({ auto: v === 'all' ? null : v })}>
+          <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-48" aria-label={t('filters.autoMessage')}>
+            <SelectValue>{auto ? t(`autoMessage.${auto}`) : t('filters.allAutoMessages')}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('filters.allAutoMessages')}</SelectItem>
+            {AUTO_MESSAGE_FILTERS.map((a) => (
+              <SelectItem key={a} value={a}>
+                {t(`autoMessage.${a}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Select value={range} onValueChange={(v) => setParams({ range: v === 'all' ? null : v })}>
           <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-40" aria-label={t('filters.range')}>
             <SelectValue>{range === 'all' ? t('filters.allTime') : t('filters.lastDays', { days: Number(range) })}</SelectValue>
@@ -327,7 +412,7 @@ export function LeadsView() {
             size="sm"
             onClick={() => {
               setSearch('')
-              setParams({ q: null, status: null, form: null, campaign: null, range: null })
+              setParams({ q: null, status: null, form: null, campaign: null, page: null, auto: null, range: null })
             }}
           >
             <X aria-hidden /> {t('filters.clear')}
@@ -378,6 +463,24 @@ export function LeadsView() {
               ))}
             </SelectContent>
           </Select>
+          {data && data.tags.length > 0 ? (
+            <Select value="" onValueChange={(v) => v && void addTag(v)} disabled={busy}>
+              <SelectTrigger className="h-8 w-40" aria-label={t('bulk.addTag')}>
+                <SelectValue>{t('bulk.addTag')}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {data.tags.map((tag) => (
+                  <SelectItem key={tag.id} value={tag.id}>
+                    <span className="size-2 rounded-full" style={{ background: tag.color ?? 'var(--muted-foreground)' }} aria-hidden />
+                    {tag.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
+          <Button variant="outline" size="sm" onClick={sendTemplate} disabled={busy}>
+            <Megaphone aria-hidden /> {t('bulk.sendTemplate')}
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
             {t('bulk.clear')}
           </Button>
@@ -426,7 +529,9 @@ export function LeadsView() {
                 <TableHead className="pr-4 sm:pr-2">{t('table.status')}</TableHead>
                 <TableHead className="hidden md:table-cell">{t('table.form')}</TableHead>
                 <TableHead className="hidden lg:table-cell">{t('table.campaign')}</TableHead>
+                <TableHead className="hidden xl:table-cell">{t('table.platform')}</TableHead>
                 <TableHead className="hidden xl:table-cell">{t('table.assigned')}</TableHead>
+                <TableHead className="hidden w-12 text-center md:table-cell">{t('table.autoMessage')}</TableHead>
                 <TableHead className="hidden pr-4 text-right sm:table-cell">{t('table.received')}</TableHead>
               </TableRow>
             </TableHeader>
@@ -481,8 +586,14 @@ export function LeadsView() {
                     <span className="block truncate">{l.campaign_name ?? (l.is_organic ? t('organic') : '—')}</span>
                     {l.ad_name ? <span className="block truncate text-xs text-muted-foreground">{l.ad_name}</span> : null}
                   </TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">
+                    {l.platform ? (t.has(`platform.${l.platform}`) ? t(`platform.${l.platform}`) : l.platform) : '—'}
+                  </TableCell>
                   <TableCell className="hidden truncate xl:table-cell">
                     {l.assigned_to ? (memberName.get(l.assigned_to) ?? '—') : <span className="text-muted-foreground">{t('unassigned')}</span>}
+                  </TableCell>
+                  <TableCell className="hidden text-center md:table-cell" onClick={(e) => e.stopPropagation()}>
+                    <AutoMessageStatusIcon status={l.auto_message_status} error={l.auto_message_error} />
                   </TableCell>
                   <TableCell className="hidden pr-4 text-right whitespace-nowrap text-muted-foreground sm:table-cell">
                     <time dateTime={l.created_time} title={format.dateTime(new Date(l.created_time), { dateStyle: 'medium', timeStyle: 'short' })}>

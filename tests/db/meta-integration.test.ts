@@ -169,9 +169,13 @@ describe('meta_lead_quality (SECURITY INVOKER, 0011)', () => {
 
   beforeAll(async () => {
     for (const t of [fx.A, fx.B]) {
-      await c.query(`UPDATE meta_leads SET campaign_id = '42', status = 'qualified', created_time = now() WHERE id = $1`, [
-        t.ids.meta_leads,
-      ]);
+      // Linked to the fixture contact, who replied and has a deal opened after the lead arrived.
+      await c.query(
+        `UPDATE meta_leads SET campaign_id = '42', status = 'qualified', contact_id = $2,
+           created_time = now() - interval '1 hour', replied_at = now() WHERE id = $1`,
+        [t.ids.meta_leads, t.ids.contacts],
+      );
+      await c.query(`UPDATE deals SET created_at = now() WHERE id = $1`, [t.ids.deals]);
     }
   });
 
@@ -184,7 +188,7 @@ describe('meta_lead_quality (SECURITY INVOKER, 0011)', () => {
 
   it('a viewer of A sees A’s lead counts', async () => {
     const o = await asPrincipal(c, user(fx.A.members.viewer), (cc) => attempt(cc, quality(fx.A.accountId)));
-    expect(o.status === 'ok' && o.rows[0].r, describeOutcome(o)).toEqual({ '42': { crm: 1, qualified: 1 } });
+    expect(o.status === 'ok' && o.rows[0].r, describeOutcome(o)).toEqual({ '42': { crm: 1, replied: 1, deals: 1 } });
   });
 
   it('pointing it at B’s account returns nothing of B’s', async () => {

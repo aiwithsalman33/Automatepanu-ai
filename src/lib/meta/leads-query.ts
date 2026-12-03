@@ -6,17 +6,27 @@
 
 import { phoneSearchDigits, sanitizeContactSearch } from '@/lib/contacts/search-filter'
 
-export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted', 'lost'] as const
+export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'won', 'lost', 'invalid'] as const
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
 
 export function isLeadStatus(v: unknown): v is LeadStatus {
   return typeof v === 'string' && (LEAD_STATUSES as readonly string[]).includes(v)
 }
 
+/** Automatic WhatsApp template state; `none` (filter only) = no rule applied. */
+export const AUTO_MESSAGE_STATUSES = ['pending', 'sent', 'delivered', 'read', 'failed', 'skipped'] as const
+export type AutoMessageStatus = (typeof AUTO_MESSAGE_STATUSES)[number]
+export const AUTO_MESSAGE_FILTERS = [...AUTO_MESSAGE_STATUSES, 'none'] as const
+export type AutoMessageFilter = (typeof AUTO_MESSAGE_FILTERS)[number]
+
+export function isAutoMessageFilter(v: unknown): v is AutoMessageFilter {
+  return typeof v === 'string' && (AUTO_MESSAGE_FILTERS as readonly string[]).includes(v)
+}
+
 export const LEAD_COLUMNS =
   'id, leadgen_id, page_id, form_id, ad_id, ad_name, adset_id, adset_name, campaign_id, campaign_name, platform, is_organic, ' +
-  'created_time, full_name, email, phone, phone_raw, city, answers, contact_id, contact_created, status, status_changed_at, ' +
-  'assigned_to, source, created_at, updated_at'
+  'created_time, full_name, email, phone, phone_raw, city, company, answers, contact_id, contact_created, status, status_changed_at, ' +
+  'assigned_to, source, whatsapp_consent, auto_message_status, auto_message_error, auto_message_at, replied_at, created_at, updated_at'
 
 export interface LeadRow {
   id: string
@@ -37,13 +47,19 @@ export interface LeadRow {
   phone: string | null
   phone_raw: string | null
   city: string | null
-  answers: { key: string; label: string; value: string }[] | null
+  company: string | null
+  answers: { key: string; label: string; value: string; fieldId?: string }[] | null
   contact_id: string | null
   contact_created: boolean
   status: LeadStatus
   status_changed_at: string | null
   assigned_to: string | null
   source: string
+  whatsapp_consent: boolean | null
+  auto_message_status: AutoMessageStatus | null
+  auto_message_error: string | null
+  auto_message_at: string | null
+  replied_at: string | null
   created_at: string
   updated_at: string
 }
@@ -53,6 +69,8 @@ export interface LeadsQuery {
   statuses: LeadStatus[]
   formId: string | null
   campaignId: string | null
+  pageId: string | null
+  autoMessage: AutoMessageFilter | null
   /** Inclusive dates (YYYY-MM-DD), compared with created_time in `tz`. */
   from: string | null
   to: string | null
@@ -100,6 +118,10 @@ export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
   const campaignId = params.get('campaign') || params.get('campaign_id') || null
   if (formId && !META_ID.test(formId)) return null
   if (campaignId && !META_ID.test(campaignId)) return null
+  const pageId = params.get('page') || params.get('page_id') || null
+  if (pageId && !META_ID.test(pageId)) return null
+  const autoMessage = params.get('auto_message') || null
+  if (autoMessage && !isAutoMessageFilter(autoMessage)) return null
 
   const from = params.get('from') || null
   const to = params.get('to') || null
@@ -110,7 +132,18 @@ export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
   const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), MAX_PAGE) : DEFAULT_PAGE
   const q = sanitizeContactSearch(params.get('q') ?? params.get('search') ?? '').slice(0, 100) || null
 
-  return { q, statuses: [...new Set(statuses)] as LeadStatus[], formId, campaignId, from, to, limit, cursor: decodeLeadCursor(params.get('cursor')) }
+  return {
+    q,
+    statuses: [...new Set(statuses)] as LeadStatus[],
+    formId,
+    campaignId,
+    pageId,
+    autoMessage: autoMessage as AutoMessageFilter | null,
+    from,
+    to,
+    limit,
+    cursor: decodeLeadCursor(params.get('cursor')),
+  }
 }
 
 /** `YYYY-MM-DD` start of day in `tz`, as an ISO instant. */
@@ -158,6 +191,9 @@ export function applyLeadFilters(query: Builder, accountId: string, f: LeadsQuer
   if (f.statuses.length) q = q.in('status', f.statuses)
   if (f.formId) q = q.eq('form_id', f.formId)
   if (f.campaignId) q = q.eq('campaign_id', f.campaignId)
+  if (f.pageId) q = q.eq('page_id', f.pageId)
+  if (f.autoMessage === 'none') q = q.is('auto_message_status', null)
+  else if (f.autoMessage) q = q.eq('auto_message_status', f.autoMessage)
   if (f.from) q = q.gte('created_time', dayStartIso(f.from, tz))
   if (f.to) {
     const next = new Date(Date.parse(`${f.to}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10)
@@ -187,7 +223,8 @@ export function serializeLead(r: LeadRow, formName?: string | null) {
     phone: r.phone,
     phone_raw: r.phone_raw,
     city: r.city,
-    answers: r.answers ?? [],
+    company: r.company,
+    answers: (r.answers ?? []).map(({ key, label, value }) => ({ key, label, value })),
     contact_id: r.contact_id,
     page_id: r.page_id,
     form_id: r.form_id,
@@ -201,5 +238,9 @@ export function serializeLead(r: LeadRow, formName?: string | null) {
     platform: r.platform,
     is_organic: r.is_organic,
     source: r.source,
+    whatsapp_consent: r.whatsapp_consent,
+    auto_message_status: r.auto_message_status,
+    auto_message_error: r.auto_message_error,
+    replied_at: r.replied_at,
   }
 }

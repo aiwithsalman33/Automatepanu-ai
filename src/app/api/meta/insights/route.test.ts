@@ -34,7 +34,7 @@ beforeEach(() => {
         { id: 'b1', account_id: 'acc-2', ad_account_id: 'act_9', name: 'Other tenant', is_selected: true },
       ],
     },
-    { meta_ads_report: () => REPORT, meta_lead_quality: () => ({ '5': { crm: 4, qualified: 1 } }) },
+    { meta_ads_report: () => REPORT, meta_lead_quality: () => ({ '5': { crm: 4, replied: 2, deals: 1 } }) },
   )
   h.getCurrentAccount.mockImplementation(async () => ({
     supabase: fake.db,
@@ -91,8 +91,8 @@ describe('GET /api/meta/insights', () => {
       },
     ])
     // CRM lead quality joined onto the rows, plus a total.
-    expect(body.report.rows[0].quality).toEqual({ crm: 4, qualified: 1 })
-    expect(body.report.qualityTotals).toEqual({ crm: 4, qualified: 1 })
+    expect(body.report.rows[0].quality).toEqual({ crm: 4, replied: 2, deals: 1 })
+    expect(body.report.qualityTotals).toEqual({ crm: 4, replied: 2, deals: 1 })
   })
 
   it('lets admins sync', async () => {

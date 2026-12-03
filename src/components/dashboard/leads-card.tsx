@@ -13,15 +13,19 @@ import { cn } from '@/lib/utils'
 
 interface Summary {
   connected: boolean
+  today: number
   last7: number
   prev7: number
   newCount: number
+  replied7: number
+  costPerLead: { value: number; currency: string } | null
   latest: { id: string; full_name: string | null; phone: string | null; email: string | null; created_time: string; status: LeadStatus }[]
 }
 
 /**
- * Home card: Meta leads this week vs last, how many are still New, the
- * latest three. Hidden for workspaces that never connected Meta and have
+ * Home card: Meta leads today and this week (vs last), cost per lead from
+ * the Ads report, how many replied on WhatsApp, how many are still New,
+ * and the latest three. Hidden for workspaces that never connected Meta and have
  * no leads, so it doesn't nag anyone who doesn't run lead ads.
  */
 export function LeadsCard() {
@@ -34,7 +38,8 @@ export function LeadsCard() {
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/leads/summary', { cache: 'no-store' })
+    const tz = encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)
+    fetch(`/api/leads/summary?tz=${tz}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((s: Summary) => {
         if (cancelled) return
@@ -68,22 +73,39 @@ export function LeadsCard() {
           </>
         ) : (
           <>
-            <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-semibold tabular-nums">{format.number(data.last7)}</span>
-              <span className="text-sm text-muted-foreground">{t('last7')}</span>
-              {delta !== null ? (
-                <span
-                  className={cn(
-                    'ml-auto text-xs font-medium',
-                    Math.round(delta * 100) === 0 ? 'text-muted-foreground' : delta > 0 ? 'text-status-good-text' : 'text-status-critical',
-                  )}
-                >
-                  {Math.round(delta * 100) === 0
-                    ? t('noChange')
-                    : t('vsPrevious', { change: format.number(delta, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' }) })}
-                </span>
-              ) : null}
-            </div>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+              <Figure label={t('today')} value={format.number(data.today)} />
+              <Figure
+                label={t('thisWeek')}
+                value={format.number(data.last7)}
+                hint={
+                  delta !== null ? (
+                    <span
+                      className={cn(
+                        Math.round(delta * 100) === 0 ? 'text-muted-foreground' : delta > 0 ? 'text-status-good-text' : 'text-status-critical',
+                      )}
+                    >
+                      {Math.round(delta * 100) === 0
+                        ? t('noChange')
+                        : t('vsPrevious', { change: format.number(delta, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' }) })}
+                    </span>
+                  ) : null
+                }
+              />
+              <Figure
+                label={t('costPerLead')}
+                value={
+                  data.costPerLead
+                    ? format.number(data.costPerLead.value, { style: 'currency', currency: data.costPerLead.currency, maximumFractionDigits: 2 })
+                    : '—'
+                }
+              />
+              <Figure
+                label={t('responseRate')}
+                value={data.last7 > 0 ? format.number(data.replied7 / data.last7, { style: 'percent', maximumFractionDigits: 0 }) : '—'}
+                hint={data.last7 > 0 ? <span className="text-muted-foreground">{t('responseRateHint', { replied: data.replied7, total: data.last7 })}</span> : null}
+              />
+            </dl>
             {data.newCount > 0 ? (
               <Link href="/leads?status=new" className="block text-sm text-primary hover:underline">
                 {t('awaiting', { count: data.newCount })}
@@ -108,5 +130,15 @@ export function LeadsCard() {
         )}
       </CardContent>
     </Card>
+  )
+}
+
+function Figure({ label, value, hint }: { label: string; value: string; hint?: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+      {hint ? <dd className="truncate text-xs font-medium">{hint}</dd> : null}
+    </div>
   )
 }

@@ -3,24 +3,65 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
-import { MessageSquare, User } from 'lucide-react'
+import { Briefcase, MessageSquare, User } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { buttonVariants } from '@/components/ui/button'
+import { DealForm } from '@/components/pipelines/deal-form'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { LeadRow, LeadStatus } from '@/lib/meta/leads-query'
+import type { Contact, PipelineStage } from '@/types'
+import { cn } from '@/lib/utils'
 import { LeadStatusBadge, LeadStatusSelect } from './lead-status'
 
 interface LeadDetail {
   lead: LeadRow
   form: { form_id: string; name: string | null } | null
-  contact: { id: string; name: string | null; phone: string; email: string | null } | null
+  contact: { id: string; name: string | null; phone: string; email: string | null; company: string | null } | null
   conversationId: string | null
   event: { status: string; attempts: number; last_error: string | null; received_at: string; source: string } | null
+  autoMessage: { id: string; status: string; sentAt: string } | null
+  pipeline: { id: string; name: string; stages: PipelineStage[] } | null
   canEdit: boolean
+}
+
+interface Step {
+  key: string
+  label: string
+  at?: string | null
+  detail?: string | null
+  tone?: 'bad' | 'warn'
+}
+
+/** Lead received → template sent → delivered → read → replied, as far as it got. */
+function timeline(t: ReturnType<typeof useTranslations<'Leads'>>, d: LeadDetail): Step[] {
+  const l = d.lead
+  const steps: Step[] = [{ key: 'received', label: t('drawer.tlReceived'), at: l.created_time }]
+  const sentAt = d.autoMessage?.sentAt ?? l.auto_message_at
+  switch (l.auto_message_status) {
+    case 'pending':
+      steps.push({ key: 'pending', label: t('drawer.tlPending'), at: l.auto_message_at })
+      break
+    case 'failed':
+      steps.push({ key: 'failed', label: t('drawer.tlFailed'), at: l.auto_message_at, detail: l.auto_message_error, tone: 'bad' })
+      break
+    case 'skipped':
+      steps.push({ key: 'skipped', label: t('drawer.tlSkipped'), at: l.auto_message_at, detail: l.auto_message_error, tone: 'warn' })
+      break
+    case 'sent':
+    case 'delivered':
+    case 'read':
+      steps.push({ key: 'sent', label: t('drawer.tlSent'), at: sentAt })
+      if (l.auto_message_status !== 'sent') steps.push({ key: 'delivered', label: t('drawer.tlDelivered') })
+      if (l.auto_message_status === 'read') steps.push({ key: 'read', label: t('drawer.tlRead') })
+      break
+  }
+  if (l.replied_at) steps.push({ key: 'replied', label: t('drawer.tlReplied'), at: l.replied_at })
+  return steps
 }
 
 const UNASSIGNED = '__none__'
@@ -44,6 +85,7 @@ export function LeadDrawer({
   const format = useFormatter()
   const [detail, setDetail] = useState<LeadDetail | null>(null)
   const [failed, setFailed] = useState(false)
+  const [dealOpen, setDealOpen] = useState(false)
 
   const load = useCallback(async (id: string) => {
     setFailed(false)
@@ -155,7 +197,21 @@ export function LeadDrawer({
                     <User aria-hidden /> {t('drawer.openContact')}
                   </Link>
                 ) : null}
+                {detail.canEdit && detail.contact ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!detail.pipeline}
+                    title={detail.pipeline ? undefined : t('drawer.noPipeline')}
+                    onClick={() => setDealOpen(true)}
+                  >
+                    <Briefcase aria-hidden /> {t('drawer.createDeal')}
+                  </Button>
+                ) : null}
               </div>
+              {detail.canEdit && detail.contact && !detail.pipeline ? (
+                <p className="text-xs text-muted-foreground">{t('drawer.noPipeline')}</p>
+              ) : null}
               {!detail.contact ? (
                 <p className="text-sm text-muted-foreground">{t(detail.lead.phone ? 'drawer.contactUnlinked' : 'drawer.noContact')}</p>
               ) : null}
@@ -165,7 +221,44 @@ export function LeadDrawer({
                 {lead.phone_raw && !lead.phone ? <p className="text-xs text-status-warning">{t('drawer.phoneInvalid')}</p> : null}
                 <Field label={t('drawer.email')} value={lead.email} />
                 <Field label={t('drawer.city')} value={lead.city} />
+                {lead.company ? <Field label={t('drawer.company')} value={lead.company} /> : null}
+                <Field
+                  label={t('drawer.consent')}
+                  value={
+                    lead.whatsapp_consent === true
+                      ? t('drawer.consentYes')
+                      : lead.whatsapp_consent === false
+                        ? t('drawer.consentNo')
+                        : t('drawer.consentUnknown')
+                  }
+                />
               </Section>
+
+              <section className="space-y-2">
+                <h3 className="text-sm font-semibold text-foreground">{t('drawer.timeline')}</h3>
+                <ol className="space-y-3 rounded-xl border border-border p-3">
+                  {timeline(t, detail).map((step) => (
+                    <li key={step.key} className="flex gap-3 text-sm">
+                      <span
+                        className={cn(
+                          'mt-1.5 size-2 shrink-0 rounded-full',
+                          step.tone === 'bad' ? 'bg-status-critical' : step.tone === 'warn' ? 'bg-status-warning' : 'bg-primary',
+                        )}
+                        aria-hidden
+                      />
+                      <div className="min-w-0">
+                        <p className="text-foreground">{step.label}</p>
+                        {step.at ? (
+                          <p className="text-xs text-muted-foreground">
+                            {format.dateTime(new Date(step.at), { dateStyle: 'medium', timeStyle: 'short' })}
+                          </p>
+                        ) : null}
+                        {step.detail ? <p className="text-xs break-words text-muted-foreground">{step.detail}</p> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
 
               {(lead.answers ?? []).length > 0 ? (
                 <Section title={t('drawer.answers')}>
@@ -194,6 +287,20 @@ export function LeadDrawer({
                 </>
               ) : null}
             </div>
+            {detail.pipeline && detail.contact ? (
+              <DealForm
+                open={dealOpen}
+                onOpenChange={setDealOpen}
+                pipelineId={detail.pipeline.id}
+                stages={detail.pipeline.stages}
+                defaultContact={detail.contact as unknown as Contact}
+                defaultTitle={t('drawer.dealTitle', { name: lead.full_name ?? lead.phone ?? lead.leadgen_id })}
+                onSaved={() => {
+                  setDealOpen(false)
+                  toast.success(t('drawer.dealCreated'))
+                }}
+              />
+            ) : null}
           </>
         )}
       </SheetContent>

@@ -36,10 +36,14 @@ export interface AdsRow extends AdsTotals {
   quality?: LeadQuality | null
 }
 
-/** crm = leads captured in the CRM, qualified = marked qualified or converted. */
+/**
+ * What became of the leads in the CRM: crm = captured, replied = wrote back
+ * on WhatsApp, deals = a deal was opened for the contact.
+ */
 export interface LeadQuality {
   crm: number
-  qualified: number
+  replied: number
+  deals: number
 }
 
 export interface AdsReport {
@@ -251,24 +255,30 @@ export function attributionKey(setting: string | null | undefined): string {
 }
 
 /**
- * Join meta_lead_quality() output ({"<id>": {crm, qualified}}) onto the
- * report rows. Rows with no CRM leads get {crm: 0, qualified: 0}.
+ * Join meta_lead_quality() output ({"<id>": {crm, replied, deals}}) onto
+ * the report rows. Rows with no CRM leads get zeros.
  */
 export function mergeLeadQuality(report: AdsReport, raw: unknown): AdsReport {
   const map = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, Record<string, unknown>>) : {}
   const num = (v: unknown) => (typeof v === 'number' ? v : Number(v) || 0)
-  const totals: LeadQuality = { crm: 0, qualified: 0 }
+  const totals: LeadQuality = { crm: 0, replied: 0, deals: 0 }
   const rows = report.rows.map((r) => {
     const q = map[r.id]
-    const quality = { crm: num(q?.crm), qualified: num(q?.qualified) }
+    const quality = { crm: num(q?.crm), replied: num(q?.replied), deals: num(q?.deals) }
     totals.crm += quality.crm
-    totals.qualified += quality.qualified
+    totals.replied += quality.replied
+    totals.deals += quality.deals
     return { ...r, quality }
   })
   return { ...report, rows, qualityTotals: totals }
 }
 
-/** Share of CRM leads that turned out qualified, or null with none yet. */
+/** Share of CRM leads that became a deal, or null with none yet. */
 export function qualityRate(q: LeadQuality | null | undefined): number | null {
-  return q && q.crm > 0 ? q.qualified / q.crm : null
+  return q && q.crm > 0 ? q.deals / q.crm : null
+}
+
+/** Spend per deal: the real cost of a qualified lead. Null without deals. */
+export function costPerDeal(spend: number, q: LeadQuality | null | undefined): number | null {
+  return q && q.deals > 0 ? spend / q.deals : null
 }

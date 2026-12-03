@@ -100,6 +100,8 @@ describe('ingestLead', () => {
       answers: [{ key: 'budget', label: 'Budget?', value: '5 lakh' }],
       contact_created: true,
       source: 'webhook',
+      company: null,
+      whatsapp_consent: null,
     })
     expect(tables.contacts).toEqual([
       expect.objectContaining({ account_id: 'A', user_id: 'admin-A', phone: '+919876543210', name: 'Priya Sharma' }),
@@ -107,9 +109,9 @@ describe('ingestLead', () => {
     expect(tables.meta_lead_forms[0]).toMatchObject({ account_id: 'A', form_id: '700', name: 'Kitchen enquiry' })
     expect(tables.meta_lead_events[0]).toMatchObject({ status: 'processed', attempts: 1 })
 
-    // Tags: "Meta lead" + the form name
-    expect(tables.tags.map((t) => t.name)).toEqual(['Meta lead', 'Kitchen enquiry'])
-    expect(h.addTag).toHaveBeenCalledTimes(2)
+    // Tags: meta-lead + the form name + the campaign name
+    expect(tables.tags.map((t) => t.name)).toEqual(['meta-lead', 'Kitchen enquiry', 'Modular Kitchen'])
+    expect(h.addTag).toHaveBeenCalledTimes(3)
 
     // new_contact_created (new contact) + meta_lead_received (every lead)
     expect(h.runAutomations.mock.calls.map((c) => c[0].triggerType)).toEqual(['new_contact_created', 'meta_lead_received'])
@@ -166,6 +168,69 @@ describe('ingestLead', () => {
     expect(tables.contacts).toHaveLength(0)
     expect(h.runAutomations).not.toHaveBeenCalled()
     expect(tables.notifications[0]).toMatchObject({ title: 'ravi@example.com' })
+  })
+
+  it("reads numbers without a country code with the workspace's code", async () => {
+    tables.accounts[0].lead_phone_country_code = '1'
+    h.fetchLead.mockResolvedValue(metaLead('9010', [{ name: 'phone_number', values: ['4155550100'] }]))
+    await ingest({ leadgenId: '9010' })
+    expect(tables.meta_leads[0].phone).toBe('+14155550100')
+  })
+
+  it('stores WhatsApp consent with its proof, and company', async () => {
+    h.fetchLead.mockResolvedValue({
+      ...metaLead('9011', [
+        { name: 'full_name', values: ['Ravi'] },
+        { name: 'phone_number', values: ['9876500000'] },
+        { name: 'company_name', values: ['Kumar Builders'] },
+      ]),
+      custom_disclaimer_responses: [{ checkbox_key: 'whatsapp_optin', is_checked: '1' }],
+    })
+    await ingest({ leadgenId: '9011' })
+    const [lead] = tables.meta_leads
+    expect(lead).toMatchObject({ whatsapp_consent: true, company: 'Kumar Builders' })
+    expect(lead.consent_responses).toEqual({
+      responses: [{ checkbox_key: 'whatsapp_optin', is_checked: true }],
+      received_at: NOW.toISOString(),
+    })
+    expect(tables.contacts[0]).toMatchObject({ company: 'Kumar Builders' })
+  })
+
+  it("fills the contact's empty custom fields from mapped answers, own workspace only", async () => {
+    const OWN = '11111111-1111-4111-8111-111111111111'
+    const FOREIGN = '22222222-2222-4222-8222-222222222222'
+    const FILLED = '33333333-3333-4333-8333-333333333333'
+    tables.custom_fields = [
+      { id: OWN, account_id: 'A' },
+      { id: FILLED, account_id: 'A' },
+      { id: FOREIGN, account_id: 'B' },
+    ]
+    tables.contacts.push({ id: 'c-1', account_id: 'A', phone: '+919876543210', phone_normalized: '919876543210', name: 'Priya', email: null })
+    tables.contact_custom_values = [{ contact_id: 'c-1', custom_field_id: FILLED, value: 'kept' }]
+    tables.meta_lead_forms.push({
+      account_id: 'A',
+      form_id: '700',
+      name: 'Kitchen enquiry',
+      questions: [
+        { key: 'budget', label: 'Budget?', type: 'CUSTOM' },
+        { key: 'rooms', label: 'Rooms', type: 'CUSTOM' },
+        { key: 'when', label: 'When?', type: 'CUSTOM' },
+      ],
+      field_mapping: { budget: `field:${OWN}`, rooms: `field:${FOREIGN}`, when: `field:${FILLED}` },
+    })
+    h.fetchLead.mockResolvedValue(
+      metaLead('9012', [
+        { name: 'phone_number', values: ['9876543210'] },
+        { name: 'budget', values: ['5 lakh'] },
+        { name: 'rooms', values: ['Kitchen'] },
+        { name: 'when', values: ['Soon'] },
+      ]),
+    )
+    await ingest({ leadgenId: '9012' })
+    expect(tables.contact_custom_values).toEqual([
+      { contact_id: 'c-1', custom_field_id: FILLED, value: 'kept' },
+      expect.objectContaining({ contact_id: 'c-1', custom_field_id: OWN, value: '5 lakh' }),
+    ])
   })
 
   it('uses a prefetched lead without calling Meta for it', async () => {

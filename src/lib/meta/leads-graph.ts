@@ -20,6 +20,7 @@ export const LEAD_FIELDS = [
   'form_id',
   'platform',
   'is_organic',
+  'custom_disclaimer_responses',
 ] as const
 
 export const FORM_FIELDS = ['id', 'name', 'status', 'locale', 'questions'] as const
@@ -37,6 +38,8 @@ export interface MetaLead {
   form_id?: string
   platform?: string
   is_organic?: boolean
+  /** The form's consent checkboxes: [{checkbox_key, is_checked: "1"}]. */
+  custom_disclaimer_responses?: unknown
 }
 
 export interface MetaLeadForm {

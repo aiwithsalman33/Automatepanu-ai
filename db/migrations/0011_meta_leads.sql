@@ -60,16 +60,30 @@ CREATE TABLE public.meta_leads (
   phone              text,                              -- E.164 with +, or NULL
   phone_raw          text,                              -- as typed, when it didn't parse
   city               text,
+  company            text,
   -- Answers not mapped to a CRM field: [{key, label, value}]
   answers            jsonb NOT NULL DEFAULT '[]'::jsonb,
   contact_id         uuid REFERENCES public.contacts (id) ON DELETE SET NULL,
   contact_created    boolean NOT NULL DEFAULT false,
+  -- WhatsApp opt-in from the form's custom disclaimer checkbox(es):
+  -- true = ticked, false = shown but not ticked, NULL = the form has none.
+  whatsapp_consent   boolean,
+  -- Proof: Meta's custom_disclaimer_responses as received, plus when.
+  consent_responses  jsonb,
   status             text NOT NULL DEFAULT 'new'
-                       CHECK (status IN ('new', 'contacted', 'qualified', 'unqualified', 'converted', 'lost')),
+                       CHECK (status IN ('new', 'contacted', 'qualified', 'won', 'lost', 'invalid')),
   status_changed_at  timestamptz,
   assigned_to        uuid REFERENCES auth.users (id) ON DELETE SET NULL,
   source             text NOT NULL DEFAULT 'webhook'
                        CHECK (source IN ('webhook', 'reconcile', 'backfill')),
+  -- Automatic WhatsApp template (Phase 6). NULL = no rule applied.
+  auto_message_status text
+                       CHECK (auto_message_status IN ('pending', 'sent', 'delivered', 'read', 'failed', 'skipped')),
+  auto_message_error  text,
+  auto_message_id     uuid REFERENCES public.messages (id) ON DELETE SET NULL,
+  auto_message_at     timestamptz,
+  -- First inbound WhatsApp message from the lead after it arrived.
+  replied_at          timestamptz,
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now(),
   UNIQUE (account_id, leadgen_id)
@@ -82,6 +96,9 @@ CREATE INDEX meta_leads_account_campaign_idx ON public.meta_leads (account_id, c
 CREATE INDEX meta_leads_account_phone_idx ON public.meta_leads (account_id, phone, created_time DESC)
   WHERE phone IS NOT NULL;
 CREATE INDEX meta_leads_contact_idx ON public.meta_leads (contact_id) WHERE contact_id IS NOT NULL;
+CREATE INDEX meta_leads_account_page_idx ON public.meta_leads (account_id, page_id);
+-- Status webhook → lead (message-status-sync).
+CREATE INDEX meta_leads_auto_message_idx ON public.meta_leads (auto_message_id) WHERE auto_message_id IS NOT NULL;
 
 CREATE TABLE public.meta_lead_events (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -116,6 +133,11 @@ GRANT SELECT (leads_synced_at, leads_sync_started_at, leads_backfill_requested_a
               leads_backfilled_at, leads_sync_error)
   ON public.meta_pages TO wacrm_app;
 
+-- Country code (digits, no +) for lead phone numbers typed without one.
+-- NULL = META_LEADS_DEFAULT_COUNTRY_CODE, else 91 (India).
+ALTER TABLE public.accounts
+  ADD COLUMN lead_phone_country_code text CHECK (lead_phone_country_code ~ '^[1-9][0-9]{0,3}$');
+
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.meta_lead_forms
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.meta_leads
@@ -146,13 +168,15 @@ ALTER TABLE public.notifications
   ADD COLUMN lead_id uuid REFERENCES public.meta_leads (id) ON DELETE CASCADE;
 
 -- ------------------------------------------------------------
--- meta_lead_quality: CRM outcome of Meta leads per campaign / ad set /
--- ad, for the Ads page "Lead quality" column. SECURITY INVOKER, so RLS
--- applies on top of the explicit account filter.
+-- meta_lead_quality: what happened to Meta leads in the CRM, per
+-- campaign / ad set / ad, for the Ads page "Lead quality" column.
+-- SECURITY INVOKER, so RLS applies on top of the explicit account filter.
 --
 -- Leads are bucketed by submission date in p_tz (the ad account's time
 -- zone, the same days the insights use). Returns
---   {"<id>": {"crm": n, "qualified": n}} where qualified = qualified + converted.
+--   {"<id>": {"crm": n, "replied": n, "deals": n}}
+-- replied = the lead's contact wrote to us on WhatsApp after the lead
+-- arrived; deals = a deal was opened for that contact after it arrived.
 -- ------------------------------------------------------------
 CREATE FUNCTION public.meta_lead_quality(
   p_account uuid,
@@ -180,18 +204,26 @@ BEGIN
     v_tz := 'UTC';
   END IF;
 
-  SELECT COALESCE(jsonb_object_agg(id, jsonb_build_object('crm', crm, 'qualified', qualified)), '{}'::jsonb)
+  SELECT COALESCE(jsonb_object_agg(id, jsonb_build_object('crm', crm, 'replied', replied, 'deals', deals)), '{}'::jsonb)
   INTO v_result
   FROM (
     SELECT
-      CASE p_level WHEN 'campaign' THEN campaign_id WHEN 'adset' THEN adset_id ELSE ad_id END AS id,
+      CASE p_level WHEN 'campaign' THEN l.campaign_id WHEN 'adset' THEN l.adset_id ELSE l.ad_id END AS id,
       count(*) AS crm,
-      count(*) FILTER (WHERE status IN ('qualified', 'converted')) AS qualified
-    FROM meta_leads
-    WHERE account_id = p_account
-      AND (p_campaign_id IS NULL OR campaign_id = p_campaign_id)
-      AND (p_adset_id IS NULL OR adset_id = p_adset_id)
-      AND (created_time AT TIME ZONE v_tz)::date BETWEEN p_from AND p_to
+      count(*) FILTER (WHERE l.replied_at IS NOT NULL OR EXISTS (
+        SELECT 1 FROM messages m JOIN conversations c ON c.id = m.conversation_id
+        WHERE c.account_id = p_account AND c.contact_id = l.contact_id
+          AND m.sender_type = 'customer' AND m.created_at >= l.created_time
+      )) AS replied,
+      count(*) FILTER (WHERE EXISTS (
+        SELECT 1 FROM deals d
+        WHERE d.account_id = p_account AND d.contact_id = l.contact_id AND d.created_at >= l.created_time
+      )) AS deals
+    FROM meta_leads l
+    WHERE l.account_id = p_account
+      AND (p_campaign_id IS NULL OR l.campaign_id = p_campaign_id)
+      AND (p_adset_id IS NULL OR l.adset_id = p_adset_id)
+      AND (l.created_time AT TIME ZONE v_tz)::date BETWEEN p_from AND p_to
     GROUP BY 1
   ) q
   WHERE id IS NOT NULL;
@@ -199,7 +231,6 @@ BEGIN
   RETURN v_result;
 END;
 $$;
-
 REVOKE ALL ON FUNCTION public.meta_lead_quality(uuid, date, date, text, text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.meta_lead_quality(uuid, date, date, text, text, text, text) TO wacrm_app, wacrm_service;
 
@@ -211,6 +242,7 @@ COMMENT ON TABLE public.meta_lead_events IS
 -- Down Migration
 
 DROP FUNCTION IF EXISTS public.meta_lead_quality(uuid, date, date, text, text, text, text);
+ALTER TABLE public.accounts DROP COLUMN IF EXISTS lead_phone_country_code;
 ALTER TABLE public.notifications DROP COLUMN IF EXISTS lead_id;
 DELETE FROM public.notifications WHERE type <> 'conversation_assigned';
 ALTER TABLE public.notifications DROP CONSTRAINT IF EXISTS notifications_type_check;

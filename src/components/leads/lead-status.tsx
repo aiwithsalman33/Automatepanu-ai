@@ -10,9 +10,9 @@ const VARIANT: Record<LeadStatus, 'soft' | 'secondary' | 'success' | 'outline' |
   new: 'soft',
   contacted: 'secondary',
   qualified: 'success',
-  converted: 'success',
-  unqualified: 'outline',
+  won: 'success',
   lost: 'danger',
+  invalid: 'outline',
 }
 
 export function LeadStatusBadge({ status }: { status: LeadStatus }) {

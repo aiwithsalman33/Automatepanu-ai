@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/data/client';
 import { getCurrentUser } from '@/lib/auth/client';
@@ -16,6 +16,8 @@ import { Step3Personalize } from '@/components/broadcasts/step3-personalize';
 import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import { useTranslations } from 'next-intl';
+import { UrlIntent } from '@/components/layout/url-intent';
+import { BROADCAST_PREFILL_KEY, parseBroadcastPrefill } from '@/lib/broadcast-prefill';
 
 const steps = [
   { label: 'template', key: 'template' },
@@ -135,6 +137,23 @@ export default function NewBroadcastPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      {/* "Send template" from Leads: the audience waits in sessionStorage. */}
+      <Suspense fallback={null}>
+        <UrlIntent
+          param="prefill"
+          onIntent={() => {
+            let raw: string | null = null;
+            try {
+              raw = sessionStorage.getItem(BROADCAST_PREFILL_KEY);
+              sessionStorage.removeItem(BROADCAST_PREFILL_KEY);
+            } catch {
+              // Storage unavailable: start with the default audience.
+            }
+            const prefill = parseBroadcastPrefill(raw);
+            if (prefill) setAudience({ type: 'csv', csvContacts: prefill.csvContacts });
+          }}
+        />
+      </Suspense>
       <PageHeader
         back={
           <Link
