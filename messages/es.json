@@ -320,13 +320,21 @@
             "title": "Invita a un compañero",
             "description": "Comparte la bandeja de entrada y asigna conversaciones.",
             "action": "Invitar"
+          },
+          "meta": {
+            "title": "Conecta Meta Ads y clientes potenciales",
+            "description": "Ve los resultados de tus anuncios y recibe los Lead Ads directamente en tus contactos.",
+            "attention": "Tu conexión con Meta requiere atención.",
+            "action": "Conectar",
+            "fix": "Solucionar"
           }
         },
         "previewTitle": "Aquí aparecerán tus cifras",
         "previewHint": "Cuando los clientes empiecen a escribirte, esta página mostrará quién espera, lo rápido que responde tu equipo y cómo van tus negocios y campañas.",
         "previewAction": "Abrir bandeja de entrada",
         "barTitle": "Termina la configuración · {done} de {total}",
-        "continue": "Continuar"
+        "continue": "Continuar",
+        "optional": "(opcional)"
       },
       "duration": {
         "seconds": "{value} s",
@@ -335,6 +343,17 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "metaHealth": {
+        "title": "Conexión con Meta Ads y clientes potenciales",
+        "label": "Meta Ads",
+        "state": {
+          "healthy": "Correcto",
+          "needs_attention": "Requiere atención",
+          "broken": "Volver a conectar",
+          "unavailable": "Estado desconocido",
+          "not_connected": "No conectado"
+        }
       }
     }
   },
@@ -2056,7 +2075,8 @@
       "deals": "Negocios y moneda",
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
-      "api": "Claves de API"
+      "api": "Claves de API",
+      "meta": "Meta Ads y clientes potenciales"
     },
     "groups": {
       "account": "Cuenta",
@@ -2316,7 +2336,68 @@
       "cancel": "Cancelar",
       "save": "Guardar"
     },
-    "allSettings": "Todos los ajustes"
+    "allSettings": "Todos los ajustes",
+    "meta": {
+      "title": "Meta Ads y clientes potenciales",
+      "description": "Conecta tu portafolio comercial de Meta para ver el rendimiento de tus anuncios y recibir los clientes potenciales de Lead Ads directamente en tu CRM.",
+      "loadFailed": "No se pudo cargar la conexión con Meta.",
+      "sdkNotReady": "El inicio de sesión de Facebook aún se está cargando. Inténtalo de nuevo en un momento.",
+      "loginCancelled": "Se canceló el inicio de sesión de Meta.",
+      "connectFailed": "No se pudo conectar Meta.",
+      "connectedToast": "Meta conectado. Ahora elige tus cuentas publicitarias y páginas.",
+      "saveFailed": "No se pudo guardar tu selección.",
+      "someFailed": "{count, plural, one {# página no se pudo conectar} other {# páginas no se pudieron conectar}}. Consulta el mensaje debajo de cada una.",
+      "savedToast": "Selección guardada.",
+      "disconnectFailed": "No se pudo desconectar Meta.",
+      "disconnectedToast": "Meta desconectado. Tus clientes potenciales se conservan.",
+      "reconnect": "Volver a conectar",
+      "disconnect": "Desconectar",
+      "notConfiguredTitle": "El inicio de sesión de Meta no está configurado en este servidor",
+      "notConfiguredBody": "Un administrador debe definir META_APP_ID, META_APP_SECRET y META_LOGIN_CONFIG_ID. Consulta docs/meta-leads-setup.md.",
+      "connectTitle": "Conectar Meta",
+      "connectBody": "Inicia sesión con Facebook y elige la empresa, las cuentas publicitarias y las páginas que quieres compartir. Puedes cambiarlo más tarde.",
+      "connect": "Conectar con Facebook",
+      "askAdmin": "Pide a un propietario o administrador del espacio de trabajo que conecte Meta.",
+      "permissionsNote": "Pedimos leer anuncios y clientes potenciales y suscribir tus páginas a nuevos clientes potenciales. Nunca creamos ni editamos anuncios.",
+      "unnamedBusiness": "Empresa de Meta",
+      "connectedAs": "Conectado por {name}",
+      "expiresOn": "El acceso vence el {date}",
+      "systemUserToken": "Integración comercial (no vence)",
+      "problems": {
+        "token_invalid": "Meta ya no acepta esta conexión. Vuelve a conectar para solucionarlo.",
+        "missing_permission": "No se concedieron algunos permisos. Vuelve a conectar y apruébalos todos.",
+        "page_unsubscribed": "Algunas páginas dejaron de enviar clientes potenciales",
+        "token_expiring": "El acceso vence en menos de 7 días. Vuelve a conectar para renovarlo.",
+        "app_not_configured": "El inicio de sesión de Meta no está configurado en este servidor.",
+        "meta_unavailable": "No se pudo contactar con Meta para comprobarlo. Lo intentaremos más tarde."
+      },
+      "missingScopes": "Permisos que faltan: {scopes}",
+      "checkAgain": "Comprobar de nuevo",
+      "adAccountsTitle": "Cuentas publicitarias",
+      "adAccountsBody": "Elige las cuentas publicitarias que se mostrarán en la página Anuncios.",
+      "noAdAccounts": "Este inicio de sesión no puede ver ninguna cuenta publicitaria.",
+      "adAccountInactive": "Inactiva",
+      "pagesTitle": "Páginas",
+      "pagesBody": "Elige las páginas cuyos Lead Ads deben crear clientes potenciales aquí.",
+      "noPages": "Este inicio de sesión no puede ver ninguna página.",
+      "pageLastError": "No se pudo conectar esta página la última vez.",
+      "receivingLeads": "Recibiendo clientes potenciales",
+      "needsAdvertise": "Necesita la tarea Anunciar",
+      "unsaved": "Cambios sin guardar",
+      "saveSelection": "Guardar selección",
+      "disconnectTitle": "¿Desconectar Meta?",
+      "disconnectBody": "Dejarán de llegar nuevos clientes potenciales y los informes de anuncios dejarán de actualizarse. Los clientes potenciales que ya tienes se conservan. Puedes volver a conectar cuando quieras.",
+      "cancel": "Cancelar",
+      "health": {
+        "checking": "Comprobando…",
+        "pickAssets": "Elige activos",
+        "not_connected": "No conectado",
+        "healthy": "Correcto",
+        "needs_attention": "Requiere atención",
+        "broken": "Con errores",
+        "unavailable": "Estado desconocido"
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "Las contraseñas no coinciden",
@@ -3039,6 +3120,24 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "meta": {
+      "notConnected": "Meta no está conectado en este espacio de trabajo. Conéctalo en Configuración → Meta Ads y clientes potenciales.",
+      "unexpected": "Algo salió mal al comunicarse con Meta. Inténtalo de nuevo.",
+      "appNotConfigured": "El inicio de sesión de Meta aún no está configurado en este servidor. Define META_APP_ID, META_APP_SECRET y META_LOGIN_CONFIG_ID.",
+      "missingCode": "Meta no devolvió un código de inicio de sesión. Intenta conectar de nuevo.",
+      "invalidAssets": "Elige cuentas publicitarias y páginas válidas (hasta 200 de cada una).",
+      "errors": {
+        "token_invalid": "Meta ya no acepta esta conexión. Vuelve a conectar Meta para continuar.",
+        "missing_permission": "Meta no concedió un permiso necesario. Vuelve a conectar y aprueba todos los permisos en la pantalla de Meta.",
+        "lead_access": "Pide al administrador de tu empresa que dé acceso a clientes potenciales a esta app en Configuración del negocio → Integraciones → Acceso a clientes potenciales.",
+        "page_task": "Necesitas la tarea Anunciar (o Administrar) en esta página para recibir sus clientes potenciales. Pide a un administrador de la página que te la conceda y vuelve a conectar.",
+        "page_taken": "Esta página ya envía sus clientes potenciales a otro espacio de trabajo. Desconéctala allí primero.",
+        "rate_limited": "Meta está limitando las solicitudes ahora mismo. Espera unos minutos e inténtalo de nuevo.",
+        "not_found": "Meta no encontró ese elemento, o este inicio de sesión no puede verlo.",
+        "meta_unavailable": "Meta no responde en este momento. Inténtalo de nuevo en unos minutos.",
+        "unknown": "Meta rechazó la solicitud. Inténtalo de nuevo o vuelve a conectar Meta."
+      }
     }
   },
   "Marketing": {

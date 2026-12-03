@@ -13,6 +13,7 @@ import {
 } from '@/lib/dashboard/overview'
 import { useFormatDuration } from './use-format-duration'
 import { WhatsAppHealthChip } from './whatsapp-health-chip'
+import { MetaHealthChip } from './meta-health-chip'
 
 function partOfDay(date: Date): 'morning' | 'afternoon' | 'evening' {
   const h = date.getHours()
@@ -76,6 +77,7 @@ export function OverviewHeader({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <WhatsAppHealthChip />
+        <MetaHealthChip />
         <SegmentedControl
           variant="chips"
           aria-label={t('rangeLabel')}

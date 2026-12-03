@@ -611,6 +611,54 @@ export const TABLES: TableSpec[] = [
       secret: 'ciphertext',
     }),
   },
+  // Meta Ads & Leads (0009). Members read; every write is service-role
+  // only (server routes check owner/admin, then write scoped by
+  // account_id). Token columns aren't granted at all: see
+  // meta-integration.test.ts.
+  {
+    table: 'meta_connections',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx, actor) => ({
+      account_id: ctx.accountId,
+      connected_by: actor,
+      access_token: 'ciphertext',
+      status: 'connected',
+    }),
+  },
+  {
+    table: 'meta_ad_accounts',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      connection_id: ctx.ids.meta_connections,
+      ad_account_id: `act_${Math.floor(Math.random() * 1e12)}`,
+    }),
+  },
+  {
+    table: 'meta_pages',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      connection_id: ctx.ids.meta_connections,
+      page_id: `${Math.floor(Math.random() * 1e15)}`,
+      page_access_token: 'ciphertext',
+    }),
+  },
   {
     table: 'notifications',
     pk: 'id',

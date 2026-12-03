@@ -191,6 +191,13 @@ export const RATE_LIMITS = {
    *  capping a stampede; excess inbounds simply don't get an auto-reply
    *  (they still land in the inbox for a human). */
   aiAutoReplyAccount: { limit: 30, windowMs: 60_000 },
+  /** Meta Ads & Leads connect / asset selection / disconnect (admin).
+   *  Each call fans out to several Graph requests, so keep it modest. */
+  metaAdmin: { limit: 20, windowMs: 60_000 },
+  /** Meta health checks and ad-report reads (any member). Health and
+   *  reports hit Meta on a cache miss; 60/min per user is plenty for a
+   *  dashboard that refreshes on filter changes. */
+  metaRead: { limit: 60, windowMs: 60_000 },
   whatsappAdmin: { limit: 30, windowMs: 60_000 },
   whatsappHealth: { limit: 30, windowMs: 60_000 },
   whatsappMedia: { limit: 240, windowMs: 60_000 },

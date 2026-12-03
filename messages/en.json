@@ -320,13 +320,21 @@
             "title": "Invite a teammate",
             "description": "Share the inbox and assign conversations.",
             "action": "Invite"
+          },
+          "meta": {
+            "title": "Connect Meta Ads & Leads",
+            "description": "See ad results and get Lead Ads straight into your contacts.",
+            "attention": "Your Meta connection needs attention.",
+            "action": "Connect",
+            "fix": "Fix"
           }
         },
         "previewTitle": "Your numbers will show up here",
         "previewHint": "Once customers start messaging you, this page shows who is waiting, how fast your team replies, and how your deals and campaigns are doing.",
         "previewAction": "Open inbox",
         "barTitle": "Finish setup · {done} of {total}",
-        "continue": "Continue"
+        "continue": "Continue",
+        "optional": "(optional)"
       },
       "duration": {
         "seconds": "{value} s",
@@ -335,6 +343,17 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "metaHealth": {
+        "title": "Meta Ads & Leads connection",
+        "label": "Meta Ads",
+        "state": {
+          "healthy": "Healthy",
+          "needs_attention": "Needs attention",
+          "broken": "Reconnect",
+          "unavailable": "Status unknown",
+          "not_connected": "Not connected"
+        }
       }
     }
   },
@@ -2056,7 +2075,8 @@
       "deals": "Deals & currency",
       "inbox": "Inbox",
       "members": "Team members",
-      "api": "API keys"
+      "api": "API keys",
+      "meta": "Meta Ads & Leads"
     },
     "groups": {
       "account": "Account",
@@ -2316,7 +2336,68 @@
       "cancel": "Cancel",
       "save": "Save"
     },
-    "allSettings": "All settings"
+    "allSettings": "All settings",
+    "meta": {
+      "title": "Meta Ads & Leads",
+      "description": "Connect your Meta Business portfolio to report on ad performance and capture Lead Ads straight into your CRM.",
+      "loadFailed": "Couldn’t load the Meta connection.",
+      "sdkNotReady": "The Facebook login is still loading. Try again in a moment.",
+      "loginCancelled": "Meta login was cancelled.",
+      "connectFailed": "Couldn’t connect Meta.",
+      "connectedToast": "Meta connected. Now pick your ad accounts and Pages.",
+      "saveFailed": "Couldn’t save your selection.",
+      "someFailed": "{count, plural, one {# Page} other {# Pages}} couldn’t be connected. See the message under each.",
+      "savedToast": "Selection saved.",
+      "disconnectFailed": "Couldn’t disconnect Meta.",
+      "disconnectedToast": "Meta disconnected. Your leads are kept.",
+      "reconnect": "Reconnect",
+      "disconnect": "Disconnect",
+      "notConfiguredTitle": "Meta login isn’t set up on this server",
+      "notConfiguredBody": "An administrator needs to set META_APP_ID, META_APP_SECRET and META_LOGIN_CONFIG_ID. See docs/meta-leads-setup.md.",
+      "connectTitle": "Connect Meta",
+      "connectBody": "Sign in with Facebook and choose the business, ad accounts and Pages to share. You can change this later.",
+      "connect": "Connect with Facebook",
+      "askAdmin": "Ask a workspace owner or admin to connect Meta.",
+      "permissionsNote": "We ask to read ads and leads and to subscribe your Pages to new leads. We never create or edit ads.",
+      "unnamedBusiness": "Meta business",
+      "connectedAs": "Connected by {name}",
+      "expiresOn": "Access expires {date}",
+      "systemUserToken": "Business integration (doesn’t expire)",
+      "problems": {
+        "token_invalid": "Meta no longer accepts this connection. Reconnect to fix it.",
+        "missing_permission": "Some permissions weren’t granted. Reconnect and approve them all.",
+        "page_unsubscribed": "Some Pages stopped sending leads",
+        "token_expiring": "Access expires within 7 days. Reconnect to renew it.",
+        "app_not_configured": "Meta login isn’t set up on this server.",
+        "meta_unavailable": "Couldn’t reach Meta to check. We’ll try again later."
+      },
+      "missingScopes": "Missing permissions: {scopes}",
+      "checkAgain": "Check again",
+      "adAccountsTitle": "Ad accounts",
+      "adAccountsBody": "Pick the ad accounts to show on the Ads page.",
+      "noAdAccounts": "This login can’t see any ad accounts.",
+      "adAccountInactive": "Not active",
+      "pagesTitle": "Pages",
+      "pagesBody": "Pick the Pages whose Lead Ads should create leads here.",
+      "noPages": "This login can’t see any Pages.",
+      "pageLastError": "This Page couldn’t be connected last time.",
+      "receivingLeads": "Receiving leads",
+      "needsAdvertise": "Needs Advertise task",
+      "unsaved": "Unsaved changes",
+      "saveSelection": "Save selection",
+      "disconnectTitle": "Disconnect Meta?",
+      "disconnectBody": "New leads stop arriving and ad reports stop updating. Leads you already have are kept. You can reconnect at any time.",
+      "cancel": "Cancel",
+      "health": {
+        "checking": "Checking…",
+        "pickAssets": "Pick assets",
+        "not_connected": "Not connected",
+        "healthy": "Healthy",
+        "needs_attention": "Needs attention",
+        "broken": "Broken",
+        "unavailable": "Status unknown"
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "Passwords do not match",
@@ -3039,6 +3120,24 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    },
+    "meta": {
+      "notConnected": "Meta isn’t connected for this workspace. Connect it in Settings → Meta Ads & Leads.",
+      "unexpected": "Something went wrong talking to Meta. Please try again.",
+      "appNotConfigured": "Meta login isn’t set up on this server yet. Set META_APP_ID, META_APP_SECRET and META_LOGIN_CONFIG_ID.",
+      "missingCode": "Meta didn’t return a login code. Please try connecting again.",
+      "invalidAssets": "Pick valid ad accounts and Pages (up to 200 of each).",
+      "errors": {
+        "token_invalid": "Meta no longer accepts this connection. Reconnect Meta to continue.",
+        "missing_permission": "Meta didn’t grant a permission this needs. Reconnect and approve every permission on the Meta screen.",
+        "lead_access": "Ask your Business admin to give this app lead access in Business Settings → Integrations → Leads Access.",
+        "page_task": "You need the Advertise (or Manage) task on this Page to receive its leads. Ask a Page admin to grant it, then reconnect.",
+        "page_taken": "This Page already sends its leads to another workspace. Disconnect it there first.",
+        "rate_limited": "Meta is limiting requests right now. Wait a few minutes and try again.",
+        "not_found": "Meta couldn’t find that item, or this login can’t see it.",
+        "meta_unavailable": "Meta isn’t responding right now. Try again in a few minutes.",
+        "unknown": "Meta refused the request. Try again, or reconnect Meta."
+      }
     }
   },
   "Marketing": {

@@ -42,8 +42,9 @@ const SECURITY_HEADERS = [
       "default-src 'self'",
       // Next.js needs 'unsafe-inline' for its inline hydration script
       // and 'unsafe-eval' in dev + some production optimisations.
-      // Nonce-based CSP is a later project.
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      // Nonce-based CSP is a later project. connect.facebook.net is the
+      // Facebook JS SDK, loaded only on Settings → Meta Ads & Leads.
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net",
       // Tailwind + inline style attributes on lots of components.
       "style-src 'self' 'unsafe-inline'",
       // Avatars and contact pictures (arbitrary https URLs paste-able
@@ -54,8 +55,11 @@ const SECURITY_HEADERS = [
       "media-src 'self' blob:",
       "font-src 'self' data:",
       // The browser only talks to this app (data API, auth, realtime).
-      // All Meta API calls happen server-side.
-      "connect-src 'self'",
+      // All Meta API calls happen server-side; the Facebook login SDK
+      // checks its own login status with facebook.com.
+      "connect-src 'self' https://*.facebook.com",
+      // Facebook Login for Business opens its dialog from an SDK iframe.
+      "frame-src 'self' https://*.facebook.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

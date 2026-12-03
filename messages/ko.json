@@ -320,13 +320,21 @@
             "title": "팀원 초대",
             "description": "인박스를 공유하고 대화를 배정하세요.",
             "action": "초대"
+          },
+          "meta": {
+            "title": "Meta 광고 및 잠재 고객 연결",
+            "description": "광고 결과를 확인하고 잠재 고객용 광고의 잠재 고객을 연락처로 바로 받으세요.",
+            "attention": "Meta 연결을 확인해야 합니다.",
+            "action": "연결",
+            "fix": "해결"
           }
         },
         "previewTitle": "여기에 지표가 표시됩니다",
         "previewHint": "고객이 메시지를 보내기 시작하면 이 페이지에 대기 중인 고객, 팀의 답장 속도, 딜과 캠페인 현황이 표시됩니다.",
         "previewAction": "인박스 열기",
         "barTitle": "설정 마무리 · {total}개 중 {done}개",
-        "continue": "계속"
+        "continue": "계속",
+        "optional": "(선택)"
       },
       "duration": {
         "seconds": "{value}초",
@@ -335,6 +343,17 @@
         "hoursOnly": "{value}시간",
         "days": "{value}일 {remainder}시간",
         "daysOnly": "{value}일"
+      },
+      "metaHealth": {
+        "title": "Meta 광고 및 잠재 고객 연결",
+        "label": "Meta 광고",
+        "state": {
+          "healthy": "정상",
+          "needs_attention": "확인 필요",
+          "broken": "다시 연결",
+          "unavailable": "상태 알 수 없음",
+          "not_connected": "연결 안 됨"
+        }
       }
     }
   },
@@ -2056,7 +2075,8 @@
       "deals": "딜 & 통화",
       "inbox": "인박스",
       "members": "팀원",
-      "api": "API 키"
+      "api": "API 키",
+      "meta": "Meta 광고 및 잠재 고객"
     },
     "groups": {
       "account": "계정",
@@ -2316,7 +2336,68 @@
       "cancel": "취소",
       "save": "저장"
     },
-    "allSettings": "전체 설정"
+    "allSettings": "전체 설정",
+    "meta": {
+      "title": "Meta 광고 및 잠재 고객",
+      "description": "Meta 비즈니스 포트폴리오를 연결해 광고 성과를 확인하고 잠재 고객용 광고의 잠재 고객을 CRM으로 바로 받으세요.",
+      "loadFailed": "Meta 연결을 불러오지 못했습니다.",
+      "sdkNotReady": "Facebook 로그인을 아직 불러오는 중입니다. 잠시 후 다시 시도하세요.",
+      "loginCancelled": "Meta 로그인이 취소되었습니다.",
+      "connectFailed": "Meta를 연결하지 못했습니다.",
+      "connectedToast": "Meta가 연결되었습니다. 이제 광고 계정과 페이지를 선택하세요.",
+      "saveFailed": "선택 항목을 저장하지 못했습니다.",
+      "someFailed": "페이지 {count}개를 연결하지 못했습니다. 각 항목 아래의 메시지를 확인하세요.",
+      "savedToast": "선택 항목이 저장되었습니다.",
+      "disconnectFailed": "Meta 연결을 해제하지 못했습니다.",
+      "disconnectedToast": "Meta 연결이 해제되었습니다. 잠재 고객은 그대로 유지됩니다.",
+      "reconnect": "다시 연결",
+      "disconnect": "연결 해제",
+      "notConfiguredTitle": "이 서버에 Meta 로그인이 설정되지 않았습니다",
+      "notConfiguredBody": "관리자가 META_APP_ID, META_APP_SECRET, META_LOGIN_CONFIG_ID를 설정해야 합니다. docs/meta-leads-setup.md를 참고하세요.",
+      "connectTitle": "Meta 연결",
+      "connectBody": "Facebook으로 로그인하고 공유할 비즈니스, 광고 계정, 페이지를 선택하세요. 나중에 변경할 수 있습니다.",
+      "connect": "Facebook으로 연결",
+      "askAdmin": "워크스페이스 소유자나 관리자에게 Meta 연결을 요청하세요.",
+      "permissionsNote": "광고와 잠재 고객을 읽고 페이지를 새 잠재 고객 알림에 구독하는 권한을 요청합니다. 광고를 만들거나 수정하지 않습니다.",
+      "unnamedBusiness": "Meta 비즈니스",
+      "connectedAs": "{name} 님이 연결함",
+      "expiresOn": "{date}에 액세스 만료",
+      "systemUserToken": "비즈니스 통합(만료되지 않음)",
+      "problems": {
+        "token_invalid": "Meta가 더 이상 이 연결을 허용하지 않습니다. 다시 연결해 해결하세요.",
+        "missing_permission": "일부 권한이 부여되지 않았습니다. 다시 연결하고 모두 승인하세요.",
+        "page_unsubscribed": "일부 페이지가 잠재 고객 전송을 중단했습니다",
+        "token_expiring": "액세스가 7일 이내에 만료됩니다. 다시 연결해 갱신하세요.",
+        "app_not_configured": "이 서버에 Meta 로그인이 설정되지 않았습니다.",
+        "meta_unavailable": "Meta에 연결해 확인하지 못했습니다. 나중에 다시 시도합니다."
+      },
+      "missingScopes": "누락된 권한: {scopes}",
+      "checkAgain": "다시 확인",
+      "adAccountsTitle": "광고 계정",
+      "adAccountsBody": "광고 페이지에 표시할 광고 계정을 선택하세요.",
+      "noAdAccounts": "이 로그인으로 볼 수 있는 광고 계정이 없습니다.",
+      "adAccountInactive": "비활성",
+      "pagesTitle": "페이지",
+      "pagesBody": "잠재 고객용 광고로 이곳에 잠재 고객을 만들 페이지를 선택하세요.",
+      "noPages": "이 로그인으로 볼 수 있는 페이지가 없습니다.",
+      "pageLastError": "지난번에 이 페이지를 연결하지 못했습니다.",
+      "receivingLeads": "잠재 고객 수신 중",
+      "needsAdvertise": "광고 작업 권한 필요",
+      "unsaved": "저장되지 않은 변경 사항",
+      "saveSelection": "선택 항목 저장",
+      "disconnectTitle": "Meta 연결을 해제할까요?",
+      "disconnectBody": "새 잠재 고객이 더 이상 들어오지 않고 광고 보고서도 업데이트되지 않습니다. 기존 잠재 고객은 유지됩니다. 언제든지 다시 연결할 수 있습니다.",
+      "cancel": "취소",
+      "health": {
+        "checking": "확인 중…",
+        "pickAssets": "자산 선택",
+        "not_connected": "연결 안 됨",
+        "healthy": "정상",
+        "needs_attention": "확인 필요",
+        "broken": "오류",
+        "unavailable": "상태 알 수 없음"
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "비밀번호가 일치하지 않습니다",
@@ -3039,6 +3120,24 @@
       "submitFailed": "템플릿을 제출하지 못했습니다.",
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
+    },
+    "meta": {
+      "notConnected": "이 워크스페이스에 Meta가 연결되어 있지 않습니다. 설정 → Meta 광고 및 잠재 고객에서 연결하세요.",
+      "unexpected": "Meta와 통신하는 중 문제가 발생했습니다. 다시 시도해 주세요.",
+      "appNotConfigured": "이 서버에 Meta 로그인이 아직 설정되지 않았습니다. META_APP_ID, META_APP_SECRET, META_LOGIN_CONFIG_ID를 설정하세요.",
+      "missingCode": "Meta가 로그인 코드를 반환하지 않았습니다. 다시 연결해 주세요.",
+      "invalidAssets": "유효한 광고 계정과 페이지를 선택하세요(각각 최대 200개).",
+      "errors": {
+        "token_invalid": "Meta가 더 이상 이 연결을 허용하지 않습니다. 계속하려면 Meta를 다시 연결하세요.",
+        "missing_permission": "필요한 권한이 부여되지 않았습니다. 다시 연결하고 Meta 화면에서 모든 권한을 승인하세요.",
+        "lead_access": "비즈니스 관리자에게 비즈니스 설정 → 통합 → 잠재 고객 액세스에서 이 앱에 잠재 고객 액세스 권한을 부여해 달라고 요청하세요.",
+        "page_task": "이 페이지의 잠재 고객을 받으려면 광고(또는 관리) 작업 권한이 필요합니다. 페이지 관리자에게 권한을 요청한 후 다시 연결하세요.",
+        "page_taken": "이 페이지는 이미 다른 워크스페이스로 잠재 고객을 보내고 있습니다. 먼저 그곳에서 연결을 해제하세요.",
+        "rate_limited": "현재 Meta가 요청을 제한하고 있습니다. 몇 분 후 다시 시도하세요.",
+        "not_found": "Meta에서 해당 항목을 찾을 수 없거나 이 로그인으로는 볼 수 없습니다.",
+        "meta_unavailable": "현재 Meta가 응답하지 않습니다. 몇 분 후 다시 시도하세요.",
+        "unknown": "Meta가 요청을 거부했습니다. 다시 시도하거나 Meta를 다시 연결하세요."
+      }
     }
   },
   "Marketing": {
