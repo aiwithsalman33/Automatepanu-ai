@@ -3137,7 +3137,8 @@
         "not_found": "Meta couldn’t find that item, or this login can’t see it.",
         "meta_unavailable": "Meta isn’t responding right now. Try again in a few minutes.",
         "unknown": "Meta refused the request. Try again, or reconnect Meta."
-      }
+      },
+      "invalidReportQuery": "That report filter isn’t valid. Pick a date range of up to 400 days."
     }
   },
   "Marketing": {
@@ -3525,7 +3526,8 @@
       "aiAgent": "AI Agent",
       "settings": "Settings",
       "notifications": "Alerts",
-      "more": "More"
+      "more": "More",
+      "ads": "Ads"
     },
     "title": {
       "home": "Home",
@@ -3537,7 +3539,8 @@
       "flows": "Flows",
       "aiAgent": "AI Agent",
       "notifications": "Notifications",
-      "settings": "Settings"
+      "settings": "Settings",
+      "ads": "Ads"
     },
     "primaryNav": "Main",
     "mobileNav": "Main (mobile)",
@@ -3584,6 +3587,103 @@
     "profile": {
       "menu": "Your account",
       "workspace": "Workspace"
+    }
+  },
+  "Ads": {
+    "subtitle": "Spend, leads and cost per lead from your Meta ads.",
+    "loadFailed": "Couldn’t load your ad results.",
+    "syncFailed": "Couldn’t start a sync.",
+    "syncStarted": "Sync started. New numbers appear in a minute or two.",
+    "notConnectedTitle": "Connect Meta to see your ads",
+    "notConnectedBody": "Meta isn’t connected for this workspace.",
+    "connectAction": "Connect Meta",
+    "noAccountsTitle": "Pick an ad account",
+    "noAccountsBody": "Choose which ad accounts to report on in Settings → Meta Ads & Leads.",
+    "pickAccountsAction": "Choose ad accounts",
+    "rangeLabel": "Date range",
+    "range": "Last {days} days",
+    "accountLabel": "Ad account",
+    "allAccounts": "All ad accounts",
+    "attribution": {
+      "hint": "Leads are counted with each ad set’s attribution setting, the same as Ads Manager.",
+      "label": "Attribution: {value}",
+      "1d_click": "1-day click",
+      "7d_click": "7-day click",
+      "1d_click_1d_view": "1-day click or 1-day view",
+      "7d_click_1d_view": "7-day click or 1-day view",
+      "1d_click_1d_ev": "1-day click or 1-day engaged view",
+      "7d_click_1d_ev": "7-day click or 1-day engaged view",
+      "7d_click_1d_view_1d_ev": "7-day click, 1-day view or 1-day engaged view",
+      "skan": "SKAdNetwork",
+      "mixed": "mixed settings",
+      "other": "custom setting",
+      "unknown": "not reported"
+    },
+    "lastSynced": "Updated {time}",
+    "syncing": "Syncing…",
+    "syncNow": "Sync now",
+    "syncErrorTitle": "Some ad accounts couldn’t be updated",
+    "firstSyncTitle": "Getting your ad data",
+    "firstSyncBody": "We’re loading the last 90 days from Meta. This usually takes a few minutes; the page updates by itself.",
+    "breadcrumb": "Drill-down",
+    "allCampaigns": "All campaigns",
+    "mixedCurrencyNote": "These ad accounts use different currencies, so money totals are hidden. Pick one ad account to see spend.",
+    "noDataTitle": "No ad results in this period",
+    "noDataBody": "None of the selected ad accounts delivered ads in this date range.",
+    "kpi": {
+      "spend": "Amount spent",
+      "spendInfo": "What Meta charged for these ads in the period.",
+      "leads": "Leads",
+      "leadsInfo": "Leads Meta attributes to these ads: instant-form leads plus website leads tracked by the pixel.",
+      "cpl": "Cost per lead",
+      "cplInfo": "Amount spent divided by leads.",
+      "cplFooter": "Lower is better",
+      "ctr": "Click-through rate",
+      "ctrInfo": "Clicks divided by impressions.",
+      "cpc": "Cost per click: {value}",
+      "clicks": "Clicks",
+      "clicksInfo": "All clicks on these ads.",
+      "impressions": "Impressions",
+      "impressionsInfo": "How many times these ads were shown.",
+      "cpm": "Cost per 1,000: {value}",
+      "vsPrevious": "vs previous {days} days"
+    },
+    "charts": {
+      "spend": "Spend",
+      "leads": "Leads",
+      "spendTitle": "Spend per day",
+      "spendDescription": "In {currency}, by ad account time zone.",
+      "mixedCurrency": "Mixed currencies: shown as plain numbers.",
+      "leadsTitle": "Leads per day",
+      "leadsDescription": "Leads attributed to these ads each day."
+    },
+    "table": {
+      "title": {
+        "campaign": "Campaigns",
+        "adset": "Ad sets",
+        "ad": "Ads"
+      },
+      "hint": {
+        "campaign": "Select a campaign to see its ad sets.",
+        "adset": "Select an ad set to see its ads.",
+        "ad": "Every ad in this ad set."
+      },
+      "truncated": "Showing the 500 with the most spend.",
+      "empty": "Nothing delivered in this period.",
+      "column": {
+        "campaign": "Campaign",
+        "adset": "Ad set",
+        "ad": "Ad",
+        "spend": "Spent",
+        "impressions": "Impressions",
+        "clicks": "Clicks",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "leads": "Leads",
+        "cpl": "Cost per lead"
+      },
+      "total": "Total ({count})",
+      "unnamed": "Unnamed ({id})"
     }
   }
 }

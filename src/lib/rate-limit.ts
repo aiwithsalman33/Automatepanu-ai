@@ -198,6 +198,8 @@ export const RATE_LIMITS = {
    *  reports hit Meta on a cache miss; 60/min per user is plenty for a
    *  dashboard that refreshes on filter changes. */
   metaRead: { limit: 60, windowMs: 60_000 },
+  // Ads "Sync now": each one can start a Meta report job.
+  metaSync: { limit: 4, windowMs: 10 * 60_000 },
   whatsappAdmin: { limit: 30, windowMs: 60_000 },
   whatsappHealth: { limit: 30, windowMs: 60_000 },
   whatsappMedia: { limit: 240, windowMs: 60_000 },

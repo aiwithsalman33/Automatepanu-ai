@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DbClient } from '@/lib/db/server'
 import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 import { MetaApiError } from './graph'
+import { makeFakeDb, type Row, type Tables } from './testing/fake-db'
 
 vi.mock('@/lib/db/server', () => ({ serviceDb: () => fakeDb }))
 
@@ -17,98 +18,8 @@ vi.mock('./oauth', () => oauthMocks)
 
 import { applySelection, checkHealth, disconnect, getConnectionView, saveConnection, toView } from './connection'
 
-// ---------------------------------------------------------------
-// A tiny in-memory stand-in for the PostgREST client: enough of the
-// query builder for connection.ts, plus the one unique index that
-// matters (a Page can be selected by only one workspace).
-// ---------------------------------------------------------------
-
-type Row = Record<string, unknown>
-let tables: Record<string, Row[]>
-let seq = 0
+let tables: Tables
 let fakeDb: DbClient
-
-function makeDb(): DbClient {
-  function builder(table: string) {
-    const filters: ((r: Row) => boolean)[] = []
-    let op: 'select' | 'update' | 'delete' | 'insert' | 'upsert' = 'select'
-    let patch: Row = {}
-    let inserted: Row[] = []
-    let onConflict: string[] = []
-
-    const rows = () => (tables[table] ??= [])
-    const matching = () => rows().filter((r) => filters.every((f) => f(r)))
-
-    function uniqueViolation(): { message: string; code: string } | null {
-      if (table !== 'meta_pages') return null
-      const selected = rows().filter((r) => r.is_selected)
-      const ids = selected.map((r) => r.page_id)
-      return new Set(ids).size !== ids.length
-        ? { message: 'duplicate key value violates unique constraint "meta_pages_selected_page_uniq"', code: '23505' }
-        : null
-    }
-
-    function run(): { data: unknown; error: unknown } {
-      if (op === 'select') return { data: matching(), error: null }
-      if (op === 'delete') {
-        const keep = rows().filter((r) => !filters.every((f) => f(r)))
-        tables[table] = keep
-        return { data: null, error: null }
-      }
-      if (op === 'update') {
-        const targets = matching()
-        const before = targets.map((r) => ({ ...r }))
-        targets.forEach((r) => Object.assign(r, patch))
-        const err = uniqueViolation()
-        if (err) targets.forEach((r, i) => Object.assign(r, before[i]))
-        return { data: null, error: err }
-      }
-      if (op === 'insert') {
-        const made = inserted.map((r) => ({ id: `id-${++seq}`, is_selected: false, ...r }))
-        rows().push(...made)
-        return { data: made, error: null }
-      }
-      // upsert
-      for (const r of inserted) {
-        const hit = rows().find((x) => onConflict.every((k) => x[k] === r[k]))
-        if (hit) Object.assign(hit, r)
-        else rows().push({ id: `id-${++seq}`, is_selected: false, leadgen_subscribed_at: null, last_error: null, ...r })
-      }
-      return { data: null, error: null }
-    }
-
-    const b: Record<string, unknown> = {
-      select: () => b,
-      order: () => b,
-      eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), b),
-      neq: (k: string, v: unknown) => (filters.push((r) => r[k] !== v), b),
-      in: (k: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[k])), b),
-      update: (p: Row) => ((op = 'update'), (patch = p), b),
-      delete: () => ((op = 'delete'), b),
-      insert: (r: Row | Row[]) => ((op = 'insert'), (inserted = Array.isArray(r) ? r : [r]), b),
-      upsert: (r: Row[], o: { onConflict: string }) => (
-        (op = 'upsert'), (inserted = r), (onConflict = o.onConflict.split(',')), b
-      ),
-      maybeSingle: async () => {
-        const { data, error } = run()
-        return { data: Array.isArray(data) ? (data[0] ?? null) : data, error }
-      },
-      single: async () => {
-        const { data, error } = run()
-        return { data: Array.isArray(data) ? data[0] : data, error }
-      },
-      then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
-        try {
-          return Promise.resolve(resolve(run()))
-        } catch (e) {
-          return reject(e)
-        }
-      },
-    }
-    return b
-  }
-  return { from: (t: string) => builder(t) } as unknown as DbClient
-}
 
 const A = 'acct-a'
 const B = 'acct-b'
@@ -150,9 +61,9 @@ function pageRow(accountId: string, pageId: string, extra: Row = {}): Row {
 }
 
 beforeEach(() => {
-  seq = 0
-  tables = { meta_connections: [], meta_ad_accounts: [], meta_pages: [] }
-  fakeDb = makeDb()
+  const fake = makeFakeDb({ meta_connections: [], meta_ad_accounts: [], meta_pages: [] })
+  tables = fake.tables
+  fakeDb = fake.db
   vi.stubEnv('META_APP_ID', '111')
   assetMocks.subscribePageToLeadgen.mockImplementation(async () => {})
   assetMocks.unsubscribePage.mockImplementation(async () => {})

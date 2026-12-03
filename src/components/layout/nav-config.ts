@@ -1,5 +1,6 @@
 import {
   Bell,
+  ChartColumn,
   Kanban,
   LayoutGrid,
   Megaphone,
@@ -33,6 +34,7 @@ export const PRIMARY_NAV: NavEntry[] = [
   { href: "/contacts", nav: "contacts", title: "contacts", icon: User },
   { href: "/pipelines", nav: "deals", title: "deals", icon: Kanban },
   { href: "/broadcasts", nav: "broadcasts", title: "broadcasts", icon: Megaphone },
+  { href: "/ads", nav: "ads", title: "ads", icon: ChartColumn },
   { href: "/automations", nav: "automate", title: "automations", icon: Zap },
   { href: "/flows", nav: "flows", title: "flows", icon: Route },
   { href: "/agents", nav: "aiAgent", title: "aiAgent", icon: Sparkle },

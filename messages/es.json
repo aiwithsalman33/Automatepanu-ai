@@ -3137,7 +3137,8 @@
         "not_found": "Meta no encontró ese elemento, o este inicio de sesión no puede verlo.",
         "meta_unavailable": "Meta no responde en este momento. Inténtalo de nuevo en unos minutos.",
         "unknown": "Meta rechazó la solicitud. Inténtalo de nuevo o vuelve a conectar Meta."
-      }
+      },
+      "invalidReportQuery": "Ese filtro de informe no es válido. Elige un rango de hasta 400 días."
     }
   },
   "Marketing": {
@@ -3525,7 +3526,8 @@
       "aiAgent": "Agente IA",
       "settings": "Ajustes",
       "notifications": "Avisos",
-      "more": "Más"
+      "more": "Más",
+      "ads": "Anuncios"
     },
     "title": {
       "home": "Inicio",
@@ -3537,7 +3539,8 @@
       "flows": "Flujos",
       "aiAgent": "Agente de IA",
       "notifications": "Notificaciones",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "ads": "Anuncios"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (móvil)",
@@ -3584,6 +3587,103 @@
     "profile": {
       "menu": "Tu cuenta",
       "workspace": "Espacio de trabajo"
+    }
+  },
+  "Ads": {
+    "subtitle": "Inversión, clientes potenciales y costo por cliente potencial de tus anuncios de Meta.",
+    "loadFailed": "No se pudieron cargar los resultados de tus anuncios.",
+    "syncFailed": "No se pudo iniciar la sincronización.",
+    "syncStarted": "Sincronización iniciada. Las nuevas cifras aparecerán en uno o dos minutos.",
+    "notConnectedTitle": "Conecta Meta para ver tus anuncios",
+    "notConnectedBody": "Meta no está conectado en este espacio de trabajo.",
+    "connectAction": "Conectar Meta",
+    "noAccountsTitle": "Elige una cuenta publicitaria",
+    "noAccountsBody": "Elige las cuentas publicitarias del informe en Configuración → Meta Ads y clientes potenciales.",
+    "pickAccountsAction": "Elegir cuentas publicitarias",
+    "rangeLabel": "Rango de fechas",
+    "range": "Últimos {days} días",
+    "accountLabel": "Cuenta publicitaria",
+    "allAccounts": "Todas las cuentas publicitarias",
+    "attribution": {
+      "hint": "Los clientes potenciales se cuentan con la configuración de atribución de cada conjunto de anuncios, igual que en el Administrador de anuncios.",
+      "label": "Atribución: {value}",
+      "1d_click": "clic en 1 día",
+      "7d_click": "clic en 7 días",
+      "1d_click_1d_view": "clic en 1 día o visualización en 1 día",
+      "7d_click_1d_view": "clic en 7 días o visualización en 1 día",
+      "1d_click_1d_ev": "clic en 1 día o visualización con interacción en 1 día",
+      "7d_click_1d_ev": "clic en 7 días o visualización con interacción en 1 día",
+      "7d_click_1d_view_1d_ev": "clic en 7 días, visualización en 1 día o visualización con interacción en 1 día",
+      "skan": "SKAdNetwork",
+      "mixed": "configuraciones mixtas",
+      "other": "configuración personalizada",
+      "unknown": "no informado"
+    },
+    "lastSynced": "Actualizado {time}",
+    "syncing": "Sincronizando…",
+    "syncNow": "Sincronizar ahora",
+    "syncErrorTitle": "No se pudieron actualizar algunas cuentas publicitarias",
+    "firstSyncTitle": "Obteniendo los datos de tus anuncios",
+    "firstSyncBody": "Estamos cargando los últimos 90 días desde Meta. Suele tardar unos minutos; la página se actualiza sola.",
+    "breadcrumb": "Desglose",
+    "allCampaigns": "Todas las campañas",
+    "mixedCurrencyNote": "Estas cuentas publicitarias usan monedas distintas, así que los totales en dinero están ocultos. Elige una cuenta para ver la inversión.",
+    "noDataTitle": "No hay resultados de anuncios en este periodo",
+    "noDataBody": "Ninguna de las cuentas publicitarias elegidas publicó anuncios en este rango de fechas.",
+    "kpi": {
+      "spend": "Importe gastado",
+      "spendInfo": "Lo que Meta cobró por estos anuncios en el periodo.",
+      "leads": "Clientes potenciales",
+      "leadsInfo": "Clientes potenciales que Meta atribuye a estos anuncios: formularios instantáneos más clientes potenciales del sitio web medidos con el píxel.",
+      "cpl": "Costo por cliente potencial",
+      "cplInfo": "Importe gastado dividido entre clientes potenciales.",
+      "cplFooter": "Cuanto más bajo, mejor",
+      "ctr": "Tasa de clics",
+      "ctrInfo": "Clics divididos entre impresiones.",
+      "cpc": "Costo por clic: {value}",
+      "clicks": "Clics",
+      "clicksInfo": "Todos los clics en estos anuncios.",
+      "impressions": "Impresiones",
+      "impressionsInfo": "Cuántas veces se mostraron estos anuncios.",
+      "cpm": "Costo por 1.000: {value}",
+      "vsPrevious": "vs. {days} días anteriores"
+    },
+    "charts": {
+      "spend": "Inversión",
+      "leads": "Clientes potenciales",
+      "spendTitle": "Inversión por día",
+      "spendDescription": "En {currency}, según la zona horaria de la cuenta publicitaria.",
+      "mixedCurrency": "Monedas mixtas: se muestran como números sin moneda.",
+      "leadsTitle": "Clientes potenciales por día",
+      "leadsDescription": "Clientes potenciales atribuidos a estos anuncios cada día."
+    },
+    "table": {
+      "title": {
+        "campaign": "Campañas",
+        "adset": "Conjuntos de anuncios",
+        "ad": "Anuncios"
+      },
+      "hint": {
+        "campaign": "Elige una campaña para ver sus conjuntos de anuncios.",
+        "adset": "Elige un conjunto de anuncios para ver sus anuncios.",
+        "ad": "Todos los anuncios de este conjunto."
+      },
+      "truncated": "Se muestran los 500 con más inversión.",
+      "empty": "No se publicó nada en este periodo.",
+      "column": {
+        "campaign": "Campaña",
+        "adset": "Conjunto de anuncios",
+        "ad": "Anuncio",
+        "spend": "Gastado",
+        "impressions": "Impresiones",
+        "clicks": "Clics",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "leads": "Clientes potenciales",
+        "cpl": "Costo por cliente potencial"
+      },
+      "total": "Total ({count})",
+      "unnamed": "Sin nombre ({id})"
     }
   }
 }

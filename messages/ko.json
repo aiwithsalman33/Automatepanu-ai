@@ -3137,7 +3137,8 @@
         "not_found": "Meta에서 해당 항목을 찾을 수 없거나 이 로그인으로는 볼 수 없습니다.",
         "meta_unavailable": "현재 Meta가 응답하지 않습니다. 몇 분 후 다시 시도하세요.",
         "unknown": "Meta가 요청을 거부했습니다. 다시 시도하거나 Meta를 다시 연결하세요."
-      }
+      },
+      "invalidReportQuery": "보고서 필터가 올바르지 않습니다. 최대 400일 범위를 선택하세요."
     }
   },
   "Marketing": {
@@ -3525,7 +3526,8 @@
       "aiAgent": "AI 에이전트",
       "settings": "설정",
       "notifications": "알림",
-      "more": "더보기"
+      "more": "더보기",
+      "ads": "광고"
     },
     "title": {
       "home": "홈",
@@ -3537,7 +3539,8 @@
       "flows": "플로우",
       "aiAgent": "AI 에이전트",
       "notifications": "알림",
-      "settings": "설정"
+      "settings": "설정",
+      "ads": "광고"
     },
     "primaryNav": "주 메뉴",
     "mobileNav": "주 메뉴 (모바일)",
@@ -3584,6 +3587,103 @@
     "profile": {
       "menu": "내 계정",
       "workspace": "워크스페이스"
+    }
+  },
+  "Ads": {
+    "subtitle": "Meta 광고의 지출, 잠재 고객, 잠재 고객당 비용을 확인하세요.",
+    "loadFailed": "광고 결과를 불러오지 못했습니다.",
+    "syncFailed": "동기화를 시작하지 못했습니다.",
+    "syncStarted": "동기화를 시작했습니다. 1~2분 후 새 수치가 표시됩니다.",
+    "notConnectedTitle": "광고를 보려면 Meta를 연결하세요",
+    "notConnectedBody": "이 워크스페이스에 Meta가 연결되어 있지 않습니다.",
+    "connectAction": "Meta 연결",
+    "noAccountsTitle": "광고 계정을 선택하세요",
+    "noAccountsBody": "설정 → Meta 광고 및 잠재 고객에서 보고할 광고 계정을 선택하세요.",
+    "pickAccountsAction": "광고 계정 선택",
+    "rangeLabel": "기간",
+    "range": "최근 {days}일",
+    "accountLabel": "광고 계정",
+    "allAccounts": "모든 광고 계정",
+    "attribution": {
+      "hint": "잠재 고객은 광고 관리자와 동일하게 각 광고 세트의 기여 설정으로 집계됩니다.",
+      "label": "기여: {value}",
+      "1d_click": "1일 클릭",
+      "7d_click": "7일 클릭",
+      "1d_click_1d_view": "1일 클릭 또는 1일 조회",
+      "7d_click_1d_view": "7일 클릭 또는 1일 조회",
+      "1d_click_1d_ev": "1일 클릭 또는 1일 참여 조회",
+      "7d_click_1d_ev": "7일 클릭 또는 1일 참여 조회",
+      "7d_click_1d_view_1d_ev": "7일 클릭, 1일 조회 또는 1일 참여 조회",
+      "skan": "SKAdNetwork",
+      "mixed": "혼합 설정",
+      "other": "맞춤 설정",
+      "unknown": "보고되지 않음"
+    },
+    "lastSynced": "{time} 업데이트됨",
+    "syncing": "동기화 중…",
+    "syncNow": "지금 동기화",
+    "syncErrorTitle": "일부 광고 계정을 업데이트하지 못했습니다",
+    "firstSyncTitle": "광고 데이터를 가져오는 중",
+    "firstSyncBody": "Meta에서 최근 90일 데이터를 불러오고 있습니다. 보통 몇 분 걸리며 페이지가 자동으로 업데이트됩니다.",
+    "breadcrumb": "세부 보기",
+    "allCampaigns": "모든 캠페인",
+    "mixedCurrencyNote": "선택한 광고 계정의 통화가 서로 달라 금액 합계를 숨겼습니다. 지출을 보려면 광고 계정 하나를 선택하세요.",
+    "noDataTitle": "이 기간에 광고 결과가 없습니다",
+    "noDataBody": "선택한 광고 계정 중 이 기간에 광고를 게재한 계정이 없습니다.",
+    "kpi": {
+      "spend": "지출 금액",
+      "spendInfo": "이 기간에 이 광고에 대해 Meta가 청구한 금액입니다.",
+      "leads": "잠재 고객",
+      "leadsInfo": "Meta가 이 광고에 기여한 것으로 보는 잠재 고객: 인스턴트 양식 잠재 고객과 픽셀로 추적한 웹사이트 잠재 고객.",
+      "cpl": "잠재 고객당 비용",
+      "cplInfo": "지출 금액을 잠재 고객 수로 나눈 값입니다.",
+      "cplFooter": "낮을수록 좋음",
+      "ctr": "클릭률",
+      "ctrInfo": "클릭 수를 노출 수로 나눈 값입니다.",
+      "cpc": "클릭당 비용: {value}",
+      "clicks": "클릭",
+      "clicksInfo": "이 광고의 모든 클릭입니다.",
+      "impressions": "노출",
+      "impressionsInfo": "이 광고가 표시된 횟수입니다.",
+      "cpm": "1,000회당 비용: {value}",
+      "vsPrevious": "이전 {days}일 대비"
+    },
+    "charts": {
+      "spend": "지출",
+      "leads": "잠재 고객",
+      "spendTitle": "일별 지출",
+      "spendDescription": "{currency} 기준, 광고 계정 시간대 기준입니다.",
+      "mixedCurrency": "통화가 섞여 있어 숫자로만 표시합니다.",
+      "leadsTitle": "일별 잠재 고객",
+      "leadsDescription": "매일 이 광고에 기여한 잠재 고객입니다."
+    },
+    "table": {
+      "title": {
+        "campaign": "캠페인",
+        "adset": "광고 세트",
+        "ad": "광고"
+      },
+      "hint": {
+        "campaign": "캠페인을 선택하면 광고 세트를 볼 수 있습니다.",
+        "adset": "광고 세트를 선택하면 광고를 볼 수 있습니다.",
+        "ad": "이 광고 세트의 모든 광고입니다."
+      },
+      "truncated": "지출이 가장 많은 500개를 표시합니다.",
+      "empty": "이 기간에 게재된 항목이 없습니다.",
+      "column": {
+        "campaign": "캠페인",
+        "adset": "광고 세트",
+        "ad": "광고",
+        "spend": "지출",
+        "impressions": "노출",
+        "clicks": "클릭",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "leads": "잠재 고객",
+        "cpl": "잠재 고객당 비용"
+      },
+      "total": "합계({count})",
+      "unnamed": "이름 없음({id})"
     }
   }
 }

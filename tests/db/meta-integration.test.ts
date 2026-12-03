@@ -115,3 +115,49 @@ describe('Meta Page ownership', () => {
     expect(o.status === 'ok' && o.rowCount, describeOutcome(o)).toBe(1);
   });
 });
+
+describe('meta_ads_report (SECURITY INVOKER)', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const report = (accountId: string) =>
+    `SELECT public.meta_ads_report('${accountId}'::uuid, '${today}'::date - 6, '${today}'::date) AS r`;
+
+  beforeAll(async () => {
+    // Make each tenant's seeded ad account selected and point it at its
+    // seeded insight row, so the report has something to return.
+    for (const t of [fx.A, fx.B]) {
+      await c.query(
+        `UPDATE meta_ad_accounts SET is_selected = true,
+           ad_account_id = (SELECT ad_account_id FROM meta_insights_daily WHERE id = $2)
+         WHERE id = $1`,
+        [t.ids.meta_ad_accounts, t.ids.meta_insights_daily]
+      );
+    }
+  });
+
+  it('is not SECURITY DEFINER', async () => {
+    const { rows } = await c.query(
+      "SELECT prosecdef FROM pg_proc WHERE proname = 'meta_ads_report' AND pronamespace = 'public'::regnamespace"
+    );
+    expect(rows).toEqual([{ prosecdef: false }]);
+  });
+
+  it('a viewer of A sees A’s figures', async () => {
+    const o = await asPrincipal(c, user(fx.A.members.viewer), (cc) => attempt(cc, report(fx.A.accountId)));
+    expect(o.status === 'ok' && Number(o.rows[0].r.totals.spend), describeOutcome(o)).toBe(10);
+  });
+
+  it('pointing it at B’s account returns nothing of B’s', async () => {
+    for (const m of Object.values(fx.A.members)) {
+      const o = await asPrincipal(c, user(m), (cc) => attempt(cc, report(fx.B.accountId)));
+      expect(o.status, describeOutcome(o)).toBe('ok');
+      if (o.status !== 'ok') continue;
+      expect(Number(o.rows[0].r.totals.spend), m.label).toBe(0);
+      expect(o.rows[0].r.rows, m.label).toEqual([]);
+    }
+  });
+
+  it('anon cannot run it', async () => {
+    const o = await asPrincipal(c, { kind: 'anon' }, (cc) => attempt(cc, report(fx.A.accountId)));
+    expect(o.status === 'error' && o.code === PRIVILEGE_ERROR, describeOutcome(o)).toBe(true);
+  });
+});

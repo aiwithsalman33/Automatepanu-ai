@@ -3137,7 +3137,8 @@
         "not_found": "A Meta não encontrou esse item, ou este login não consegue vê-lo.",
         "meta_unavailable": "A Meta não está respondendo agora. Tente novamente em alguns minutos.",
         "unknown": "A Meta recusou a solicitação. Tente novamente ou reconecte a Meta."
-      }
+      },
+      "invalidReportQuery": "Esse filtro de relatório não é válido. Escolha um período de até 400 dias."
     }
   },
   "Marketing": {
@@ -3525,7 +3526,8 @@
       "aiAgent": "Agente IA",
       "settings": "Ajustes",
       "notifications": "Avisos",
-      "more": "Mais"
+      "more": "Mais",
+      "ads": "Anúncios"
     },
     "title": {
       "home": "Início",
@@ -3537,7 +3539,8 @@
       "flows": "Fluxos",
       "aiAgent": "Agente de IA",
       "notifications": "Notificações",
-      "settings": "Configurações"
+      "settings": "Configurações",
+      "ads": "Anúncios"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (celular)",
@@ -3584,6 +3587,103 @@
     "profile": {
       "menu": "Sua conta",
       "workspace": "Espaço de trabalho"
+    }
+  },
+  "Ads": {
+    "subtitle": "Investimento, leads e custo por lead dos seus anúncios da Meta.",
+    "loadFailed": "Não foi possível carregar os resultados dos seus anúncios.",
+    "syncFailed": "Não foi possível iniciar a sincronização.",
+    "syncStarted": "Sincronização iniciada. Os novos números aparecem em um ou dois minutos.",
+    "notConnectedTitle": "Conecte a Meta para ver seus anúncios",
+    "notConnectedBody": "A Meta não está conectada neste espaço de trabalho.",
+    "connectAction": "Conectar a Meta",
+    "noAccountsTitle": "Escolha uma conta de anúncios",
+    "noAccountsBody": "Escolha as contas de anúncios do relatório em Configurações → Meta Ads e leads.",
+    "pickAccountsAction": "Escolher contas de anúncios",
+    "rangeLabel": "Período",
+    "range": "Últimos {days} dias",
+    "accountLabel": "Conta de anúncios",
+    "allAccounts": "Todas as contas de anúncios",
+    "attribution": {
+      "hint": "Os leads são contados com a configuração de atribuição de cada conjunto de anúncios, igual ao Gerenciador de Anúncios.",
+      "label": "Atribuição: {value}",
+      "1d_click": "clique em 1 dia",
+      "7d_click": "clique em 7 dias",
+      "1d_click_1d_view": "clique em 1 dia ou visualização em 1 dia",
+      "7d_click_1d_view": "clique em 7 dias ou visualização em 1 dia",
+      "1d_click_1d_ev": "clique em 1 dia ou visualização engajada em 1 dia",
+      "7d_click_1d_ev": "clique em 7 dias ou visualização engajada em 1 dia",
+      "7d_click_1d_view_1d_ev": "clique em 7 dias, visualização em 1 dia ou visualização engajada em 1 dia",
+      "skan": "SKAdNetwork",
+      "mixed": "configurações mistas",
+      "other": "configuração personalizada",
+      "unknown": "não informado"
+    },
+    "lastSynced": "Atualizado {time}",
+    "syncing": "Sincronizando…",
+    "syncNow": "Sincronizar agora",
+    "syncErrorTitle": "Não foi possível atualizar algumas contas de anúncios",
+    "firstSyncTitle": "Buscando os dados dos seus anúncios",
+    "firstSyncBody": "Estamos carregando os últimos 90 dias da Meta. Isso costuma levar alguns minutos; a página se atualiza sozinha.",
+    "breadcrumb": "Detalhamento",
+    "allCampaigns": "Todas as campanhas",
+    "mixedCurrencyNote": "Essas contas de anúncios usam moedas diferentes, então os totais em dinheiro ficam ocultos. Escolha uma conta para ver o investimento.",
+    "noDataTitle": "Nenhum resultado de anúncios neste período",
+    "noDataBody": "Nenhuma das contas de anúncios escolhidas veiculou anúncios neste período.",
+    "kpi": {
+      "spend": "Valor gasto",
+      "spendInfo": "O que a Meta cobrou por esses anúncios no período.",
+      "leads": "Leads",
+      "leadsInfo": "Leads que a Meta atribui a esses anúncios: formulários instantâneos mais leads do site medidos pelo pixel.",
+      "cpl": "Custo por lead",
+      "cplInfo": "Valor gasto dividido pelos leads.",
+      "cplFooter": "Quanto menor, melhor",
+      "ctr": "Taxa de cliques",
+      "ctrInfo": "Cliques divididos pelas impressões.",
+      "cpc": "Custo por clique: {value}",
+      "clicks": "Cliques",
+      "clicksInfo": "Todos os cliques nesses anúncios.",
+      "impressions": "Impressões",
+      "impressionsInfo": "Quantas vezes esses anúncios foram exibidos.",
+      "cpm": "Custo por mil: {value}",
+      "vsPrevious": "vs. {days} dias anteriores"
+    },
+    "charts": {
+      "spend": "Investimento",
+      "leads": "Leads",
+      "spendTitle": "Investimento por dia",
+      "spendDescription": "Em {currency}, no fuso horário da conta de anúncios.",
+      "mixedCurrency": "Moedas mistas: exibidas como números simples.",
+      "leadsTitle": "Leads por dia",
+      "leadsDescription": "Leads atribuídos a esses anúncios a cada dia."
+    },
+    "table": {
+      "title": {
+        "campaign": "Campanhas",
+        "adset": "Conjuntos de anúncios",
+        "ad": "Anúncios"
+      },
+      "hint": {
+        "campaign": "Escolha uma campanha para ver os conjuntos de anúncios.",
+        "adset": "Escolha um conjunto de anúncios para ver os anúncios.",
+        "ad": "Todos os anúncios deste conjunto."
+      },
+      "truncated": "Mostrando os 500 com maior investimento.",
+      "empty": "Nada foi veiculado neste período.",
+      "column": {
+        "campaign": "Campanha",
+        "adset": "Conjunto de anúncios",
+        "ad": "Anúncio",
+        "spend": "Gasto",
+        "impressions": "Impressões",
+        "clicks": "Cliques",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "leads": "Leads",
+        "cpl": "Custo por lead"
+      },
+      "total": "Total ({count})",
+      "unnamed": "Sem nome ({id})"
     }
   }
 }
