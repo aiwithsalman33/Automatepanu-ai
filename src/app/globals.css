@@ -4,11 +4,53 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ---- TYPE SCALE ----
+ * One font (Google Sans, variable, weights 400–700) and a small set of
+ * text tokens. Each utility sets size, line height, letter spacing and
+ * weight together: `text-h2` = 24/32 semibold, slightly tight.
+ *   display  40/48 bold       marketing heroes and big section titles
+ *   h1       30/38 semibold
+ *   h2       24/32 semibold   page titles (sm+)
+ *   h3       18/26 semibold   page titles (mobile), panel headings
+ *   body     14/22 regular    app body copy
+ *   body-lg  16/26 regular    marketing body copy
+ *   small    13/18 regular
+ *   caption  12/16 medium     labels, meta text
+ * Never use a weight outside 400–700: Google Sans has no 300 or 800,
+ * and the browser would synthesise a fake one. */
+@theme {
+  --text-display: 2.5rem;
+  --text-display--line-height: 3rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.375rem;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.625rem;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -234,7 +276,6 @@ html[data-theme="violet"],
  * ============================================================ */
 :root[data-surface="app"] {
   color-scheme: light;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --background: #ffffff;
   --foreground: #1e1b2e;
@@ -351,6 +392,10 @@ html[data-theme="violet"],
   .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);
   }
+  /* Figures line up in columns: chart axes, tooltips and legends. */
+  .recharts-wrapper {
+    font-variant-numeric: tabular-nums;
+  }
   html {
     @apply font-sans;
   }
@@ -424,7 +469,7 @@ body:has(.mk) {
 .mk h2,
 .mk h3 {
   color: var(--mk-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 

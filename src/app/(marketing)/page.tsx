@@ -150,7 +150,7 @@ export default async function HomePage() {
             <p className="text-mk-primary-hover mt-6 text-sm font-semibold tracking-wider uppercase">
               {t('hero.eyebrow')}
             </p>
-            <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="mt-3 text-4xl font-bold sm:text-5xl lg:text-[3.4rem]">
               {t('hero.title')}
             </h1>
             <p className="text-mk-body mt-5 max-w-xl text-lg">
@@ -220,7 +220,7 @@ export default async function HomePage() {
               <Badge>{t(`deepDive.${k}.eyebrow`)}</Badge>
               <h2
                 id={`mk-dd-${k}`}
-                className="mt-4 text-3xl font-extrabold sm:text-4xl"
+                className="mt-4 text-3xl font-bold sm:text-4xl"
               >
                 {t(`deepDive.${k}.title`)}
               </h2>
@@ -252,7 +252,7 @@ export default async function HomePage() {
       <Section bg="alt2" labelledBy="mk-stats-title">
         <h2
           id="mk-stats-title"
-          className="mb-10 text-center text-2xl font-extrabold sm:text-3xl"
+          className="mb-10 text-center text-2xl font-bold sm:text-3xl"
         >
           {t('stats.title')}
         </h2>
@@ -272,7 +272,7 @@ export default async function HomePage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <Badge>{t('whatsNew.eyebrow')}</Badge>
-            <h2 id="mk-new-title" className="mt-4 text-3xl font-extrabold">
+            <h2 id="mk-new-title" className="mt-4 text-3xl font-bold">
               {t('whatsNew.title')}
             </h2>
           </div>

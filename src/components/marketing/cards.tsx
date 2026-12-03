@@ -45,7 +45,7 @@ export function FeatureCard({
 export function StatTile({ value, label }: { value: string; label: string }) {
   return (
     <div className="border-mk-border shadow-mk rounded-2xl border bg-white p-6 text-center">
-      <p className="text-mk-primary text-4xl font-extrabold tracking-tight">
+      <p className="text-mk-primary text-4xl font-bold tracking-tight">
         {value}
       </p>
       <p className="text-mk-body mt-2 text-sm">{label}</p>
@@ -195,7 +195,7 @@ export function CtaBand({
           />
           <h2
             id="mk-cta-title"
-            className="relative text-3xl font-extrabold !text-white sm:text-4xl"
+            className="relative text-3xl font-bold !text-white sm:text-4xl"
           >
             {title}
           </h2>

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Inter, Poppins } from "next/font/google";
+import { Google_Sans, Google_Sans_Code } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
@@ -16,26 +16,34 @@ import {
   APP_SURFACE_PREFIXES,
 } from "@/lib/themes";
 
-// Poppins is the one font for the whole product (app, auth, admin and
-// the marketing site). Self-hosted by next/font at build time: no request
-// to Google at runtime. Poppins has no variable axis, so the weights used
-// by the UI are listed explicitly.
-const poppins = Poppins({
+// Google Sans is the one font for the whole product: marketing site,
+// auth, user panel and admin. Self-hosted by next/font at build time, so
+// nothing is requested from Google at runtime. It is a variable font with
+// a weight axis of 400–700 only: keep UI weights inside that range
+// (no font-light / font-extrabold) or the browser fakes them.
+//
+// adjustFontFallback is off because next/font ships no fallback metrics
+// for Google Sans (the build warns "Failed to find font override values"),
+// so it could not size-match a fallback anyway. The explicit system stack
+// below is what shows for the moment before the preloaded file arrives.
+const googleSans = Google_Sans({
   variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
 });
 
-// Inter is the user panel's font (the "app" surface in globals.css maps
-// --font-sans to it). preload: false so the marketing site and admin
-// panel, which stay on Poppins, never download it: the browser fetches
-// Inter only on pages whose CSS actually uses it.
-const inter = Inter({
-  variable: "--font-inter",
+// Matching monospace for code, IDs and tokens (`font-mono`). preload:
+// false: few pages use it, and the browser only fetches it where the CSS
+// actually applies it.
+const googleSansCode = Google_Sans_Code({
+  variable: "--font-mono",
   subsets: ["latin"],
   display: "swap",
   preload: false,
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -121,7 +129,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${poppins.variable} ${inter.variable} h-full antialiased`}
+      className={`${googleSans.variable} ${googleSansCode.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally

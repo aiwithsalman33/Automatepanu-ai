@@ -147,7 +147,7 @@ export function PageHero({
               {eyebrow}
             </p>
           )}
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">{title}</h1>
+          <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{title}</h1>
           {subtitle && (
             <p className="text-mk-body mt-5 max-w-2xl text-lg">{subtitle}</p>
           )}

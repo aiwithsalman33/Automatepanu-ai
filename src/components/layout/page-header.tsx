@@ -27,7 +27,7 @@ export function PageHeader({
       <div className="flex min-w-0 items-center gap-3">
         {back}
         <div className="min-w-0">
-          {title ? <h2 className="truncate text-xl font-semibold tracking-tight text-foreground">{title}</h2> : null}
+          {title ? <h2 className="truncate text-h3 text-foreground sm:text-h2">{title}</h2> : null}
           {description ? (
             <p className={cn("text-sm text-muted-foreground", title && "mt-0.5")}>{description}</p>
           ) : null}

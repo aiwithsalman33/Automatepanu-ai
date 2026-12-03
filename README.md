@@ -96,8 +96,8 @@ backgrounds), `logo-white.png` (dark backgrounds) and `logo-mark-512.png`
 (the icon alone; also fits a WhatsApp profile photo). The favicon and
 apple icon are `src/app/icon.png` and `src/app/apple-icon.png`. In code, use
 `<BrandLogo />` from `src/components/brand-logo.tsx`; it switches to the
-white version in dark mode. The UI font is Poppins (self-hosted by
-`next/font`).
+white version in dark mode. The UI font is Google Sans, with Google Sans
+Code for monospace (both self-hosted by `next/font`; weights 400–700 only).
 
 ## License
 

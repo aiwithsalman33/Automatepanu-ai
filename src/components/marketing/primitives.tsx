@@ -102,7 +102,7 @@ export function SectionHeader({
       )}
     >
       {eyebrow && <Badge>{eyebrow}</Badge>}
-      <h2 id={id} className="mt-4 text-3xl font-extrabold sm:text-4xl">
+      <h2 id={id} className="mt-4 text-h1 font-bold sm:text-display">
         {title}
       </h2>
       {subtitle && <p className="text-mk-body mt-4 text-lg">{subtitle}</p>}

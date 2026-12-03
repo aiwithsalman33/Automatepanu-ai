@@ -40,7 +40,10 @@ function RailLink({ entry, pathname, badge }: { entry: NavEntry; pathname: strin
       </span>
       <span
         className={cn(
-          "max-w-full truncate px-1 text-[11px] leading-tight",
+          // px-0.5 (not px-1): leaves 67px for the label, enough for the
+          // longest translations in Google Sans ("Automatizar" 64px,
+          // Korean "브로드캐스트" 66px at 11px semibold).
+          "max-w-full truncate px-0.5 text-[11px] leading-tight",
           active ? "font-semibold text-primary-soft-foreground" : "font-medium text-muted-foreground group-hover:text-foreground"
         )}
       >

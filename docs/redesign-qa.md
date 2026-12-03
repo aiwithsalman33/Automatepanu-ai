@@ -58,4 +58,37 @@ At 390 px, `/settings` shows only the grouped section list. Tapping a section op
 
 ## 7. Auth and invite pages
 
-`/login`, `/signup`, `/forgot-password`, `/reset-password` and `/join/<token>` render on the light purple surface with Inter. Each shows a centred card with the logo at the top, and nothing scrolls sideways at 390 px.
+`/login`, `/signup`, `/forgot-password`, `/reset-password` and `/join/<token>` render on the light purple surface in Google Sans. Each shows a centred card with the logo at the top, and nothing scrolls sideways at 390 px.
+
+## 8. Typography: Google Sans
+
+One font for the whole product: Google Sans (variable, weights 400–700), plus Google Sans Code for `font-mono`. They are loaded in `src/app/layout.tsx`. The type tokens (`text-display`, `text-h1` … `text-caption`) live in the TYPE SCALE block of `src/app/globals.css`.
+
+Rules:
+- No weight outside 400–700: no `font-light`, `font-thin`, `font-extrabold` or `font-black`. Google Sans has no 300 or 800, so the browser would fake one.
+- Figures that line up in columns use `tabular-nums`. Stat and KPI tiles have it, `Table` sets it, and chart axes and tooltips get it from `.recharts-wrapper`.
+- Italic is not loaded (Poppins's italic wasn't either). The few italic spots, such as template footers and WhatsApp `_italic_`, use the browser's slanted roman.
+
+What was checked when the font changed:
+- Widths: 1440 px and 390 px.
+- Modes: light and dark wherever the surface has both. Marketing and the user panel are light-only; admin has both.
+- Method: a headless-Chrome audit that lists every font file requested and flags visible text whose computed weight is outside 400–700, sideways scrolling, and clipped `.truncate` text.
+
+| Area | Routes |
+| --- | --- |
+| Marketing | `/`, `/solutions/sales`, `/tools/whatsapp-text-formatter` |
+| Auth | `/login`, `/signup` |
+| User panel | `/dashboard`, `/inbox`, `/contacts`, `/pipelines`, `/broadcasts`, `/automations`, `/flows`, `/agents`, `/settings`, `/settings?tab=whatsapp`, `/dev/ui-kit` |
+| Admin | `/admin`, `/admin/settings` (light and dark) |
+
+Results:
+- Only Google Sans and Google Sans Code files are requested; no Poppins or Inter.
+- No text renders outside 400–700.
+- Nothing scrolls sideways and nothing is truncated.
+
+The one metric change was the 88 px rail labels. In Google Sans the longest translations ("Automatizar" 64 px, Korean "브로드캐스트" 66 px, at 11 px semibold) clipped by 1–3 px, so the label padding went from `px-1` to `px-0.5`, which leaves 67 px of room.
+
+Manual spot check after any font or type-scale change:
+1. `/dev/ui-kit`: headings, buttons, chips, stat tiles and the command palette keep their heights, and numbers in tiles and tables line up.
+2. The rail at 1440 px in each locale (`NEXT_PUBLIC_APP_LOCALE`): no label ends in "…".
+3. DevTools → Network → Font: only Google Sans and Google Sans Code files load.
