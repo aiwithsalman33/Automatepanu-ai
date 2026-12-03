@@ -18,13 +18,13 @@ function RailLink({ entry, pathname, badge }: { entry: NavEntry; pathname: strin
       href={entry.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex w-full flex-col items-center gap-1 rounded-2xl py-2 text-center transition-colors",
+        "group flex w-full flex-col items-center gap-1 rounded-2xl py-2 text-center transition-colors [@media(max-height:800px)]:gap-0.5 [@media(max-height:800px)]:py-1",
         active ? "bg-primary-soft" : "hover:bg-muted"
       )}
     >
       <span
         className={cn(
-          "relative flex h-7 w-10 items-center justify-center",
+          "relative flex h-7 w-10 items-center justify-center [@media(max-height:800px)]:h-6",
           active ? "text-primary-soft-foreground" : "text-muted-foreground group-hover:text-foreground"
         )}
       >
@@ -52,10 +52,12 @@ function RailLink({ entry, pathname, badge }: { entry: NavEntry; pathname: strin
 }
 
 /**
- * Desktop navigation (lg+): a slim 88px rail. Logo mark, the eight
+ * Desktop navigation (lg+): a slim 88px rail. Logo mark, the nine
  * sections with their labels under the icons, then Settings and the
  * profile menu at the bottom. The active section is a soft purple
  * tile around icon and label (docs/design/inbox.png). Hidden below lg, where the bottom tab bar takes over.
+ * On short screens (≤800px tall, e.g. a 1366×768 laptop) the items
+ * tighten so all nine still fit without scrolling.
  * `unread` (chats) comes from the shell, which subscribes once.
  */
 export function Rail({ unread }: { unread: number }) {
@@ -63,11 +65,11 @@ export function Rail({ unread }: { unread: number }) {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-(--rail-w) flex-col items-center border-r border-sidebar-border bg-sidebar py-3 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-(--rail-w) flex-col items-center border-r border-sidebar-border bg-sidebar py-3 lg:flex [@media(max-height:800px)]:py-2">
       <Link
         href="/dashboard"
         aria-label={t("homeLink")}
-        className="mb-2 flex size-12 shrink-0 items-center justify-center rounded-xl hover:bg-muted"
+        className="mb-2 flex size-12 shrink-0 items-center justify-center rounded-xl hover:bg-muted [@media(max-height:800px)]:mb-1 [@media(max-height:800px)]:size-10"
       >
         <BrandMark className="size-9" />
       </Link>

@@ -201,7 +201,7 @@ export interface Conversation {
 // Notifications (migration 027)
 // ============================================================
 
-export type NotificationType = 'conversation_assigned';
+export type NotificationType = 'conversation_assigned' | 'lead_received';
 
 export interface Notification {
   id: string;
@@ -211,6 +211,8 @@ export interface Notification {
   type: NotificationType;
   conversation_id?: string;
   contact_id?: string;
+  /** lead_received: the captured Meta lead. */
+  lead_id?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;
   title: string;
@@ -490,7 +492,10 @@ export type AutomationTriggerType =
   | 'time_based'
   /** Customer tapped a reply button / list row whose id matches; lets
    *  multi-step menus be chained across automations. */
-  | 'interactive_reply';
+  | 'interactive_reply'
+  /** A Meta Lead Ads lead was captured (fires for every lead, new
+   *  contact or not). Context carries lead_id / form_id / campaign_id. */
+  | 'meta_lead_received';
 
 export type AutomationStepType =
   | 'send_message'
@@ -569,7 +574,13 @@ export type SendListStepConfig = InteractiveMessagePayload & InteractiveStepOpti
 export interface SendTemplateStepConfig {
   template_name: string;
   language?: string;
+  /** Body variable → value. In a Meta lead rule a value may use lead
+   *  tokens, e.g. `{{lead.first_name | there}}`. */
   variables?: Record<string, string>;
+  /** Value for a TEXT header with a variable. */
+  header_text?: string;
+  /** Public media URL for an image / video / document header. */
+  header_media_url?: string;
 }
 
 export interface TagStepConfig {
@@ -610,7 +621,9 @@ export type ConditionSubject =
   | 'contact_field'
   | 'tag_presence'
   | 'message_content'
-  | 'time_of_day';
+  | 'time_of_day'
+  /** Meta lead rules: has the run's lead replied on WhatsApp? */
+  | 'lead_replied';
 
 export interface ConditionStepConfig {
   subject: ConditionSubject;

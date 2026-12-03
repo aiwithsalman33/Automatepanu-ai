@@ -10,6 +10,7 @@ import {
   validateStepsForActivation,
   validateTriggerForActivation,
 } from '@/lib/automations/validate'
+import { leadRuleActivationIssues } from '@/lib/meta/lead-auto-message'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -121,8 +122,12 @@ export async function PATCH(
       : await loadStepsTree(id)
     const issues = [
       ...validateTriggerForActivation(mergedTriggerType, mergedTriggerConfig),
-      ...validateStepsForActivation(mergedSteps),
+      ...validateStepsForActivation(mergedSteps, mergedTriggerType),
     ]
+    // Lead rules: WhatsApp connected, every template APPROVED.
+    if (issues.length === 0) {
+      issues.push(...(await leadRuleActivationIssues(admin, accountId, mergedTriggerType, mergedSteps)))
+    }
     if (issues.length > 0) {
       return NextResponse.json(
         {

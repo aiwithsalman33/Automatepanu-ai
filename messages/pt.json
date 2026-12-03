@@ -320,13 +320,21 @@
             "title": "Convide um colega",
             "description": "Compartilhe a caixa de entrada e atribua conversas.",
             "action": "Convidar"
+          },
+          "meta": {
+            "title": "Conecte Meta Ads e leads",
+            "description": "Veja os resultados dos anúncios e receba os leads dos anúncios de cadastro direto nos seus contatos.",
+            "attention": "Sua conexão com a Meta requer atenção.",
+            "action": "Conectar",
+            "fix": "Corrigir"
           }
         },
         "previewTitle": "Seus números vão aparecer aqui",
         "previewHint": "Quando os clientes começarem a escrever, esta página mostra quem está esperando, a rapidez das respostas da equipe e como estão seus negócios e campanhas.",
         "previewAction": "Abrir caixa de entrada",
         "barTitle": "Conclua a configuração · {done} de {total}",
-        "continue": "Continuar"
+        "continue": "Continuar",
+        "optional": "(opcional)"
       },
       "duration": {
         "seconds": "{value} s",
@@ -335,6 +343,31 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "metaHealth": {
+        "title": "Conexão com Meta Ads e leads",
+        "label": "Meta Ads",
+        "state": {
+          "healthy": "Funcionando",
+          "needs_attention": "Requer atenção",
+          "broken": "Reconectar",
+          "unavailable": "Status desconhecido",
+          "not_connected": "Não conectada"
+        }
+      },
+      "leads": {
+        "title": "Leads do Meta",
+        "viewAll": "Ver todos",
+        "last7": "nos últimos 7 dias",
+        "vsPrevious": "{change} em relação aos 7 dias anteriores",
+        "noChange": "Sem alteração em relação aos 7 dias anteriores",
+        "awaiting": "{count, plural, one {# lead ainda está} other {# leads ainda estão}} como Novo",
+        "empty": "Ainda não há leads. Os novos aparecem aqui assim que alguém preenche seu formulário.",
+        "today": "Hoje",
+        "thisWeek": "Últimos 7 dias",
+        "costPerLead": "Custo por lead",
+        "responseRate": "Responderam no WhatsApp",
+        "responseRateHint": "{replied} de {total} nos últimos 7 dias"
       }
     }
   },
@@ -1281,7 +1314,7 @@
         },
         "new_contact_created": {
           "label": "Novo contato criado",
-          "hint": "Quando um contato é criado automaticamente a partir de uma mensagem recebida"
+          "hint": "Quando um contato é criado automaticamente a partir de uma mensagem recebida ou de um lead do Meta"
         },
         "conversation_assigned": {
           "label": "Conversa atribuída",
@@ -1294,6 +1327,10 @@
         "time_based": {
           "label": "Por horário",
           "hint": "Em um agendamento recorrente"
+        },
+        "meta_lead_received": {
+          "label": "Lead do Meta recebido",
+          "hint": "Alguém envia um dos seus formulários de Meta Lead Ads"
         }
       },
       "trigger": "Gatilho",
@@ -1391,7 +1428,8 @@
           "tag_presence": "Presença de tag",
           "contact_field": "Campo do contato",
           "message_content": "Conteúdo da mensagem",
-          "time_of_day": "Hora do dia"
+          "time_of_day": "Hora do dia",
+          "lead_replied": "O lead respondeu no WhatsApp"
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1410,7 +1448,8 @@
         "matchExact": "Exata",
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
-        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária."
+        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
+        "leadRepliedHint": "Sim: o lead respondeu desde que chegou. Coloque uma Espera antes para dar tempo."
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -1425,6 +1464,73 @@
         },
         "when": "quando {subject}",
         "noUrl": "sem URL"
+      },
+      "lead": {
+        "noOptions": "Ainda não há páginas, formulários nem campanhas. Deixe vazio para responder a todos os leads.",
+        "pages": "Só destas páginas",
+        "anyPage": "Qualquer página",
+        "forms": "Só destes formulários",
+        "anyForm": "Qualquer formulário",
+        "campaigns": "Só destas campanhas",
+        "anyCampaign": "Qualquer campanha",
+        "consent": "Só se o lead aceitou mensagens no WhatsApp",
+        "consentHint": "Usa a caixa de consentimento do formulário. Leads sem ela são ignorados, com o motivo registrado no lead.",
+        "consentOffWarning": "Enviar para pessoas que não deram consentimento pode fazer o WhatsApp restringir seu número.",
+        "when": "Quando enviar",
+        "immediately": "Imediatamente",
+        "afterDelay": "Depois de uma espera",
+        "delayMinutes": "Minutos",
+        "delayHint": "Minutos depois que o lead chegar.",
+        "businessHours": "Só no horário comercial",
+        "businessHoursHint": "Leads que chegam fora desse horário são respondidos na abertura.",
+        "from": "De",
+        "to": "Até",
+        "timezone": "Fuso horário",
+        "dedupe": "Ignorar números com mensagem nas últimas",
+        "hours": "horas",
+        "dedupeHint": "Evita uma segunda mensagem automática ao mesmo número quando alguém preenche vários formulários. Padrão {hours}; 0 desativa.",
+        "category": {
+          "Marketing": "Marketing",
+          "Utility": "Utilidade",
+          "Authentication": "Autenticação"
+        },
+        "marketingCost": "A Meta cobra cada modelo de marketing entregue.",
+        "variable": "Valor para {variable}",
+        "variablePlaceholder": "Texto fixo",
+        "insertField": "Inserir um campo do lead…",
+        "tokens": {
+          "firstName": "Primeiro nome",
+          "fullName": "Nome completo",
+          "phone": "Telefone",
+          "email": "E-mail",
+          "city": "Cidade",
+          "company": "Empresa",
+          "form": "Nome do formulário",
+          "campaign": "Nome da campanha",
+          "adset": "Nome do conjunto de anúncios",
+          "ad": "Nome do anúncio",
+          "page": "Nome da página"
+        },
+        "fallbackHint": "O texto depois de | é usado quando o lead deixou o campo vazio, por exemplo {example}. Texto comum é enviado como está.",
+        "headerText": "Valor do cabeçalho",
+        "headerMedia": "URL da mídia do cabeçalho (opcional)",
+        "headerMediaHint": "Deixe vazio para usar a mídia do próprio modelo.",
+        "preview": "Prévia",
+        "previewLead": "Prévia com um lead de exemplo",
+        "sample": {
+          "firstName": "Ana",
+          "fullName": "Ana Souza",
+          "phone": "+5511912345678",
+          "email": "ana@example.com",
+          "city": "São Paulo",
+          "company": "Souza Casa",
+          "form": "Orçamento de cozinha",
+          "campaign": "Cozinha planejada",
+          "adset": "São Paulo 25–45",
+          "ad": "Vídeo 1",
+          "page": "Souza Interiores"
+        },
+        "fallbackWord": "tudo bem"
       }
     }
   },
@@ -2056,7 +2162,8 @@
       "deals": "Negócios e moeda",
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
-      "api": "Chaves de API"
+      "api": "Chaves de API",
+      "meta": "Meta Ads e leads"
     },
     "groups": {
       "account": "Conta",
@@ -2153,7 +2260,9 @@
         "video": "🎬 Vídeo",
         "document": "📄 Documento",
         "location": "📍 Localização",
-        "template": "📋 Modelo"
+        "template": "📋 Modelo",
+        "lead": "Novo lead da Meta",
+        "leadFrom": "Novo lead de {form}"
       }
     },
     "apiKeys": {
@@ -2316,7 +2425,97 @@
       "cancel": "Cancelar",
       "save": "Salvar"
     },
-    "allSettings": "Todas as configurações"
+    "allSettings": "Todas as configurações",
+    "meta": {
+      "title": "Meta Ads e leads",
+      "description": "Conecte seu portfólio empresarial da Meta para acompanhar o desempenho dos anúncios e receber os leads dos anúncios de cadastro direto no seu CRM.",
+      "loadFailed": "Não foi possível carregar a conexão com a Meta.",
+      "sdkNotReady": "O login do Facebook ainda está carregando. Tente novamente em instantes.",
+      "loginCancelled": "O login da Meta foi cancelado.",
+      "connectFailed": "Não foi possível conectar a Meta.",
+      "connectedToast": "Meta conectada. Agora escolha suas contas de anúncios e páginas.",
+      "saveFailed": "Não foi possível salvar sua seleção.",
+      "someFailed": "{count, plural, one {# página não pôde ser conectada} other {# páginas não puderam ser conectadas}}. Veja a mensagem abaixo de cada uma.",
+      "savedToast": "Seleção salva.",
+      "disconnectFailed": "Não foi possível desconectar a Meta.",
+      "disconnectedToast": "Meta desconectada. Seus leads foram mantidos.",
+      "reconnect": "Reconectar",
+      "disconnect": "Desconectar",
+      "notConfiguredTitle": "O login da Meta não está configurado neste servidor",
+      "notConfiguredBody": "Um administrador precisa definir META_APP_ID, META_APP_SECRET e META_LOGIN_CONFIG_ID. Veja docs/meta-leads-setup.md.",
+      "connectTitle": "Conectar a Meta",
+      "connectBody": "Entre com o Facebook e escolha a empresa, as contas de anúncios e as páginas que deseja compartilhar. Você pode mudar isso depois.",
+      "connect": "Conectar com o Facebook",
+      "askAdmin": "Peça a um proprietário ou administrador do espaço de trabalho para conectar a Meta.",
+      "permissionsNote": "Pedimos para ler anúncios e leads e inscrever suas páginas em novos leads. Nunca criamos nem editamos anúncios.",
+      "unnamedBusiness": "Empresa na Meta",
+      "connectedAs": "Conectado por {name}",
+      "expiresOn": "O acesso expira em {date}",
+      "systemUserToken": "Integração empresarial (não expira)",
+      "problems": {
+        "token_invalid": "A Meta não aceita mais esta conexão. Reconecte para corrigir.",
+        "missing_permission": "Algumas permissões não foram concedidas. Reconecte e aprove todas.",
+        "page_unsubscribed": "Algumas páginas pararam de enviar leads",
+        "token_expiring": "O acesso expira em até 7 dias. Reconecte para renovar.",
+        "app_not_configured": "O login da Meta não está configurado neste servidor.",
+        "meta_unavailable": "Não foi possível contatar a Meta para verificar. Tentaremos mais tarde."
+      },
+      "missingScopes": "Permissões ausentes: {scopes}",
+      "checkAgain": "Verificar novamente",
+      "adAccountsTitle": "Contas de anúncios",
+      "adAccountsBody": "Escolha as contas de anúncios que aparecerão na página Anúncios.",
+      "noAdAccounts": "Este login não consegue ver nenhuma conta de anúncios.",
+      "adAccountInactive": "Inativa",
+      "pagesTitle": "Páginas",
+      "pagesBody": "Escolha as páginas cujos anúncios de cadastro devem criar leads aqui.",
+      "noPages": "Este login não consegue ver nenhuma página.",
+      "pageLastError": "Não foi possível conectar esta página da última vez.",
+      "receivingLeads": "Recebendo leads",
+      "needsAdvertise": "Precisa da tarefa Anunciar",
+      "unsaved": "Alterações não salvas",
+      "saveSelection": "Salvar seleção",
+      "disconnectTitle": "Desconectar a Meta?",
+      "disconnectBody": "Novos leads deixam de chegar e os relatórios de anúncios param de atualizar. Os leads que você já tem são mantidos. Você pode reconectar a qualquer momento.",
+      "cancel": "Cancelar",
+      "health": {
+        "checking": "Verificando…",
+        "pickAssets": "Escolha os ativos",
+        "not_connected": "Não conectada",
+        "healthy": "Funcionando",
+        "needs_attention": "Requer atenção",
+        "broken": "Com erro",
+        "unavailable": "Status desconhecido"
+      },
+      "leadFields": {
+        "title": "Campos dos formulários",
+        "description": "Escolha onde cada pergunta dos seus formulários de leads é salva no CRM.",
+        "empty": "Seus formulários aparecem aqui após o primeiro lead, ou em até 15 minutos depois de escolher uma Página.",
+        "questions": "{count, plural, one {# pergunta} other {# perguntas}}",
+        "noQuestions": "O Meta não retornou perguntas para este formulário.",
+        "targetFor": "Onde salvar “{question}”",
+        "targets": {
+          "name": "Nome completo",
+          "first_name": "Nome",
+          "last_name": "Sobrenome",
+          "email": "E-mail",
+          "phone": "Telefone",
+          "city": "Cidade",
+          "company": "Empresa",
+          "custom": "Resposta personalizada",
+          "ignore": "Não salvar"
+        },
+        "appliesToNew": "Vale para novos leads.",
+        "save": "Salvar campos",
+        "saved": "Campos salvos.",
+        "saveFailed": "Não foi possível salvar os campos.",
+        "customFieldsGroup": "Campos personalizados do contato",
+        "countryTitle": "Código de país padrão",
+        "countryDescription": "Usado para números digitados sem código de país, por exemplo 91 para a Índia.",
+        "countrySave": "Salvar",
+        "countrySaved": "Código de país salvo.",
+        "countryInvalid": "Digite de 1 a 4 dígitos, sem o +."
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "As senhas não coincidem",
@@ -2427,7 +2626,8 @@
     "groupToday": "Hoje",
     "groupEarlier": "Anteriores",
     "allCaughtUp": "Você está em dia",
-    "loadFailed": "Não foi possível carregar as notificações"
+    "loadFailed": "Não foi possível carregar as notificações",
+    "leadReceived": "Novo lead: {name}"
   },
   "Agents": {
     "title": "Agentes de IA",
@@ -2567,6 +2767,10 @@
       "name": "Lembrete de acompanhamento",
       "description": "Envie um lembrete se o contato não responder em 24 horas.",
       "text": "Passando para saber — ficou com mais alguma dúvida? Estamos à disposição!"
+    },
+    "welcome_meta_leads": {
+      "name": "Dar boas-vindas a novos leads da Meta no WhatsApp",
+      "description": "Envie um modelo aprovado a cada novo lead que deu consentimento e atribua e marque quem não responder em 4 horas."
     }
   },
   "StarterFlows": {
@@ -2773,7 +2977,15 @@
       "matchTypeInvalid": "o tipo de correspondência deve ser \"exact\", \"contains\" ou \"word\"",
       "scheduleRequired": "o agendamento é obrigatório",
       "replyIdRequired": "é necessário pelo menos um ID de resposta",
-      "replyIdsEmpty": "os IDs de resposta não podem ser vazios"
+      "replyIdsEmpty": "os IDs de resposta não podem ser vazios",
+      "leadFirstMessageTemplate": "A primeira mensagem de uma regra de leads precisa ser um modelo do WhatsApp aprovado.",
+      "leadDelayInvalid": "A espera deve ficar entre 0 e 1440 minutos.",
+      "leadDedupeInvalid": "A janela de duplicados deve ficar entre 0 e 168 horas.",
+      "leadBusinessHoursInvalid": "O horário comercial precisa de horários de início e fim diferentes.",
+      "leadBusinessHoursTimezone": "Escolha um fuso horário válido para o horário comercial.",
+      "leadFilterIdInvalid": "Um filtro de página, formulário ou campanha tem um id inválido.",
+      "leadWhatsAppNotConnected": "Conecte o WhatsApp antes de ativar uma regra de leads.",
+      "leadTemplateNotApproved": "O modelo “{name}” ainda não está aprovado no WhatsApp."
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",
@@ -3039,6 +3251,32 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    },
+    "meta": {
+      "notConnected": "A Meta não está conectada neste espaço de trabalho. Conecte em Configurações → Meta Ads e leads.",
+      "unexpected": "Algo deu errado ao falar com a Meta. Tente novamente.",
+      "appNotConfigured": "O login da Meta ainda não está configurado neste servidor. Defina META_APP_ID, META_APP_SECRET e META_LOGIN_CONFIG_ID.",
+      "missingCode": "A Meta não retornou um código de login. Tente conectar novamente.",
+      "invalidAssets": "Escolha contas de anúncios e páginas válidas (até 200 de cada).",
+      "errors": {
+        "token_invalid": "A Meta não aceita mais esta conexão. Reconecte a Meta para continuar.",
+        "missing_permission": "A Meta não concedeu uma permissão necessária. Reconecte e aprove todas as permissões na tela da Meta.",
+        "lead_access": "Peça ao administrador da sua empresa para dar acesso a leads a este app em Configurações do negócio → Integrações → Acesso a leads.",
+        "page_task": "Você precisa da tarefa Anunciar (ou Gerenciar) nesta página para receber os leads dela. Peça a um administrador da página para concedê-la e reconecte.",
+        "page_taken": "Esta página já envia os leads para outro espaço de trabalho. Desconecte-a lá primeiro.",
+        "rate_limited": "A Meta está limitando as solicitações agora. Aguarde alguns minutos e tente novamente.",
+        "not_found": "A Meta não encontrou esse item, ou este login não consegue vê-lo.",
+        "meta_unavailable": "A Meta não está respondendo agora. Tente novamente em alguns minutos.",
+        "unknown": "A Meta recusou a solicitação. Tente novamente ou reconecte a Meta."
+      },
+      "invalidReportQuery": "Esse filtro de relatório não é válido. Escolha um período de até 400 dias."
+    },
+    "leads": {
+      "invalidQuery": "Esse filtro não é válido.",
+      "invalidBody": "Essa solicitação não é válida.",
+      "notAMember": "Essa pessoa não é membro deste espaço de trabalho.",
+      "notFound": "Lead não encontrado.",
+      "noPages": "Primeiro escolha uma Página do Facebook para captar leads em Configurações → Meta Ads e leads."
     }
   },
   "Marketing": {
@@ -3426,7 +3664,9 @@
       "aiAgent": "Agente IA",
       "settings": "Ajustes",
       "notifications": "Avisos",
-      "more": "Mais"
+      "more": "Mais",
+      "ads": "Anúncios",
+      "leads": "Leads"
     },
     "title": {
       "home": "Início",
@@ -3438,7 +3678,9 @@
       "flows": "Fluxos",
       "aiAgent": "Agente de IA",
       "notifications": "Notificações",
-      "settings": "Configurações"
+      "settings": "Configurações",
+      "ads": "Anúncios",
+      "leads": "Leads"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (celular)",
@@ -3486,5 +3728,295 @@
       "menu": "Sua conta",
       "workspace": "Espaço de trabalho"
     }
+  },
+  "Ads": {
+    "subtitle": "Investimento, leads e custo por lead dos seus anúncios da Meta.",
+    "loadFailed": "Não foi possível carregar os resultados dos seus anúncios.",
+    "syncFailed": "Não foi possível iniciar a sincronização.",
+    "syncStarted": "Sincronização iniciada. Os novos números aparecem em um ou dois minutos.",
+    "notConnectedTitle": "Conecte a Meta para ver seus anúncios",
+    "notConnectedBody": "A Meta não está conectada neste espaço de trabalho.",
+    "connectAction": "Conectar a Meta",
+    "noAccountsTitle": "Escolha uma conta de anúncios",
+    "noAccountsBody": "Escolha as contas de anúncios do relatório em Configurações → Meta Ads e leads.",
+    "pickAccountsAction": "Escolher contas de anúncios",
+    "rangeLabel": "Período",
+    "range": "Últimos {days} dias",
+    "accountLabel": "Conta de anúncios",
+    "allAccounts": "Todas as contas de anúncios",
+    "attribution": {
+      "hint": "Os leads são contados com a configuração de atribuição de cada conjunto de anúncios, igual ao Gerenciador de Anúncios.",
+      "label": "Atribuição: {value}",
+      "1d_click": "clique em 1 dia",
+      "7d_click": "clique em 7 dias",
+      "1d_click_1d_view": "clique em 1 dia ou visualização em 1 dia",
+      "7d_click_1d_view": "clique em 7 dias ou visualização em 1 dia",
+      "1d_click_1d_ev": "clique em 1 dia ou visualização engajada em 1 dia",
+      "7d_click_1d_ev": "clique em 7 dias ou visualização engajada em 1 dia",
+      "7d_click_1d_view_1d_ev": "clique em 7 dias, visualização em 1 dia ou visualização engajada em 1 dia",
+      "skan": "SKAdNetwork",
+      "mixed": "configurações mistas",
+      "other": "configuração personalizada",
+      "unknown": "não informado"
+    },
+    "lastSynced": "Atualizado {time}",
+    "syncing": "Sincronizando…",
+    "syncNow": "Sincronizar agora",
+    "syncErrorTitle": "Não foi possível atualizar algumas contas de anúncios",
+    "firstSyncTitle": "Buscando os dados dos seus anúncios",
+    "firstSyncBody": "Estamos carregando os últimos 90 dias da Meta. Isso costuma levar alguns minutos; a página se atualiza sozinha.",
+    "breadcrumb": "Detalhamento",
+    "allCampaigns": "Todas as campanhas",
+    "mixedCurrencyNote": "Essas contas de anúncios usam moedas diferentes, então os totais em dinheiro ficam ocultos. Escolha uma conta para ver o investimento.",
+    "noDataTitle": "Nenhum resultado de anúncios neste período",
+    "noDataBody": "Nenhuma das contas de anúncios escolhidas veiculou anúncios neste período.",
+    "kpi": {
+      "spend": "Valor gasto",
+      "spendInfo": "O que a Meta cobrou por esses anúncios no período.",
+      "leads": "Leads",
+      "leadsInfo": "Leads que a Meta atribui a esses anúncios: formulários instantâneos mais leads do site medidos pelo pixel.",
+      "cpl": "Custo por lead",
+      "cplInfo": "Valor gasto dividido pelos leads.",
+      "cplFooter": "Quanto menor, melhor",
+      "ctr": "Taxa de cliques",
+      "ctrInfo": "Cliques divididos pelas impressões.",
+      "cpc": "Custo por clique: {value}",
+      "clicks": "Cliques",
+      "clicksInfo": "Todos os cliques nesses anúncios.",
+      "impressions": "Impressões",
+      "impressionsInfo": "Quantas vezes esses anúncios foram exibidos.",
+      "cpm": "Custo por mil: {value}",
+      "vsPrevious": "vs. {days} dias anteriores"
+    },
+    "charts": {
+      "spend": "Investimento",
+      "leads": "Leads",
+      "spendTitle": "Investimento por dia",
+      "spendDescription": "Em {currency}, no fuso horário da conta de anúncios.",
+      "mixedCurrency": "Moedas mistas: exibidas como números simples.",
+      "leadsTitle": "Leads por dia",
+      "leadsDescription": "Leads atribuídos a esses anúncios a cada dia."
+    },
+    "table": {
+      "title": {
+        "campaign": "Campanhas",
+        "adset": "Conjuntos de anúncios",
+        "ad": "Anúncios"
+      },
+      "hint": {
+        "campaign": "Escolha uma campanha para ver os conjuntos de anúncios.",
+        "adset": "Escolha um conjunto de anúncios para ver os anúncios.",
+        "ad": "Todos os anúncios deste conjunto."
+      },
+      "truncated": "Mostrando os 500 com maior investimento.",
+      "empty": "Nada foi veiculado neste período.",
+      "column": {
+        "campaign": "Campanha",
+        "adset": "Conjunto de anúncios",
+        "ad": "Anúncio",
+        "spend": "Gasto",
+        "impressions": "Impressões",
+        "clicks": "Cliques",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "leads": "Leads",
+        "cpl": "Custo por lead",
+        "quality": "Qualidade dos leads"
+      },
+      "total": "Total ({count})",
+      "unnamed": "Sem nome ({id})",
+      "qualityDeals": "{count, plural, one {# negócio} other {# negócios}} · {cost} cada",
+      "qualityNoDeals": "Nenhum negócio ainda",
+      "qualityReplied": "{replied} de {crm} responderam"
+    }
+  },
+  "Leads": {
+    "subtitle": "Pessoas que preencheram seus formulários de Meta Lead Ads.",
+    "status": {
+      "new": "Novo",
+      "contacted": "Contatado",
+      "qualified": "Qualificado",
+      "won": "Ganho",
+      "lost": "Perdido",
+      "invalid": "Inválido"
+    },
+    "source": {
+      "webhook": "webhook",
+      "reconcile": "verificação de recuperação",
+      "backfill": "importação"
+    },
+    "platform": {
+      "fb": "Facebook",
+      "ig": "Instagram",
+      "msg": "Messenger",
+      "an": "Audience Network"
+    },
+    "filters": {
+      "search": "Buscar nome, telefone ou e-mail",
+      "status": "Status",
+      "allStatuses": "Todos os status",
+      "form": "Formulário",
+      "allForms": "Todos os formulários",
+      "campaign": "Campanha",
+      "allCampaigns": "Todas as campanhas",
+      "range": "Período",
+      "allTime": "Todo o período",
+      "lastDays": "Últimos {days} dias",
+      "clear": "Limpar filtros",
+      "page": "Página",
+      "allPages": "Todas as páginas",
+      "autoMessage": "Mensagem automática",
+      "allAutoMessages": "Qualquer mensagem automática"
+    },
+    "lastChecked": "Verificado com o Meta {time}",
+    "backfill": {
+      "action": "Importar últimos 90 dias",
+      "started": "Importação iniciada. Leads anteriores aparecem nos próximos minutos.",
+      "failed": "Não foi possível iniciar a importação.",
+      "running": "Importando…"
+    },
+    "bulk": {
+      "selected": "{count} selecionados",
+      "setStatus": "Alterar status",
+      "assign": "Atribuir a",
+      "clear": "Limpar seleção",
+      "selectAll": "Selecionar todos os leads desta página",
+      "select": "Selecionar {name}",
+      "addTag": "Adicionar etiqueta",
+      "tagged": "{count, plural, one {Etiqueta adicionada a # contato.} other {Etiqueta adicionada a # contatos.}}",
+      "tagFailed": "Não foi possível adicionar a etiqueta.",
+      "noContacts": "Nenhum dos leads selecionados tem um contato do WhatsApp.",
+      "sendTemplate": "Enviar modelo"
+    },
+    "table": {
+      "lead": "Lead",
+      "status": "Status",
+      "form": "Formulário",
+      "campaign": "Campanha",
+      "assigned": "Atribuído a",
+      "received": "Recebido",
+      "platform": "Plataforma",
+      "autoMessage": "WhatsApp"
+    },
+    "unassigned": "Sem responsável",
+    "noName": "Sem nome",
+    "noContactDetails": "Sem telefone ou e-mail",
+    "organic": "Orgânico",
+    "loadMore": "Carregar mais",
+    "loadFailed": "Não foi possível carregar mais leads.",
+    "updated": "{count, plural, one {Lead atualizado.} other {# leads atualizados.}}",
+    "updateFailed": "Não foi possível atualizar os leads.",
+    "empty": {
+      "notConnected": {
+        "title": "Conecte o Meta para captar leads",
+        "description": "Os leads dos seus formulários de Meta Lead Ads aparecem aqui quando o Meta estiver conectado.",
+        "action": "Conectar Meta"
+      },
+      "noPages": {
+        "title": "Escolha uma Página para captar leads",
+        "description": "Escolha quais Páginas do Facebook enviam seus leads para cá em Configurações → Meta Ads e leads.",
+        "action": "Escolher Páginas"
+      },
+      "noLeads": {
+        "title": "Ainda não há leads",
+        "description": "Novos leads aparecem aqui segundos depois que alguém envia seu formulário. Para trazer os anteriores, importe os últimos 90 dias."
+      },
+      "noMatch": {
+        "title": "Nenhum lead encontrado",
+        "description": "Tente outra busca ou limpe os filtros."
+      }
+    },
+    "drawer": {
+      "title": "Lead",
+      "received": "Recebido {time}",
+      "openChat": "Abrir conversa",
+      "openContact": "Abrir contato",
+      "noContact": "Nenhum contato foi criado: o lead não tinha um número de telefone válido.",
+      "contactUnlinked": "Não está vinculado a um contato. O contato vinculado pode ter sido excluído.",
+      "details": "Dados de contato",
+      "phone": "Telefone",
+      "phoneInvalid": "Não foi possível ler este número como internacional, então nenhum contato do WhatsApp foi criado.",
+      "email": "E-mail",
+      "city": "Cidade",
+      "answers": "Respostas",
+      "source": "Origem",
+      "campaign": "Campanha",
+      "adset": "Conjunto de anúncios",
+      "ad": "Anúncio",
+      "platform": "Plataforma",
+      "leadId": "ID do lead no Meta",
+      "captured": "Captado por {source} · {attempts, plural, one {# tentativa} other {# tentativas}}",
+      "company": "Empresa",
+      "consent": "Consentimento do WhatsApp",
+      "consentYes": "Concordou no formulário",
+      "consentNo": "Não marcou a caixa de consentimento",
+      "consentUnknown": "O formulário não tem caixa de consentimento",
+      "timeline": "Linha do tempo",
+      "tlReceived": "Lead recebido",
+      "tlSent": "Modelo do WhatsApp enviado",
+      "tlDelivered": "Entregue",
+      "tlRead": "Lido",
+      "tlFailed": "Falha no modelo do WhatsApp",
+      "tlSkipped": "Modelo do WhatsApp ignorado",
+      "tlPending": "Modelo do WhatsApp na fila",
+      "tlReplied": "Respondeu no WhatsApp",
+      "createDeal": "Criar negócio",
+      "dealCreated": "Negócio criado.",
+      "noPipeline": "Crie um funil primeiro para adicionar negócios.",
+      "dealTitle": "Lead: {name}"
+    },
+    "autoMessage": {
+      "title": "Mensagem automática do WhatsApp",
+      "pending": "Na fila",
+      "sent": "Enviada",
+      "delivered": "Entregue",
+      "read": "Lida",
+      "failed": "Falhou",
+      "skipped": "Ignorada",
+      "none": "Sem mensagem automática",
+      "tooltip": "Mensagem automática do WhatsApp: {status}",
+      "tooltipError": "Mensagem automática do WhatsApp: {status}. {error}"
+    }
+  },
+  "WhatsAppSendErrors": {
+    "notOnWhatsApp": "Este número não está no WhatsApp ou não pode receber esta mensagem agora.",
+    "ecosystemLimit": "A Meta não entregou para proteger a experiência do usuário (muitas mensagens de marketing para esta pessoa). Tente de novo em alguns dias.",
+    "templateMissing": "O modelo não existe neste idioma no WhatsApp. Sincronize os modelos e escolha de novo.",
+    "paramCount": "As variáveis do modelo não batem com o que foi enviado. Confira se todas têm valor.",
+    "paramFormat": "O WhatsApp não aceita o valor de uma variável (longo demais, com quebras de linha ou tabulações, ou formato errado).",
+    "templatePaused": "A Meta pausou o modelo por baixa qualidade. Use outro modelo.",
+    "templateDisabled": "A Meta desativou o modelo. Use outro modelo.",
+    "invalidPhone": "O número de telefone não é válido.",
+    "notAllowedTest": "Este número de teste do WhatsApp só pode enviar para números da lista permitida.",
+    "accountLocked": "Sua conta do WhatsApp Business está bloqueada. Verifique o Meta Business Suite.",
+    "payment": "A Meta não consegue cobrar esta mensagem. Adicione uma forma de pagamento à conta do WhatsApp Business.",
+    "notRegistered": "Seu número do WhatsApp não está registrado. Reconecte o WhatsApp em Configurações.",
+    "windowClosed": "Já se passaram mais de 24 horas desde a última mensagem do cliente, então só um modelo pode ser enviado.",
+    "unsupported": "O WhatsApp não aceita este tipo de mensagem.",
+    "mediaFailed": "O WhatsApp não conseguiu carregar a mídia do cabeçalho. Confira se a URL é pública.",
+    "policyBlock": "Sua conta do WhatsApp está bloqueada temporariamente por questões de política.",
+    "tokenExpired": "O token de acesso do WhatsApp expirou. Reconecte o WhatsApp em Configurações.",
+    "permission": "Falta uma permissão no token de acesso do WhatsApp. Reconecte o WhatsApp em Configurações.",
+    "rateLimited": "Mensagens demais em pouco tempo. Será tentado de novo.",
+    "temporary": "A Meta teve um problema temporário. Será tentado de novo.",
+    "invalidParameter": "O WhatsApp recusou a mensagem como inválida.",
+    "network": "Não foi possível acessar o WhatsApp. Será tentado de novo.",
+    "unknown": "Erro desconhecido",
+    "other": "O WhatsApp não enviou: {detail}"
+  },
+  "LeadAutoMessage": {
+    "ledgerFailed": "Não foi possível registrar a mensagem automática: {message}",
+    "leadMissing": "O lead desta execução não existe mais.",
+    "noContact": "O lead não tem um contato para receber a mensagem.",
+    "noTemplate": "Escolha um modelo para esta etapa.",
+    "alreadySent": "Esta regra já tratou este lead.",
+    "consentDeclined": "Não enviado: o lead não marcou a caixa de consentimento do WhatsApp.",
+    "consentMissing": "Não enviado: o formulário não tem caixa de consentimento do WhatsApp.",
+    "noPhone": "Não enviado: o lead não tem um número de telefone válido.",
+    "duplicatePhone": "Não enviado: este número já recebeu uma mensagem automática nas últimas {hours} h.",
+    "templateNotApproved": "O modelo “{name}” não está aprovado no WhatsApp.",
+    "variableEmpty": "A variável {variable} não tem valor para este lead. Adicione um valor alternativo, por exemplo “| tudo bem”.",
+    "retrying": "Será tentado de novo: {reason}",
+    "sentDetail": "modelo enviado ao lead pela Meta ({id})"
   }
 }

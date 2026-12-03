@@ -140,7 +140,7 @@ export async function resolveConversationByPhone(
   // `.maybeSingle()`, which errors on ≥2 rows: if duplicates predate the
   // unique index (migration 036), we resolve to the canonical survivor
   // instead of falling through and creating yet another (issue #363).
-  const conversation = await findOrCreateConversationRow(
+  const conversation = await findOrCreateConversation(
     db,
     accountId,
     contactId,
@@ -159,9 +159,10 @@ export async function resolveConversationByPhone(
  * Find (oldest-first) or create the single conversation for
  * `(accountId, contactId)`. Handles the unique-index race the same way
  * the inbound webhook does: on a 23505 from a concurrent create,
- * re-resolve the winning row rather than failing the send.
+ * re-resolve the winning row rather than failing the send. Also used by
+ * the Meta lead auto-message, whose contact may have no thread yet.
  */
-async function findOrCreateConversationRow(
+export async function findOrCreateConversation(
   db: DbClient,
   accountId: string,
   contactId: string,

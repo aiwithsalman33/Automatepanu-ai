@@ -365,8 +365,10 @@ export default function ContactsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Deep links: "+ New → Contact" (?new=1) and search results (?open=<id>). */}
+      {/* Deep links: "+ New → Contact" (?new=1), search results (?open=<id>)
+          and the Leads drawer's "Open contact" (?q=<phone>). */}
       <Suspense fallback={null}>
+        <UrlIntent param="q" onIntent={(q) => setSearch(q.slice(0, 100))} />
         <UrlIntent param="new" ready={canEdit} onIntent={openAddForm} />
         <UrlIntent param="open" onIntent={(id) => openDetail(id)} />
       </Suspense>

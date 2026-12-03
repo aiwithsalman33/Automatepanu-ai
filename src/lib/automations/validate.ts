@@ -2,6 +2,7 @@ import type { AutomationTriggerType } from '@/types'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
 import { isValidTimeZone } from './time-of-day'
+import { leadTriggerIssues } from '@/lib/meta/lead-auto-message-config'
 
 const t = getT('Validation.automations')
 
@@ -31,7 +32,10 @@ interface StepLike {
   branches?: { yes?: StepLike[]; no?: StepLike[] }
 }
 
-export function validateStepsForActivation(steps: StepLike[]): ValidationIssue[] {
+export function validateStepsForActivation(
+  steps: StepLike[],
+  triggerType?: AutomationTriggerType | string,
+): ValidationIssue[] {
   const issues: ValidationIssue[] = []
   if (!Array.isArray(steps) || steps.length === 0) {
     issues.push({
@@ -41,7 +45,37 @@ export function validateStepsForActivation(steps: StepLike[]): ValidationIssue[]
     return issues
   }
   walk(steps, '', issues)
+  if (triggerType === 'meta_lead_received') {
+    // WhatsApp only lets a business open a conversation with an approved
+    // template: a lead hasn't written to us, so the first message a lead
+    // rule sends must be one.
+    const first = firstSend(steps, '')
+    if (first && first.step.step_type !== 'send_template') {
+      issues.push({ path: first.path, message: t('leadFirstMessageTemplate') })
+    }
+  }
   return issues
+}
+
+const SEND_STEPS = new Set(['send_message', 'send_buttons', 'send_list', 'send_template'])
+
+/** The first sending step in run order (a condition's branches before what follows it). */
+function firstSend(steps: StepLike[], prefix: string): { step: StepLike; path: string } | null {
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i]
+    const path = `${prefix}steps[${i}]`
+    if (SEND_STEPS.has(s.step_type)) return { step: s, path }
+    if (s.step_type === 'condition' && s.branches) {
+      // Either branch may run, so a free-form first send in either is a
+      // problem. When both start with a template, that decides it; when
+      // one sends nothing, its path carries on to the steps after.
+      const yes = s.branches.yes ? firstSend(s.branches.yes, `${path}.yes.`) : null
+      const no = s.branches.no ? firstSend(s.branches.no, `${path}.no.`) : null
+      for (const hit of [yes, no]) if (hit && hit.step.step_type !== 'send_template') return hit
+      if (yes && no) return yes
+    }
+  }
+  return null
 }
 
 function walk(steps: StepLike[], prefix: string, issues: ValidationIssue[]): void {
@@ -126,7 +160,7 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
       if (!nonEmpty(c.subject)) {
         issues.push({ path: `${path}.subject`, message: t('conditionSubjectRequired') })
       }
-      if (c.subject !== 'message_content' && !nonEmpty(c.operand)) {
+      if (c.subject !== 'message_content' && c.subject !== 'lead_replied' && !nonEmpty(c.operand)) {
         issues.push({ path: `${path}.operand`, message: t('conditionOperandRequired') })
       }
       if (
@@ -202,6 +236,17 @@ export function validateTriggerForActivation(
   } else if (triggerType === 'tag_added') {
     if (!nonEmpty(cfg.tag_id)) {
       issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })
+    }
+  } else if (triggerType === 'meta_lead_received') {
+    const key = {
+      delayInvalid: 'leadDelayInvalid',
+      dedupeInvalid: 'leadDedupeInvalid',
+      businessHoursInvalid: 'leadBusinessHoursInvalid',
+      businessHoursTimezone: 'leadBusinessHoursTimezone',
+      filterIdInvalid: 'leadFilterIdInvalid',
+    } as const
+    for (const { path, issue } of leadTriggerIssues(cfg)) {
+      issues.push({ path, message: t(key[issue]) })
     }
   } else if (triggerType === 'interactive_reply') {
     const ids = cfg.reply_ids

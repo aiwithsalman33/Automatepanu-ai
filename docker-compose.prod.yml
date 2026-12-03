@@ -9,7 +9,7 @@ name: automatepanu
 #
 #   caddy      the only entry point: http :8080 → app (Dokploy: chat.axxeler.in → caddy:8080)
 #   app        Next.js: the CRM (+ the website at /), one domain
-#   cron       calls the automation / flow schedulers every minute
+#   cron       calls the automation / flow / Meta schedulers every minute
 #   db         PostgreSQL 17 + pgvector
 #   migrate    one-shot: roles, extensions, then every db/migrations file
 #   postgrest  private REST layer the app talks to (never public)
@@ -215,6 +215,9 @@ services:
       META_APP_SECRET: ${META_APP_SECRET:?set META_APP_SECRET (Meta app → Settings → Basic)}
       META_APP_ID: ${META_APP_ID:-}
       META_GRAPH_VERSION: ${META_GRAPH_VERSION:-}
+      META_LOGIN_CONFIG_ID: ${META_LOGIN_CONFIG_ID:-}
+      META_LEADS_VERIFY_TOKEN: ${META_LEADS_VERIFY_TOKEN:-}
+      META_LEADS_DEFAULT_COUNTRY_CODE: ${META_LEADS_DEFAULT_COUNTRY_CODE:-}
       WHATSAPP_TEMPLATES_DRY_RUN: ${WHATSAPP_TEMPLATES_DRY_RUN:-}
       AUTOMATION_CRON_SECRET: ${AUTOMATION_CRON_SECRET:?set AUTOMATION_CRON_SECRET}
       SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST (needed for sign-up emails)}
@@ -308,7 +311,9 @@ services:
       resources:
         limits: { memory: 128m }
 
-  # Scheduler: automation waits/timeouts and flow timeouts every minute.
+  # Scheduler, every minute: automation waits/timeouts, flow timeouts, and
+  # Meta (/api/meta/cron answers at once and decides itself what is due:
+  # Ads insights every ~2h per ad account).
   cron:
     image: curlimages/curl:8.11.1
     restart: unless-stopped
@@ -317,7 +322,7 @@ services:
     command:
       - >-
         while true; do
-          for p in automations flows; do
+          for p in automations flows meta; do
             curl -fsS -o /dev/null -m 50 -H "x-cron-secret: $$AUTOMATION_CRON_SECRET" "http://app:3000/api/$$p/cron" || echo "cron: $$p failed";
           done;
           sleep 60;

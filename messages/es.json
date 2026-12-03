@@ -320,13 +320,21 @@
             "title": "Invita a un compañero",
             "description": "Comparte la bandeja de entrada y asigna conversaciones.",
             "action": "Invitar"
+          },
+          "meta": {
+            "title": "Conecta Meta Ads y clientes potenciales",
+            "description": "Ve los resultados de tus anuncios y recibe los Lead Ads directamente en tus contactos.",
+            "attention": "Tu conexión con Meta requiere atención.",
+            "action": "Conectar",
+            "fix": "Solucionar"
           }
         },
         "previewTitle": "Aquí aparecerán tus cifras",
         "previewHint": "Cuando los clientes empiecen a escribirte, esta página mostrará quién espera, lo rápido que responde tu equipo y cómo van tus negocios y campañas.",
         "previewAction": "Abrir bandeja de entrada",
         "barTitle": "Termina la configuración · {done} de {total}",
-        "continue": "Continuar"
+        "continue": "Continuar",
+        "optional": "(opcional)"
       },
       "duration": {
         "seconds": "{value} s",
@@ -335,6 +343,31 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "metaHealth": {
+        "title": "Conexión con Meta Ads y clientes potenciales",
+        "label": "Meta Ads",
+        "state": {
+          "healthy": "Correcto",
+          "needs_attention": "Requiere atención",
+          "broken": "Volver a conectar",
+          "unavailable": "Estado desconocido",
+          "not_connected": "No conectado"
+        }
+      },
+      "leads": {
+        "title": "Leads de Meta",
+        "viewAll": "Ver todos",
+        "last7": "en los últimos 7 días",
+        "vsPrevious": "{change} frente a los 7 días anteriores",
+        "noChange": "Sin cambios frente a los 7 días anteriores",
+        "awaiting": "{count, plural, one {# lead sigue} other {# leads siguen}} como Nuevo",
+        "empty": "Aún no hay leads. Los nuevos aparecen aquí en cuanto alguien completa tu formulario.",
+        "today": "Hoy",
+        "thisWeek": "Últimos 7 días",
+        "costPerLead": "Costo por lead",
+        "responseRate": "Respondieron por WhatsApp",
+        "responseRateHint": "{replied} de {total} en los últimos 7 días"
       }
     }
   },
@@ -1281,7 +1314,7 @@
         },
         "new_contact_created": {
           "label": "Nuevo contacto creado",
-          "hint": "Cuando un contacto se crea automáticamente a partir de un mensaje entrante"
+          "hint": "Cuando se crea un contacto automáticamente a partir de un mensaje entrante o un lead de Meta"
         },
         "conversation_assigned": {
           "label": "Conversación asignada",
@@ -1294,6 +1327,10 @@
         "time_based": {
           "label": "Por horario",
           "hint": "Según una programación recurrente"
+        },
+        "meta_lead_received": {
+          "label": "Lead de Meta recibido",
+          "hint": "Alguien envía uno de tus formularios de Meta Lead Ads"
         }
       },
       "trigger": "Disparador",
@@ -1391,7 +1428,8 @@
           "tag_presence": "Presencia de etiqueta",
           "contact_field": "Campo del contacto",
           "message_content": "Contenido del mensaje",
-          "time_of_day": "Hora del día"
+          "time_of_day": "Hora del día",
+          "lead_replied": "El lead respondió por WhatsApp"
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1410,7 +1448,8 @@
         "matchExact": "Exacta",
         "waitForReply": "Esperar respuesta antes de continuar",
         "waitForReplyHint": "Se detiene aquí hasta que el cliente toque un botón o responda (hasta 24 h). Los pasos siguientes, incluido Si/Si no sobre el contenido del mensaje, usan esa respuesta.",
-        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración."
+        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración.",
+        "leadRepliedHint": "Sí: el lead respondió desde que llegó. Pon una Espera antes para darle tiempo."
       },
       "preview": {
         "noText": "sin texto aún",
@@ -1425,6 +1464,73 @@
         },
         "when": "cuando {subject}",
         "noUrl": "sin URL"
+      },
+      "lead": {
+        "noOptions": "Aún no hay páginas, formularios ni campañas. Déjalos vacíos para responder a todos los leads.",
+        "pages": "Solo de estas páginas",
+        "anyPage": "Cualquier página",
+        "forms": "Solo de estos formularios",
+        "anyForm": "Cualquier formulario",
+        "campaigns": "Solo de estas campañas",
+        "anyCampaign": "Cualquier campaña",
+        "consent": "Solo si el lead aceptó recibir mensajes de WhatsApp",
+        "consentHint": "Usa la casilla de consentimiento del formulario. Los leads sin ella se omiten y el motivo queda en el lead.",
+        "consentOffWarning": "Escribir a personas que no dieron su consentimiento puede hacer que WhatsApp restrinja tu número.",
+        "when": "Cuándo enviar",
+        "immediately": "De inmediato",
+        "afterDelay": "Tras una espera",
+        "delayMinutes": "Minutos",
+        "delayHint": "Minutos después de que llegue el lead.",
+        "businessHours": "Solo en horario de atención",
+        "businessHoursHint": "Los leads que llegan fuera de este horario se atienden al abrir.",
+        "from": "Desde",
+        "to": "Hasta",
+        "timezone": "Zona horaria",
+        "dedupe": "Omitir números con mensaje en las últimas",
+        "hours": "horas",
+        "dedupeHint": "Evita un segundo mensaje automático al mismo número si alguien llena varios formularios. Predeterminado {hours}; 0 lo desactiva.",
+        "category": {
+          "Marketing": "Marketing",
+          "Utility": "Utilidad",
+          "Authentication": "Autenticación"
+        },
+        "marketingCost": "Meta cobra cada plantilla de marketing entregada.",
+        "variable": "Valor para {variable}",
+        "variablePlaceholder": "Texto fijo",
+        "insertField": "Insertar un campo del lead…",
+        "tokens": {
+          "firstName": "Nombre",
+          "fullName": "Nombre completo",
+          "phone": "Teléfono",
+          "email": "Correo",
+          "city": "Ciudad",
+          "company": "Empresa",
+          "form": "Nombre del formulario",
+          "campaign": "Nombre de la campaña",
+          "adset": "Nombre del conjunto de anuncios",
+          "ad": "Nombre del anuncio",
+          "page": "Nombre de la página"
+        },
+        "fallbackHint": "El texto después de | se usa cuando el lead dejó ese campo vacío, p. ej. {example}. El texto normal se envía tal cual.",
+        "headerText": "Valor del encabezado",
+        "headerMedia": "URL del contenido del encabezado (opcional)",
+        "headerMediaHint": "Déjalo vacío para usar el contenido de la plantilla.",
+        "preview": "Vista previa",
+        "previewLead": "Vista previa con un lead de ejemplo",
+        "sample": {
+          "firstName": "Lucía",
+          "fullName": "Lucía García",
+          "phone": "+34612345678",
+          "email": "lucia@example.com",
+          "city": "Madrid",
+          "company": "García Hogar",
+          "form": "Consulta de cocina",
+          "campaign": "Cocinas a medida",
+          "adset": "Madrid 25–45",
+          "ad": "Vídeo 1",
+          "page": "Interiores García"
+        },
+        "fallbackWord": "hola"
       }
     }
   },
@@ -2056,7 +2162,8 @@
       "deals": "Negocios y moneda",
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
-      "api": "Claves de API"
+      "api": "Claves de API",
+      "meta": "Meta Ads y clientes potenciales"
     },
     "groups": {
       "account": "Cuenta",
@@ -2153,7 +2260,9 @@
         "video": "🎬 Video",
         "document": "📄 Documento",
         "location": "📍 Ubicación",
-        "template": "📋 Plantilla"
+        "template": "📋 Plantilla",
+        "lead": "Nuevo lead de Meta",
+        "leadFrom": "Nuevo lead de {form}"
       }
     },
     "apiKeys": {
@@ -2316,7 +2425,97 @@
       "cancel": "Cancelar",
       "save": "Guardar"
     },
-    "allSettings": "Todos los ajustes"
+    "allSettings": "Todos los ajustes",
+    "meta": {
+      "title": "Meta Ads y clientes potenciales",
+      "description": "Conecta tu portafolio comercial de Meta para ver el rendimiento de tus anuncios y recibir los clientes potenciales de Lead Ads directamente en tu CRM.",
+      "loadFailed": "No se pudo cargar la conexión con Meta.",
+      "sdkNotReady": "El inicio de sesión de Facebook aún se está cargando. Inténtalo de nuevo en un momento.",
+      "loginCancelled": "Se canceló el inicio de sesión de Meta.",
+      "connectFailed": "No se pudo conectar Meta.",
+      "connectedToast": "Meta conectado. Ahora elige tus cuentas publicitarias y páginas.",
+      "saveFailed": "No se pudo guardar tu selección.",
+      "someFailed": "{count, plural, one {# página no se pudo conectar} other {# páginas no se pudieron conectar}}. Consulta el mensaje debajo de cada una.",
+      "savedToast": "Selección guardada.",
+      "disconnectFailed": "No se pudo desconectar Meta.",
+      "disconnectedToast": "Meta desconectado. Tus clientes potenciales se conservan.",
+      "reconnect": "Volver a conectar",
+      "disconnect": "Desconectar",
+      "notConfiguredTitle": "El inicio de sesión de Meta no está configurado en este servidor",
+      "notConfiguredBody": "Un administrador debe definir META_APP_ID, META_APP_SECRET y META_LOGIN_CONFIG_ID. Consulta docs/meta-leads-setup.md.",
+      "connectTitle": "Conectar Meta",
+      "connectBody": "Inicia sesión con Facebook y elige la empresa, las cuentas publicitarias y las páginas que quieres compartir. Puedes cambiarlo más tarde.",
+      "connect": "Conectar con Facebook",
+      "askAdmin": "Pide a un propietario o administrador del espacio de trabajo que conecte Meta.",
+      "permissionsNote": "Pedimos leer anuncios y clientes potenciales y suscribir tus páginas a nuevos clientes potenciales. Nunca creamos ni editamos anuncios.",
+      "unnamedBusiness": "Empresa de Meta",
+      "connectedAs": "Conectado por {name}",
+      "expiresOn": "El acceso vence el {date}",
+      "systemUserToken": "Integración comercial (no vence)",
+      "problems": {
+        "token_invalid": "Meta ya no acepta esta conexión. Vuelve a conectar para solucionarlo.",
+        "missing_permission": "No se concedieron algunos permisos. Vuelve a conectar y apruébalos todos.",
+        "page_unsubscribed": "Algunas páginas dejaron de enviar clientes potenciales",
+        "token_expiring": "El acceso vence en menos de 7 días. Vuelve a conectar para renovarlo.",
+        "app_not_configured": "El inicio de sesión de Meta no está configurado en este servidor.",
+        "meta_unavailable": "No se pudo contactar con Meta para comprobarlo. Lo intentaremos más tarde."
+      },
+      "missingScopes": "Permisos que faltan: {scopes}",
+      "checkAgain": "Comprobar de nuevo",
+      "adAccountsTitle": "Cuentas publicitarias",
+      "adAccountsBody": "Elige las cuentas publicitarias que se mostrarán en la página Anuncios.",
+      "noAdAccounts": "Este inicio de sesión no puede ver ninguna cuenta publicitaria.",
+      "adAccountInactive": "Inactiva",
+      "pagesTitle": "Páginas",
+      "pagesBody": "Elige las páginas cuyos Lead Ads deben crear clientes potenciales aquí.",
+      "noPages": "Este inicio de sesión no puede ver ninguna página.",
+      "pageLastError": "No se pudo conectar esta página la última vez.",
+      "receivingLeads": "Recibiendo clientes potenciales",
+      "needsAdvertise": "Necesita la tarea Anunciar",
+      "unsaved": "Cambios sin guardar",
+      "saveSelection": "Guardar selección",
+      "disconnectTitle": "¿Desconectar Meta?",
+      "disconnectBody": "Dejarán de llegar nuevos clientes potenciales y los informes de anuncios dejarán de actualizarse. Los clientes potenciales que ya tienes se conservan. Puedes volver a conectar cuando quieras.",
+      "cancel": "Cancelar",
+      "health": {
+        "checking": "Comprobando…",
+        "pickAssets": "Elige activos",
+        "not_connected": "No conectado",
+        "healthy": "Correcto",
+        "needs_attention": "Requiere atención",
+        "broken": "Con errores",
+        "unavailable": "Estado desconocido"
+      },
+      "leadFields": {
+        "title": "Campos de los formularios",
+        "description": "Elige dónde se guarda en el CRM cada pregunta de tus formularios de leads.",
+        "empty": "Tus formularios aparecen aquí tras su primer lead, o en 15 minutos después de elegir una página.",
+        "questions": "{count, plural, one {# pregunta} other {# preguntas}}",
+        "noQuestions": "Meta no devolvió preguntas para este formulario.",
+        "targetFor": "Dónde guardar «{question}»",
+        "targets": {
+          "name": "Nombre completo",
+          "first_name": "Nombre",
+          "last_name": "Apellido",
+          "email": "Correo",
+          "phone": "Teléfono",
+          "city": "Ciudad",
+          "company": "Empresa",
+          "custom": "Respuesta personalizada",
+          "ignore": "No guardar"
+        },
+        "appliesToNew": "Se aplica a los leads nuevos.",
+        "save": "Guardar campos",
+        "saved": "Campos guardados.",
+        "saveFailed": "No se pudieron guardar los campos.",
+        "customFieldsGroup": "Campos personalizados del contacto",
+        "countryTitle": "Código de país predeterminado",
+        "countryDescription": "Se usa para números escritos sin código de país, p. ej., 91 para India.",
+        "countrySave": "Guardar",
+        "countrySaved": "Código de país guardado.",
+        "countryInvalid": "Escribe de 1 a 4 dígitos, sin el +."
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "Las contraseñas no coinciden",
@@ -2427,7 +2626,8 @@
     "groupToday": "Hoy",
     "groupEarlier": "Anteriores",
     "allCaughtUp": "Estás al día",
-    "loadFailed": "No se pudieron cargar las notificaciones"
+    "loadFailed": "No se pudieron cargar las notificaciones",
+    "leadReceived": "Nuevo lead: {name}"
   },
   "Agents": {
     "title": "Agentes de IA",
@@ -2567,6 +2767,10 @@
       "name": "Recordatorio de seguimiento",
       "description": "Envía un recordatorio si un contacto no ha respondido en 24 horas.",
       "text": "Solo para dar seguimiento: ¿tienes alguna otra pregunta? ¡Con gusto te ayudamos!"
+    },
+    "welcome_meta_leads": {
+      "name": "Da la bienvenida a los nuevos leads de Meta por WhatsApp",
+      "description": "Envía una plantilla aprobada a cada nuevo lead que dio su consentimiento y asigna y etiqueta a quienes no respondan en 4 horas."
     }
   },
   "StarterFlows": {
@@ -2773,7 +2977,15 @@
       "matchTypeInvalid": "el tipo de coincidencia debe ser \"exact\", \"contains\" o \"word\"",
       "scheduleRequired": "la programación es obligatoria",
       "replyIdRequired": "se requiere al menos un ID de respuesta",
-      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos"
+      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos",
+      "leadFirstMessageTemplate": "El primer mensaje de una regla de leads debe ser una plantilla de WhatsApp aprobada.",
+      "leadDelayInvalid": "La espera debe estar entre 0 y 1440 minutos.",
+      "leadDedupeInvalid": "La ventana de duplicados debe estar entre 0 y 168 horas.",
+      "leadBusinessHoursInvalid": "El horario de atención necesita una hora de inicio y de fin distintas.",
+      "leadBusinessHoursTimezone": "Elige una zona horaria válida para el horario de atención.",
+      "leadFilterIdInvalid": "Un filtro de página, formulario o campaña tiene un id no válido.",
+      "leadWhatsAppNotConnected": "Conecta WhatsApp antes de activar una regla de leads.",
+      "leadTemplateNotApproved": "La plantilla “{name}” aún no está aprobada en WhatsApp."
     },
     "templates": {
       "nameRequired": "El nombre de la plantilla es obligatorio.",
@@ -3039,6 +3251,32 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "meta": {
+      "notConnected": "Meta no está conectado en este espacio de trabajo. Conéctalo en Configuración → Meta Ads y clientes potenciales.",
+      "unexpected": "Algo salió mal al comunicarse con Meta. Inténtalo de nuevo.",
+      "appNotConfigured": "El inicio de sesión de Meta aún no está configurado en este servidor. Define META_APP_ID, META_APP_SECRET y META_LOGIN_CONFIG_ID.",
+      "missingCode": "Meta no devolvió un código de inicio de sesión. Intenta conectar de nuevo.",
+      "invalidAssets": "Elige cuentas publicitarias y páginas válidas (hasta 200 de cada una).",
+      "errors": {
+        "token_invalid": "Meta ya no acepta esta conexión. Vuelve a conectar Meta para continuar.",
+        "missing_permission": "Meta no concedió un permiso necesario. Vuelve a conectar y aprueba todos los permisos en la pantalla de Meta.",
+        "lead_access": "Pide al administrador de tu empresa que dé acceso a clientes potenciales a esta app en Configuración del negocio → Integraciones → Acceso a clientes potenciales.",
+        "page_task": "Necesitas la tarea Anunciar (o Administrar) en esta página para recibir sus clientes potenciales. Pide a un administrador de la página que te la conceda y vuelve a conectar.",
+        "page_taken": "Esta página ya envía sus clientes potenciales a otro espacio de trabajo. Desconéctala allí primero.",
+        "rate_limited": "Meta está limitando las solicitudes ahora mismo. Espera unos minutos e inténtalo de nuevo.",
+        "not_found": "Meta no encontró ese elemento, o este inicio de sesión no puede verlo.",
+        "meta_unavailable": "Meta no responde en este momento. Inténtalo de nuevo en unos minutos.",
+        "unknown": "Meta rechazó la solicitud. Inténtalo de nuevo o vuelve a conectar Meta."
+      },
+      "invalidReportQuery": "Ese filtro de informe no es válido. Elige un rango de hasta 400 días."
+    },
+    "leads": {
+      "invalidQuery": "Ese filtro no es válido.",
+      "invalidBody": "Esa solicitud no es válida.",
+      "notAMember": "Esa persona no es miembro de este espacio de trabajo.",
+      "notFound": "No se encontró el lead.",
+      "noPages": "Primero elige una página de Facebook para captar leads en Ajustes → Meta Ads y leads."
     }
   },
   "Marketing": {
@@ -3426,7 +3664,9 @@
       "aiAgent": "Agente IA",
       "settings": "Ajustes",
       "notifications": "Avisos",
-      "more": "Más"
+      "more": "Más",
+      "ads": "Anuncios",
+      "leads": "Leads"
     },
     "title": {
       "home": "Inicio",
@@ -3438,7 +3678,9 @@
       "flows": "Flujos",
       "aiAgent": "Agente de IA",
       "notifications": "Notificaciones",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "ads": "Anuncios",
+      "leads": "Leads"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (móvil)",
@@ -3486,5 +3728,295 @@
       "menu": "Tu cuenta",
       "workspace": "Espacio de trabajo"
     }
+  },
+  "Ads": {
+    "subtitle": "Inversión, clientes potenciales y costo por cliente potencial de tus anuncios de Meta.",
+    "loadFailed": "No se pudieron cargar los resultados de tus anuncios.",
+    "syncFailed": "No se pudo iniciar la sincronización.",
+    "syncStarted": "Sincronización iniciada. Las nuevas cifras aparecerán en uno o dos minutos.",
+    "notConnectedTitle": "Conecta Meta para ver tus anuncios",
+    "notConnectedBody": "Meta no está conectado en este espacio de trabajo.",
+    "connectAction": "Conectar Meta",
+    "noAccountsTitle": "Elige una cuenta publicitaria",
+    "noAccountsBody": "Elige las cuentas publicitarias del informe en Configuración → Meta Ads y clientes potenciales.",
+    "pickAccountsAction": "Elegir cuentas publicitarias",
+    "rangeLabel": "Rango de fechas",
+    "range": "Últimos {days} días",
+    "accountLabel": "Cuenta publicitaria",
+    "allAccounts": "Todas las cuentas publicitarias",
+    "attribution": {
+      "hint": "Los clientes potenciales se cuentan con la configuración de atribución de cada conjunto de anuncios, igual que en el Administrador de anuncios.",
+      "label": "Atribución: {value}",
+      "1d_click": "clic en 1 día",
+      "7d_click": "clic en 7 días",
+      "1d_click_1d_view": "clic en 1 día o visualización en 1 día",
+      "7d_click_1d_view": "clic en 7 días o visualización en 1 día",
+      "1d_click_1d_ev": "clic en 1 día o visualización con interacción en 1 día",
+      "7d_click_1d_ev": "clic en 7 días o visualización con interacción en 1 día",
+      "7d_click_1d_view_1d_ev": "clic en 7 días, visualización en 1 día o visualización con interacción en 1 día",
+      "skan": "SKAdNetwork",
+      "mixed": "configuraciones mixtas",
+      "other": "configuración personalizada",
+      "unknown": "no informado"
+    },
+    "lastSynced": "Actualizado {time}",
+    "syncing": "Sincronizando…",
+    "syncNow": "Sincronizar ahora",
+    "syncErrorTitle": "No se pudieron actualizar algunas cuentas publicitarias",
+    "firstSyncTitle": "Obteniendo los datos de tus anuncios",
+    "firstSyncBody": "Estamos cargando los últimos 90 días desde Meta. Suele tardar unos minutos; la página se actualiza sola.",
+    "breadcrumb": "Desglose",
+    "allCampaigns": "Todas las campañas",
+    "mixedCurrencyNote": "Estas cuentas publicitarias usan monedas distintas, así que los totales en dinero están ocultos. Elige una cuenta para ver la inversión.",
+    "noDataTitle": "No hay resultados de anuncios en este periodo",
+    "noDataBody": "Ninguna de las cuentas publicitarias elegidas publicó anuncios en este rango de fechas.",
+    "kpi": {
+      "spend": "Importe gastado",
+      "spendInfo": "Lo que Meta cobró por estos anuncios en el periodo.",
+      "leads": "Clientes potenciales",
+      "leadsInfo": "Clientes potenciales que Meta atribuye a estos anuncios: formularios instantáneos más clientes potenciales del sitio web medidos con el píxel.",
+      "cpl": "Costo por cliente potencial",
+      "cplInfo": "Importe gastado dividido entre clientes potenciales.",
+      "cplFooter": "Cuanto más bajo, mejor",
+      "ctr": "Tasa de clics",
+      "ctrInfo": "Clics divididos entre impresiones.",
+      "cpc": "Costo por clic: {value}",
+      "clicks": "Clics",
+      "clicksInfo": "Todos los clics en estos anuncios.",
+      "impressions": "Impresiones",
+      "impressionsInfo": "Cuántas veces se mostraron estos anuncios.",
+      "cpm": "Costo por 1.000: {value}",
+      "vsPrevious": "vs. {days} días anteriores"
+    },
+    "charts": {
+      "spend": "Inversión",
+      "leads": "Clientes potenciales",
+      "spendTitle": "Inversión por día",
+      "spendDescription": "En {currency}, según la zona horaria de la cuenta publicitaria.",
+      "mixedCurrency": "Monedas mixtas: se muestran como números sin moneda.",
+      "leadsTitle": "Clientes potenciales por día",
+      "leadsDescription": "Clientes potenciales atribuidos a estos anuncios cada día."
+    },
+    "table": {
+      "title": {
+        "campaign": "Campañas",
+        "adset": "Conjuntos de anuncios",
+        "ad": "Anuncios"
+      },
+      "hint": {
+        "campaign": "Elige una campaña para ver sus conjuntos de anuncios.",
+        "adset": "Elige un conjunto de anuncios para ver sus anuncios.",
+        "ad": "Todos los anuncios de este conjunto."
+      },
+      "truncated": "Se muestran los 500 con más inversión.",
+      "empty": "No se publicó nada en este periodo.",
+      "column": {
+        "campaign": "Campaña",
+        "adset": "Conjunto de anuncios",
+        "ad": "Anuncio",
+        "spend": "Gastado",
+        "impressions": "Impresiones",
+        "clicks": "Clics",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "leads": "Clientes potenciales",
+        "cpl": "Costo por cliente potencial",
+        "quality": "Calidad de leads"
+      },
+      "total": "Total ({count})",
+      "unnamed": "Sin nombre ({id})",
+      "qualityDeals": "{count, plural, one {# negocio} other {# negocios}} · {cost} c/u",
+      "qualityNoDeals": "Aún sin negocios",
+      "qualityReplied": "{replied} de {crm} respondieron"
+    }
+  },
+  "Leads": {
+    "subtitle": "Personas que completaron tus formularios de Meta Lead Ads.",
+    "status": {
+      "new": "Nuevo",
+      "contacted": "Contactado",
+      "qualified": "Calificado",
+      "won": "Ganado",
+      "lost": "Perdido",
+      "invalid": "No válido"
+    },
+    "source": {
+      "webhook": "webhook",
+      "reconcile": "revisión de recuperación",
+      "backfill": "importación"
+    },
+    "platform": {
+      "fb": "Facebook",
+      "ig": "Instagram",
+      "msg": "Messenger",
+      "an": "Audience Network"
+    },
+    "filters": {
+      "search": "Buscar nombre, teléfono o correo",
+      "status": "Estado",
+      "allStatuses": "Todos los estados",
+      "form": "Formulario",
+      "allForms": "Todos los formularios",
+      "campaign": "Campaña",
+      "allCampaigns": "Todas las campañas",
+      "range": "Periodo",
+      "allTime": "Todo el tiempo",
+      "lastDays": "Últimos {days} días",
+      "clear": "Borrar filtros",
+      "page": "Página",
+      "allPages": "Todas las páginas",
+      "autoMessage": "Mensaje automático",
+      "allAutoMessages": "Cualquier mensaje automático"
+    },
+    "lastChecked": "Revisado con Meta {time}",
+    "backfill": {
+      "action": "Importar últimos 90 días",
+      "started": "Importación iniciada. Los leads anteriores aparecerán en los próximos minutos.",
+      "failed": "No se pudo iniciar la importación.",
+      "running": "Importando…"
+    },
+    "bulk": {
+      "selected": "{count} seleccionados",
+      "setStatus": "Cambiar estado",
+      "assign": "Asignar a",
+      "clear": "Quitar selección",
+      "selectAll": "Seleccionar todos los leads de esta página",
+      "select": "Seleccionar a {name}",
+      "addTag": "Agregar etiqueta",
+      "tagged": "{count, plural, one {Etiqueta agregada a # contacto.} other {Etiqueta agregada a # contactos.}}",
+      "tagFailed": "No se pudo agregar la etiqueta.",
+      "noContacts": "Ninguno de los leads seleccionados tiene un contacto de WhatsApp.",
+      "sendTemplate": "Enviar plantilla"
+    },
+    "table": {
+      "lead": "Lead",
+      "status": "Estado",
+      "form": "Formulario",
+      "campaign": "Campaña",
+      "assigned": "Asignado a",
+      "received": "Recibido",
+      "platform": "Plataforma",
+      "autoMessage": "WhatsApp"
+    },
+    "unassigned": "Sin asignar",
+    "noName": "Sin nombre",
+    "noContactDetails": "Sin teléfono ni correo",
+    "organic": "Orgánico",
+    "loadMore": "Cargar más",
+    "loadFailed": "No se pudieron cargar más leads.",
+    "updated": "{count, plural, one {Lead actualizado.} other {# leads actualizados.}}",
+    "updateFailed": "No se pudieron actualizar los leads.",
+    "empty": {
+      "notConnected": {
+        "title": "Conecta Meta para captar leads",
+        "description": "Los leads de tus formularios de Meta Lead Ads aparecen aquí cuando Meta está conectado.",
+        "action": "Conectar Meta"
+      },
+      "noPages": {
+        "title": "Elige una página para captar leads",
+        "description": "Elige qué páginas de Facebook envían sus leads aquí en Ajustes → Meta Ads y leads.",
+        "action": "Elegir páginas"
+      },
+      "noLeads": {
+        "title": "Aún no hay leads",
+        "description": "Los leads nuevos aparecen aquí segundos después de que alguien envía tu formulario. Para traer los anteriores, importa los últimos 90 días."
+      },
+      "noMatch": {
+        "title": "Ningún lead coincide",
+        "description": "Prueba otra búsqueda o borra los filtros."
+      }
+    },
+    "drawer": {
+      "title": "Lead",
+      "received": "Recibido {time}",
+      "openChat": "Abrir chat",
+      "openContact": "Abrir contacto",
+      "noContact": "No se creó un contacto: el lead no incluía un número de teléfono válido.",
+      "contactUnlinked": "No está vinculado a un contacto. Es posible que el contacto vinculado se haya eliminado.",
+      "details": "Datos de contacto",
+      "phone": "Teléfono",
+      "phoneInvalid": "No se pudo leer este número como internacional, así que no se creó un contacto de WhatsApp.",
+      "email": "Correo",
+      "city": "Ciudad",
+      "answers": "Respuestas",
+      "source": "Origen",
+      "campaign": "Campaña",
+      "adset": "Conjunto de anuncios",
+      "ad": "Anuncio",
+      "platform": "Plataforma",
+      "leadId": "ID de lead de Meta",
+      "captured": "Captado por {source} · {attempts, plural, one {# intento} other {# intentos}}",
+      "company": "Empresa",
+      "consent": "Consentimiento de WhatsApp",
+      "consentYes": "Aceptó en el formulario",
+      "consentNo": "No marcó la casilla de consentimiento",
+      "consentUnknown": "El formulario no tiene casilla de consentimiento",
+      "timeline": "Cronología",
+      "tlReceived": "Lead recibido",
+      "tlSent": "Plantilla de WhatsApp enviada",
+      "tlDelivered": "Entregada",
+      "tlRead": "Leída",
+      "tlFailed": "Falló la plantilla de WhatsApp",
+      "tlSkipped": "Plantilla de WhatsApp omitida",
+      "tlPending": "Plantilla de WhatsApp en cola",
+      "tlReplied": "Respondió por WhatsApp",
+      "createDeal": "Crear negocio",
+      "dealCreated": "Negocio creado.",
+      "noPipeline": "Primero crea un embudo para agregar negocios.",
+      "dealTitle": "Lead: {name}"
+    },
+    "autoMessage": {
+      "title": "Mensaje automático de WhatsApp",
+      "pending": "En cola",
+      "sent": "Enviado",
+      "delivered": "Entregado",
+      "read": "Leído",
+      "failed": "Falló",
+      "skipped": "Omitido",
+      "none": "Sin mensaje automático",
+      "tooltip": "Mensaje automático de WhatsApp: {status}",
+      "tooltipError": "Mensaje automático de WhatsApp: {status}. {error}"
+    }
+  },
+  "WhatsAppSendErrors": {
+    "notOnWhatsApp": "Este número no está en WhatsApp o no puede recibir este mensaje ahora.",
+    "ecosystemLimit": "Meta no lo entregó para proteger la experiencia del usuario (demasiados mensajes de marketing a esta persona). Inténtalo en unos días.",
+    "templateMissing": "La plantilla no existe en este idioma en WhatsApp. Sincroniza las plantillas y vuelve a elegirla.",
+    "paramCount": "Las variables de la plantilla no coinciden con lo enviado. Revisa que todas tengan un valor.",
+    "paramFormat": "WhatsApp no permite el valor de una variable (demasiado largo, saltos de línea o tabulaciones, o formato incorrecto).",
+    "templatePaused": "Meta pausó la plantilla por baja calidad. Usa otra plantilla.",
+    "templateDisabled": "Meta desactivó la plantilla. Usa otra plantilla.",
+    "invalidPhone": "El número de teléfono no es válido.",
+    "notAllowedTest": "Este número de prueba de WhatsApp solo puede escribir a números de su lista permitida.",
+    "accountLocked": "Tu cuenta de WhatsApp Business está bloqueada. Revisa Meta Business Suite.",
+    "payment": "Meta no puede cobrar este mensaje. Agrega un método de pago a la cuenta de WhatsApp Business.",
+    "notRegistered": "Tu número de WhatsApp no está registrado. Vuelve a conectar WhatsApp en Configuración.",
+    "windowClosed": "Han pasado más de 24 horas desde el último mensaje del cliente, así que solo se puede enviar una plantilla.",
+    "unsupported": "WhatsApp no admite este tipo de mensaje.",
+    "mediaFailed": "WhatsApp no pudo cargar el contenido del encabezado. Revisa que la URL sea pública.",
+    "policyBlock": "Tu cuenta de WhatsApp está bloqueada temporalmente por motivos de políticas.",
+    "tokenExpired": "El token de acceso de WhatsApp caducó. Vuelve a conectar WhatsApp en Configuración.",
+    "permission": "Al token de acceso de WhatsApp le falta un permiso. Vuelve a conectar WhatsApp en Configuración.",
+    "rateLimited": "Demasiados mensajes en poco tiempo. Se volverá a intentar.",
+    "temporary": "Meta tuvo un problema temporal. Se volverá a intentar.",
+    "invalidParameter": "WhatsApp rechazó el mensaje por no ser válido.",
+    "network": "No se pudo conectar con WhatsApp. Se volverá a intentar.",
+    "unknown": "Error desconocido",
+    "other": "WhatsApp no lo envió: {detail}"
+  },
+  "LeadAutoMessage": {
+    "ledgerFailed": "No se pudo registrar el mensaje automático: {message}",
+    "leadMissing": "El lead de esta ejecución ya no existe.",
+    "noContact": "El lead no tiene un contacto al que escribir.",
+    "noTemplate": "Elige una plantilla para este paso.",
+    "alreadySent": "Esta regla ya atendió a este lead.",
+    "consentDeclined": "No enviado: el lead no marcó la casilla de consentimiento de WhatsApp.",
+    "consentMissing": "No enviado: el formulario no tiene casilla de consentimiento de WhatsApp.",
+    "noPhone": "No enviado: el lead no tiene un número de teléfono válido.",
+    "duplicatePhone": "No enviado: este número ya recibió un mensaje automático en las últimas {hours} h.",
+    "templateNotApproved": "La plantilla “{name}” no está aprobada en WhatsApp.",
+    "variableEmpty": "La variable {variable} no tiene valor para este lead. Agrega un valor alternativo, p. ej. “| hola”.",
+    "retrying": "Se reintentará: {reason}",
+    "sentDetail": "plantilla enviada al lead mediante Meta ({id})"
   }
 }

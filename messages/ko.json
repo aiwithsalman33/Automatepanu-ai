@@ -320,13 +320,21 @@
             "title": "팀원 초대",
             "description": "인박스를 공유하고 대화를 배정하세요.",
             "action": "초대"
+          },
+          "meta": {
+            "title": "Meta 광고 및 잠재 고객 연결",
+            "description": "광고 결과를 확인하고 잠재 고객용 광고의 잠재 고객을 연락처로 바로 받으세요.",
+            "attention": "Meta 연결을 확인해야 합니다.",
+            "action": "연결",
+            "fix": "해결"
           }
         },
         "previewTitle": "여기에 지표가 표시됩니다",
         "previewHint": "고객이 메시지를 보내기 시작하면 이 페이지에 대기 중인 고객, 팀의 답장 속도, 딜과 캠페인 현황이 표시됩니다.",
         "previewAction": "인박스 열기",
         "barTitle": "설정 마무리 · {total}개 중 {done}개",
-        "continue": "계속"
+        "continue": "계속",
+        "optional": "(선택)"
       },
       "duration": {
         "seconds": "{value}초",
@@ -335,6 +343,31 @@
         "hoursOnly": "{value}시간",
         "days": "{value}일 {remainder}시간",
         "daysOnly": "{value}일"
+      },
+      "metaHealth": {
+        "title": "Meta 광고 및 잠재 고객 연결",
+        "label": "Meta 광고",
+        "state": {
+          "healthy": "정상",
+          "needs_attention": "확인 필요",
+          "broken": "다시 연결",
+          "unavailable": "상태 알 수 없음",
+          "not_connected": "연결 안 됨"
+        }
+      },
+      "leads": {
+        "title": "Meta 리드",
+        "viewAll": "모두 보기",
+        "last7": "최근 7일",
+        "vsPrevious": "이전 7일 대비 {change}",
+        "noChange": "이전 7일과 같음",
+        "awaiting": "{count, plural, other {#건}}이 아직 신규 상태입니다",
+        "empty": "아직 리드가 없습니다. 누군가 양식을 작성하면 바로 여기에 표시됩니다.",
+        "today": "오늘",
+        "thisWeek": "최근 7일",
+        "costPerLead": "리드당 비용",
+        "responseRate": "WhatsApp 답장",
+        "responseRateHint": "최근 7일 동안 {total}명 중 {replied}명"
       }
     }
   },
@@ -1281,7 +1314,7 @@
         },
         "new_contact_created": {
           "label": "새 연락처 생성됨",
-          "hint": "수신 메시지로 연락처가 자동 생성되었을 때"
+          "hint": "수신 메시지나 Meta 리드로 연락처가 자동 생성될 때"
         },
         "conversation_assigned": {
           "label": "대화 담당자 지정됨",
@@ -1294,6 +1327,10 @@
         "time_based": {
           "label": "시간 기반",
           "hint": "반복 일정에 따라"
+        },
+        "meta_lead_received": {
+          "label": "Meta 리드 수신",
+          "hint": "누군가 Meta 리드 광고 양식을 제출할 때"
         }
       },
       "trigger": "트리거",
@@ -1391,7 +1428,8 @@
           "tag_presence": "태그 존재 여부",
           "contact_field": "연락처 필드",
           "message_content": "메시지 내용",
-          "time_of_day": "시간대"
+          "time_of_day": "시간대",
+          "lead_replied": "리드가 WhatsApp으로 답장함"
         },
         "operandLabel": "피연산자",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1410,7 +1448,8 @@
         "matchExact": "정확히 일치",
         "waitForReply": "계속하기 전에 답장 기다리기",
         "waitForReplyHint": "고객이 버튼을 누르거나 답장할 때까지 여기서 멈춥니다(최대 24시간). 이후 단계(메시지 내용 조건 포함)는 그 답장을 사용합니다.",
-        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다."
+        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
+        "leadRepliedHint": "예: 리드가 들어온 뒤 답장했습니다. 시간을 주려면 이 앞에 대기를 넣으세요."
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -1425,6 +1464,73 @@
         },
         "when": "{subject} 조건",
         "noUrl": "URL 없음"
+      },
+      "lead": {
+        "noOptions": "아직 페이지, 양식, 캠페인이 없습니다. 비워 두면 모든 리드에 응답합니다.",
+        "pages": "이 페이지에서만",
+        "anyPage": "모든 페이지",
+        "forms": "이 양식에서만",
+        "anyForm": "모든 양식",
+        "campaigns": "이 캠페인에서만",
+        "anyCampaign": "모든 캠페인",
+        "consent": "리드가 WhatsApp 메시지에 동의한 경우에만",
+        "consentHint": "리드 양식의 동의 체크박스를 사용합니다. 동의하지 않은 리드는 건너뛰며 그 이유가 리드에 표시됩니다.",
+        "consentOffWarning": "동의하지 않은 사람에게 메시지를 보내면 WhatsApp이 번호를 제한할 수 있습니다.",
+        "when": "보낼 시점",
+        "immediately": "즉시",
+        "afterDelay": "잠시 후",
+        "delayMinutes": "분",
+        "delayHint": "리드가 들어온 뒤 몇 분 후에 보냅니다.",
+        "businessHours": "영업시간에만",
+        "businessHoursHint": "영업시간 외에 들어온 리드는 영업이 시작되면 응답합니다.",
+        "from": "시작",
+        "to": "종료",
+        "timezone": "시간대",
+        "dedupe": "최근 메시지를 받은 번호 건너뛰기:",
+        "hours": "시간",
+        "dedupeHint": "여러 양식을 작성한 같은 번호에 자동 메시지가 두 번 가지 않게 합니다. 기본값 {hours}, 0이면 끕니다.",
+        "category": {
+          "Marketing": "마케팅",
+          "Utility": "유틸리티",
+          "Authentication": "인증"
+        },
+        "marketingCost": "Meta는 전달된 마케팅 템플릿마다 요금을 청구합니다.",
+        "variable": "{variable}의 값",
+        "variablePlaceholder": "고정 텍스트",
+        "insertField": "리드 필드 넣기…",
+        "tokens": {
+          "firstName": "이름",
+          "fullName": "전체 이름",
+          "phone": "전화번호",
+          "email": "이메일",
+          "city": "도시",
+          "company": "회사",
+          "form": "양식 이름",
+          "campaign": "캠페인 이름",
+          "adset": "광고 세트 이름",
+          "ad": "광고 이름",
+          "page": "페이지 이름"
+        },
+        "fallbackHint": "리드가 그 필드를 비워 두면 | 뒤의 텍스트를 사용합니다(예: {example}). 일반 텍스트는 그대로 보냅니다.",
+        "headerText": "헤더 값",
+        "headerMedia": "헤더 미디어 URL(선택)",
+        "headerMediaHint": "비워 두면 템플릿의 미디어를 사용합니다.",
+        "preview": "미리 보기",
+        "previewLead": "예시 리드로 미리 보기",
+        "sample": {
+          "firstName": "지민",
+          "fullName": "김지민",
+          "phone": "+821012345678",
+          "email": "jimin@example.com",
+          "city": "서울",
+          "company": "김씨 인테리어",
+          "form": "주방 문의",
+          "campaign": "맞춤 주방",
+          "adset": "서울 25–45",
+          "ad": "동영상 1",
+          "page": "김씨 인테리어"
+        },
+        "fallbackWord": "고객님"
       }
     }
   },
@@ -2056,7 +2162,8 @@
       "deals": "딜 & 통화",
       "inbox": "인박스",
       "members": "팀원",
-      "api": "API 키"
+      "api": "API 키",
+      "meta": "Meta 광고 및 잠재 고객"
     },
     "groups": {
       "account": "계정",
@@ -2153,7 +2260,9 @@
         "video": "🎬 동영상",
         "document": "📄 문서",
         "location": "📍 위치",
-        "template": "📋 템플릿"
+        "template": "📋 템플릿",
+        "lead": "새 Meta 리드",
+        "leadFrom": "{form}에서 새 리드"
       }
     },
     "apiKeys": {
@@ -2316,7 +2425,97 @@
       "cancel": "취소",
       "save": "저장"
     },
-    "allSettings": "전체 설정"
+    "allSettings": "전체 설정",
+    "meta": {
+      "title": "Meta 광고 및 잠재 고객",
+      "description": "Meta 비즈니스 포트폴리오를 연결해 광고 성과를 확인하고 잠재 고객용 광고의 잠재 고객을 CRM으로 바로 받으세요.",
+      "loadFailed": "Meta 연결을 불러오지 못했습니다.",
+      "sdkNotReady": "Facebook 로그인을 아직 불러오는 중입니다. 잠시 후 다시 시도하세요.",
+      "loginCancelled": "Meta 로그인이 취소되었습니다.",
+      "connectFailed": "Meta를 연결하지 못했습니다.",
+      "connectedToast": "Meta가 연결되었습니다. 이제 광고 계정과 페이지를 선택하세요.",
+      "saveFailed": "선택 항목을 저장하지 못했습니다.",
+      "someFailed": "페이지 {count}개를 연결하지 못했습니다. 각 항목 아래의 메시지를 확인하세요.",
+      "savedToast": "선택 항목이 저장되었습니다.",
+      "disconnectFailed": "Meta 연결을 해제하지 못했습니다.",
+      "disconnectedToast": "Meta 연결이 해제되었습니다. 잠재 고객은 그대로 유지됩니다.",
+      "reconnect": "다시 연결",
+      "disconnect": "연결 해제",
+      "notConfiguredTitle": "이 서버에 Meta 로그인이 설정되지 않았습니다",
+      "notConfiguredBody": "관리자가 META_APP_ID, META_APP_SECRET, META_LOGIN_CONFIG_ID를 설정해야 합니다. docs/meta-leads-setup.md를 참고하세요.",
+      "connectTitle": "Meta 연결",
+      "connectBody": "Facebook으로 로그인하고 공유할 비즈니스, 광고 계정, 페이지를 선택하세요. 나중에 변경할 수 있습니다.",
+      "connect": "Facebook으로 연결",
+      "askAdmin": "워크스페이스 소유자나 관리자에게 Meta 연결을 요청하세요.",
+      "permissionsNote": "광고와 잠재 고객을 읽고 페이지를 새 잠재 고객 알림에 구독하는 권한을 요청합니다. 광고를 만들거나 수정하지 않습니다.",
+      "unnamedBusiness": "Meta 비즈니스",
+      "connectedAs": "{name} 님이 연결함",
+      "expiresOn": "{date}에 액세스 만료",
+      "systemUserToken": "비즈니스 통합(만료되지 않음)",
+      "problems": {
+        "token_invalid": "Meta가 더 이상 이 연결을 허용하지 않습니다. 다시 연결해 해결하세요.",
+        "missing_permission": "일부 권한이 부여되지 않았습니다. 다시 연결하고 모두 승인하세요.",
+        "page_unsubscribed": "일부 페이지가 잠재 고객 전송을 중단했습니다",
+        "token_expiring": "액세스가 7일 이내에 만료됩니다. 다시 연결해 갱신하세요.",
+        "app_not_configured": "이 서버에 Meta 로그인이 설정되지 않았습니다.",
+        "meta_unavailable": "Meta에 연결해 확인하지 못했습니다. 나중에 다시 시도합니다."
+      },
+      "missingScopes": "누락된 권한: {scopes}",
+      "checkAgain": "다시 확인",
+      "adAccountsTitle": "광고 계정",
+      "adAccountsBody": "광고 페이지에 표시할 광고 계정을 선택하세요.",
+      "noAdAccounts": "이 로그인으로 볼 수 있는 광고 계정이 없습니다.",
+      "adAccountInactive": "비활성",
+      "pagesTitle": "페이지",
+      "pagesBody": "잠재 고객용 광고로 이곳에 잠재 고객을 만들 페이지를 선택하세요.",
+      "noPages": "이 로그인으로 볼 수 있는 페이지가 없습니다.",
+      "pageLastError": "지난번에 이 페이지를 연결하지 못했습니다.",
+      "receivingLeads": "잠재 고객 수신 중",
+      "needsAdvertise": "광고 작업 권한 필요",
+      "unsaved": "저장되지 않은 변경 사항",
+      "saveSelection": "선택 항목 저장",
+      "disconnectTitle": "Meta 연결을 해제할까요?",
+      "disconnectBody": "새 잠재 고객이 더 이상 들어오지 않고 광고 보고서도 업데이트되지 않습니다. 기존 잠재 고객은 유지됩니다. 언제든지 다시 연결할 수 있습니다.",
+      "cancel": "취소",
+      "health": {
+        "checking": "확인 중…",
+        "pickAssets": "자산 선택",
+        "not_connected": "연결 안 됨",
+        "healthy": "정상",
+        "needs_attention": "확인 필요",
+        "broken": "오류",
+        "unavailable": "상태 알 수 없음"
+      },
+      "leadFields": {
+        "title": "리드 양식 필드",
+        "description": "리드 양식의 각 질문을 CRM의 어디에 저장할지 선택하세요.",
+        "empty": "양식은 첫 리드가 들어오거나 페이지를 선택한 후 15분 이내에 여기에 표시됩니다.",
+        "questions": "질문 {count, plural, other {#개}}",
+        "noQuestions": "Meta가 이 양식의 질문을 반환하지 않았습니다.",
+        "targetFor": "“{question}” 저장 위치",
+        "targets": {
+          "name": "이름(전체)",
+          "first_name": "이름",
+          "last_name": "성",
+          "email": "이메일",
+          "phone": "전화번호",
+          "city": "도시",
+          "company": "회사",
+          "custom": "맞춤 답변",
+          "ignore": "저장 안 함"
+        },
+        "appliesToNew": "새 리드에 적용됩니다.",
+        "save": "필드 저장",
+        "saved": "필드를 저장했습니다.",
+        "saveFailed": "필드를 저장하지 못했습니다.",
+        "customFieldsGroup": "연락처 사용자 지정 필드",
+        "countryTitle": "기본 국가 코드",
+        "countryDescription": "국가 코드 없이 입력된 전화번호에 사용됩니다(예: 인도는 91).",
+        "countrySave": "저장",
+        "countrySaved": "국가 코드를 저장했습니다.",
+        "countryInvalid": "+ 없이 1~4자리 숫자를 입력하세요."
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "비밀번호가 일치하지 않습니다",
@@ -2427,7 +2626,8 @@
     "groupToday": "오늘",
     "groupEarlier": "이전",
     "allCaughtUp": "모두 확인했습니다",
-    "loadFailed": "알림을 불러오지 못했습니다"
+    "loadFailed": "알림을 불러오지 못했습니다",
+    "leadReceived": "새 리드: {name}"
   },
   "Agents": {
     "title": "AI 에이전트",
@@ -2567,6 +2767,10 @@
       "name": "후속 리마인더",
       "description": "연락처가 24시간 이내에 답장하지 않으면 리마인더를 보냅니다.",
       "text": "다시 연락드립니다 — 다른 궁금한 점이 있으신가요? 기꺼이 도와드리겠습니다!"
+    },
+    "welcome_meta_leads": {
+      "name": "새 Meta 리드에게 WhatsApp으로 환영 인사",
+      "description": "동의한 모든 새 리드에게 승인된 템플릿을 보내고, 4시간 안에 답하지 않은 리드는 담당자를 배정하고 태그를 붙입니다."
     }
   },
   "StarterFlows": {
@@ -2773,7 +2977,15 @@
       "matchTypeInvalid": "일치 유형은 \"exact\", \"contains\" 또는 \"word\"여야 합니다",
       "scheduleRequired": "일정은 필수입니다",
       "replyIdRequired": "응답 ID가 하나 이상 필요합니다",
-      "replyIdsEmpty": "응답 ID는 빈 문자열일 수 없습니다"
+      "replyIdsEmpty": "응답 ID는 빈 문자열일 수 없습니다",
+      "leadFirstMessageTemplate": "리드 규칙의 첫 메시지는 승인된 WhatsApp 템플릿이어야 합니다.",
+      "leadDelayInvalid": "지연 시간은 0~1440분이어야 합니다.",
+      "leadDedupeInvalid": "중복 확인 기간은 0~168시간이어야 합니다.",
+      "leadBusinessHoursInvalid": "영업시간에는 서로 다른 시작 시간과 종료 시간이 필요합니다.",
+      "leadBusinessHoursTimezone": "영업시간에 사용할 올바른 시간대를 선택하세요.",
+      "leadFilterIdInvalid": "페이지, 양식 또는 캠페인 필터의 id가 올바르지 않습니다.",
+      "leadWhatsAppNotConnected": "리드 규칙을 켜기 전에 WhatsApp을 연결하세요.",
+      "leadTemplateNotApproved": "템플릿 “{name}”이(가) 아직 WhatsApp에서 승인되지 않았습니다."
     },
     "templates": {
       "nameRequired": "템플릿 이름은 필수입니다.",
@@ -3039,6 +3251,32 @@
       "submitFailed": "템플릿을 제출하지 못했습니다.",
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
+    },
+    "meta": {
+      "notConnected": "이 워크스페이스에 Meta가 연결되어 있지 않습니다. 설정 → Meta 광고 및 잠재 고객에서 연결하세요.",
+      "unexpected": "Meta와 통신하는 중 문제가 발생했습니다. 다시 시도해 주세요.",
+      "appNotConfigured": "이 서버에 Meta 로그인이 아직 설정되지 않았습니다. META_APP_ID, META_APP_SECRET, META_LOGIN_CONFIG_ID를 설정하세요.",
+      "missingCode": "Meta가 로그인 코드를 반환하지 않았습니다. 다시 연결해 주세요.",
+      "invalidAssets": "유효한 광고 계정과 페이지를 선택하세요(각각 최대 200개).",
+      "errors": {
+        "token_invalid": "Meta가 더 이상 이 연결을 허용하지 않습니다. 계속하려면 Meta를 다시 연결하세요.",
+        "missing_permission": "필요한 권한이 부여되지 않았습니다. 다시 연결하고 Meta 화면에서 모든 권한을 승인하세요.",
+        "lead_access": "비즈니스 관리자에게 비즈니스 설정 → 통합 → 잠재 고객 액세스에서 이 앱에 잠재 고객 액세스 권한을 부여해 달라고 요청하세요.",
+        "page_task": "이 페이지의 잠재 고객을 받으려면 광고(또는 관리) 작업 권한이 필요합니다. 페이지 관리자에게 권한을 요청한 후 다시 연결하세요.",
+        "page_taken": "이 페이지는 이미 다른 워크스페이스로 잠재 고객을 보내고 있습니다. 먼저 그곳에서 연결을 해제하세요.",
+        "rate_limited": "현재 Meta가 요청을 제한하고 있습니다. 몇 분 후 다시 시도하세요.",
+        "not_found": "Meta에서 해당 항목을 찾을 수 없거나 이 로그인으로는 볼 수 없습니다.",
+        "meta_unavailable": "현재 Meta가 응답하지 않습니다. 몇 분 후 다시 시도하세요.",
+        "unknown": "Meta가 요청을 거부했습니다. 다시 시도하거나 Meta를 다시 연결하세요."
+      },
+      "invalidReportQuery": "보고서 필터가 올바르지 않습니다. 최대 400일 범위를 선택하세요."
+    },
+    "leads": {
+      "invalidQuery": "필터가 올바르지 않습니다.",
+      "invalidBody": "요청이 올바르지 않습니다.",
+      "notAMember": "이 워크스페이스의 멤버가 아닙니다.",
+      "notFound": "리드를 찾을 수 없습니다.",
+      "noPages": "먼저 설정 → Meta 광고 및 리드에서 리드를 수집할 Facebook 페이지를 선택하세요."
     }
   },
   "Marketing": {
@@ -3426,7 +3664,9 @@
       "aiAgent": "AI 에이전트",
       "settings": "설정",
       "notifications": "알림",
-      "more": "더보기"
+      "more": "더보기",
+      "ads": "광고",
+      "leads": "리드"
     },
     "title": {
       "home": "홈",
@@ -3438,7 +3678,9 @@
       "flows": "플로우",
       "aiAgent": "AI 에이전트",
       "notifications": "알림",
-      "settings": "설정"
+      "settings": "설정",
+      "ads": "광고",
+      "leads": "리드"
     },
     "primaryNav": "주 메뉴",
     "mobileNav": "주 메뉴 (모바일)",
@@ -3486,5 +3728,295 @@
       "menu": "내 계정",
       "workspace": "워크스페이스"
     }
+  },
+  "Ads": {
+    "subtitle": "Meta 광고의 지출, 잠재 고객, 잠재 고객당 비용을 확인하세요.",
+    "loadFailed": "광고 결과를 불러오지 못했습니다.",
+    "syncFailed": "동기화를 시작하지 못했습니다.",
+    "syncStarted": "동기화를 시작했습니다. 1~2분 후 새 수치가 표시됩니다.",
+    "notConnectedTitle": "광고를 보려면 Meta를 연결하세요",
+    "notConnectedBody": "이 워크스페이스에 Meta가 연결되어 있지 않습니다.",
+    "connectAction": "Meta 연결",
+    "noAccountsTitle": "광고 계정을 선택하세요",
+    "noAccountsBody": "설정 → Meta 광고 및 잠재 고객에서 보고할 광고 계정을 선택하세요.",
+    "pickAccountsAction": "광고 계정 선택",
+    "rangeLabel": "기간",
+    "range": "최근 {days}일",
+    "accountLabel": "광고 계정",
+    "allAccounts": "모든 광고 계정",
+    "attribution": {
+      "hint": "잠재 고객은 광고 관리자와 동일하게 각 광고 세트의 기여 설정으로 집계됩니다.",
+      "label": "기여: {value}",
+      "1d_click": "1일 클릭",
+      "7d_click": "7일 클릭",
+      "1d_click_1d_view": "1일 클릭 또는 1일 조회",
+      "7d_click_1d_view": "7일 클릭 또는 1일 조회",
+      "1d_click_1d_ev": "1일 클릭 또는 1일 참여 조회",
+      "7d_click_1d_ev": "7일 클릭 또는 1일 참여 조회",
+      "7d_click_1d_view_1d_ev": "7일 클릭, 1일 조회 또는 1일 참여 조회",
+      "skan": "SKAdNetwork",
+      "mixed": "혼합 설정",
+      "other": "맞춤 설정",
+      "unknown": "보고되지 않음"
+    },
+    "lastSynced": "{time} 업데이트됨",
+    "syncing": "동기화 중…",
+    "syncNow": "지금 동기화",
+    "syncErrorTitle": "일부 광고 계정을 업데이트하지 못했습니다",
+    "firstSyncTitle": "광고 데이터를 가져오는 중",
+    "firstSyncBody": "Meta에서 최근 90일 데이터를 불러오고 있습니다. 보통 몇 분 걸리며 페이지가 자동으로 업데이트됩니다.",
+    "breadcrumb": "세부 보기",
+    "allCampaigns": "모든 캠페인",
+    "mixedCurrencyNote": "선택한 광고 계정의 통화가 서로 달라 금액 합계를 숨겼습니다. 지출을 보려면 광고 계정 하나를 선택하세요.",
+    "noDataTitle": "이 기간에 광고 결과가 없습니다",
+    "noDataBody": "선택한 광고 계정 중 이 기간에 광고를 게재한 계정이 없습니다.",
+    "kpi": {
+      "spend": "지출 금액",
+      "spendInfo": "이 기간에 이 광고에 대해 Meta가 청구한 금액입니다.",
+      "leads": "잠재 고객",
+      "leadsInfo": "Meta가 이 광고에 기여한 것으로 보는 잠재 고객: 인스턴트 양식 잠재 고객과 픽셀로 추적한 웹사이트 잠재 고객.",
+      "cpl": "잠재 고객당 비용",
+      "cplInfo": "지출 금액을 잠재 고객 수로 나눈 값입니다.",
+      "cplFooter": "낮을수록 좋음",
+      "ctr": "클릭률",
+      "ctrInfo": "클릭 수를 노출 수로 나눈 값입니다.",
+      "cpc": "클릭당 비용: {value}",
+      "clicks": "클릭",
+      "clicksInfo": "이 광고의 모든 클릭입니다.",
+      "impressions": "노출",
+      "impressionsInfo": "이 광고가 표시된 횟수입니다.",
+      "cpm": "1,000회당 비용: {value}",
+      "vsPrevious": "이전 {days}일 대비"
+    },
+    "charts": {
+      "spend": "지출",
+      "leads": "잠재 고객",
+      "spendTitle": "일별 지출",
+      "spendDescription": "{currency} 기준, 광고 계정 시간대 기준입니다.",
+      "mixedCurrency": "통화가 섞여 있어 숫자로만 표시합니다.",
+      "leadsTitle": "일별 잠재 고객",
+      "leadsDescription": "매일 이 광고에 기여한 잠재 고객입니다."
+    },
+    "table": {
+      "title": {
+        "campaign": "캠페인",
+        "adset": "광고 세트",
+        "ad": "광고"
+      },
+      "hint": {
+        "campaign": "캠페인을 선택하면 광고 세트를 볼 수 있습니다.",
+        "adset": "광고 세트를 선택하면 광고를 볼 수 있습니다.",
+        "ad": "이 광고 세트의 모든 광고입니다."
+      },
+      "truncated": "지출이 가장 많은 500개를 표시합니다.",
+      "empty": "이 기간에 게재된 항목이 없습니다.",
+      "column": {
+        "campaign": "캠페인",
+        "adset": "광고 세트",
+        "ad": "광고",
+        "spend": "지출",
+        "impressions": "노출",
+        "clicks": "클릭",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "leads": "잠재 고객",
+        "cpl": "잠재 고객당 비용",
+        "quality": "리드 품질"
+      },
+      "total": "합계({count})",
+      "unnamed": "이름 없음({id})",
+      "qualityDeals": "거래 {count}건 · 건당 {cost}",
+      "qualityNoDeals": "아직 거래 없음",
+      "qualityReplied": "{crm}명 중 {replied}명 답장"
+    }
+  },
+  "Leads": {
+    "subtitle": "Meta 리드 광고 양식을 작성한 사람들입니다.",
+    "status": {
+      "new": "신규",
+      "contacted": "연락함",
+      "qualified": "적격",
+      "won": "성사",
+      "lost": "실패",
+      "invalid": "무효"
+    },
+    "source": {
+      "webhook": "웹훅",
+      "reconcile": "누락 확인",
+      "backfill": "가져오기"
+    },
+    "platform": {
+      "fb": "Facebook",
+      "ig": "Instagram",
+      "msg": "Messenger",
+      "an": "Audience Network"
+    },
+    "filters": {
+      "search": "이름, 전화번호 또는 이메일 검색",
+      "status": "상태",
+      "allStatuses": "모든 상태",
+      "form": "양식",
+      "allForms": "모든 양식",
+      "campaign": "캠페인",
+      "allCampaigns": "모든 캠페인",
+      "range": "기간",
+      "allTime": "전체 기간",
+      "lastDays": "최근 {days}일",
+      "clear": "필터 지우기",
+      "page": "페이지",
+      "allPages": "모든 페이지",
+      "autoMessage": "자동 메시지",
+      "allAutoMessages": "모든 자동 메시지"
+    },
+    "lastChecked": "Meta 확인 {time}",
+    "backfill": {
+      "action": "최근 90일 가져오기",
+      "started": "가져오기를 시작했습니다. 이전 리드가 몇 분 안에 표시됩니다.",
+      "failed": "가져오기를 시작하지 못했습니다.",
+      "running": "가져오는 중…"
+    },
+    "bulk": {
+      "selected": "{count}개 선택됨",
+      "setStatus": "상태 변경",
+      "assign": "담당자 지정",
+      "clear": "선택 해제",
+      "selectAll": "이 페이지의 모든 리드 선택",
+      "select": "{name} 선택",
+      "addTag": "태그 추가",
+      "tagged": "연락처 {count}명에게 태그를 추가했습니다.",
+      "tagFailed": "태그를 추가하지 못했습니다.",
+      "noContacts": "선택한 리드 중 WhatsApp 연락처가 있는 리드가 없습니다.",
+      "sendTemplate": "템플릿 보내기"
+    },
+    "table": {
+      "lead": "리드",
+      "status": "상태",
+      "form": "양식",
+      "campaign": "캠페인",
+      "assigned": "담당자",
+      "received": "수신",
+      "platform": "플랫폼",
+      "autoMessage": "WhatsApp"
+    },
+    "unassigned": "미지정",
+    "noName": "이름 없음",
+    "noContactDetails": "전화번호나 이메일 없음",
+    "organic": "자연 유입",
+    "loadMore": "더 보기",
+    "loadFailed": "리드를 더 불러오지 못했습니다.",
+    "updated": "{count, plural, other {리드 #건을 업데이트했습니다.}}",
+    "updateFailed": "리드를 업데이트하지 못했습니다.",
+    "empty": {
+      "notConnected": {
+        "title": "리드를 받으려면 Meta를 연결하세요",
+        "description": "Meta를 연결하면 Meta 리드 광고 양식의 리드가 여기에 표시됩니다.",
+        "action": "Meta 연결"
+      },
+      "noPages": {
+        "title": "리드를 수집할 페이지를 선택하세요",
+        "description": "설정 → Meta 광고 및 리드에서 리드를 보낼 Facebook 페이지를 선택하세요.",
+        "action": "페이지 선택"
+      },
+      "noLeads": {
+        "title": "아직 리드가 없습니다",
+        "description": "누군가 양식을 제출하면 몇 초 안에 새 리드가 표시됩니다. 이전 리드는 최근 90일 가져오기로 불러올 수 있습니다."
+      },
+      "noMatch": {
+        "title": "일치하는 리드가 없습니다",
+        "description": "다른 검색어를 사용하거나 필터를 지우세요."
+      }
+    },
+    "drawer": {
+      "title": "리드",
+      "received": "{time} 수신",
+      "openChat": "채팅 열기",
+      "openContact": "연락처 열기",
+      "noContact": "유효한 전화번호가 없어 연락처를 만들지 않았습니다.",
+      "contactUnlinked": "연결된 연락처가 없습니다. 연결되어 있던 연락처가 삭제되었을 수 있습니다.",
+      "details": "연락처 정보",
+      "phone": "전화번호",
+      "phoneInvalid": "이 번호를 국제 번호로 인식할 수 없어 WhatsApp 연락처를 만들지 않았습니다.",
+      "email": "이메일",
+      "city": "도시",
+      "answers": "답변",
+      "source": "출처",
+      "campaign": "캠페인",
+      "adset": "광고 세트",
+      "ad": "광고",
+      "platform": "플랫폼",
+      "leadId": "Meta 리드 ID",
+      "captured": "{source}(으)로 수집 · {attempts, plural, other {#회 시도}}",
+      "company": "회사",
+      "consent": "WhatsApp 수신 동의",
+      "consentYes": "양식에서 동의함",
+      "consentNo": "동의 체크박스를 선택하지 않음",
+      "consentUnknown": "양식에 동의 체크박스가 없음",
+      "timeline": "타임라인",
+      "tlReceived": "리드 접수",
+      "tlSent": "WhatsApp 템플릿 보냄",
+      "tlDelivered": "전달됨",
+      "tlRead": "읽음",
+      "tlFailed": "WhatsApp 템플릿 실패",
+      "tlSkipped": "WhatsApp 템플릿 건너뜀",
+      "tlPending": "WhatsApp 템플릿 대기 중",
+      "tlReplied": "WhatsApp으로 답장함",
+      "createDeal": "거래 만들기",
+      "dealCreated": "거래를 만들었습니다.",
+      "noPipeline": "거래를 추가하려면 먼저 파이프라인을 만드세요.",
+      "dealTitle": "리드: {name}"
+    },
+    "autoMessage": {
+      "title": "WhatsApp 자동 메시지",
+      "pending": "대기 중",
+      "sent": "보냄",
+      "delivered": "전달됨",
+      "read": "읽음",
+      "failed": "실패",
+      "skipped": "건너뜀",
+      "none": "자동 메시지 없음",
+      "tooltip": "WhatsApp 자동 메시지: {status}",
+      "tooltipError": "WhatsApp 자동 메시지: {status}. {error}"
+    }
+  },
+  "WhatsAppSendErrors": {
+    "notOnWhatsApp": "이 번호는 WhatsApp을 사용하지 않거나 지금은 이 메시지를 받을 수 없습니다.",
+    "ecosystemLimit": "사용자 경험 보호를 위해 Meta가 전달하지 않았습니다(이 사람에게 마케팅 메시지가 너무 많음). 며칠 후 다시 시도하세요.",
+    "templateMissing": "이 언어로 된 템플릿이 WhatsApp에 없습니다. 템플릿을 동기화하고 다시 선택하세요.",
+    "paramCount": "템플릿 변수가 보낸 값과 맞지 않습니다. 모든 변수에 값이 있는지 확인하세요.",
+    "paramFormat": "WhatsApp에서 허용하지 않는 변수 값입니다(너무 길거나, 줄바꿈·탭이 있거나, 형식이 잘못됨).",
+    "templatePaused": "품질이 낮아 Meta가 템플릿을 일시 중지했습니다. 다른 템플릿을 사용하세요.",
+    "templateDisabled": "Meta가 템플릿을 비활성화했습니다. 다른 템플릿을 사용하세요.",
+    "invalidPhone": "전화번호가 올바르지 않습니다.",
+    "notAllowedTest": "이 테스트 WhatsApp 번호는 허용 목록에 있는 번호에만 메시지를 보낼 수 있습니다.",
+    "accountLocked": "WhatsApp Business 계정이 잠겼습니다. Meta Business Suite를 확인하세요.",
+    "payment": "Meta가 이 메시지 요금을 청구할 수 없습니다. WhatsApp Business 계정에 결제 수단을 추가하세요.",
+    "notRegistered": "WhatsApp 번호가 등록되어 있지 않습니다. 설정에서 WhatsApp을 다시 연결하세요.",
+    "windowClosed": "고객의 마지막 메시지 후 24시간이 지나 템플릿만 보낼 수 있습니다.",
+    "unsupported": "WhatsApp에서 지원하지 않는 메시지 유형입니다.",
+    "mediaFailed": "WhatsApp이 헤더 미디어를 불러오지 못했습니다. 미디어 URL이 공개되어 있는지 확인하세요.",
+    "policyBlock": "정책 위반으로 WhatsApp 계정이 일시적으로 차단되었습니다.",
+    "tokenExpired": "WhatsApp 액세스 토큰이 만료되었습니다. 설정에서 WhatsApp을 다시 연결하세요.",
+    "permission": "WhatsApp 액세스 토큰에 권한이 없습니다. 설정에서 WhatsApp을 다시 연결하세요.",
+    "rateLimited": "짧은 시간에 메시지가 너무 많습니다. 다시 시도합니다.",
+    "temporary": "Meta에 일시적인 문제가 있습니다. 다시 시도합니다.",
+    "invalidParameter": "WhatsApp이 메시지를 잘못된 것으로 거부했습니다.",
+    "network": "WhatsApp에 연결할 수 없습니다. 다시 시도합니다.",
+    "unknown": "알 수 없는 오류",
+    "other": "WhatsApp이 보내지 않았습니다: {detail}"
+  },
+  "LeadAutoMessage": {
+    "ledgerFailed": "자동 메시지를 기록하지 못했습니다: {message}",
+    "leadMissing": "이 실행의 리드가 더 이상 없습니다.",
+    "noContact": "리드에 메시지를 보낼 연락처가 없습니다.",
+    "noTemplate": "이 단계의 템플릿을 선택하세요.",
+    "alreadySent": "이 규칙이 이미 이 리드를 처리했습니다.",
+    "consentDeclined": "보내지 않음: 리드가 WhatsApp 동의란에 체크하지 않았습니다.",
+    "consentMissing": "보내지 않음: 양식에 WhatsApp 동의 체크박스가 없습니다.",
+    "noPhone": "보내지 않음: 리드에 유효한 전화번호가 없습니다.",
+    "duplicatePhone": "보내지 않음: 이 번호는 지난 {hours}시간 안에 이미 자동 메시지를 받았습니다.",
+    "templateNotApproved": "템플릿 “{name}”이(가) WhatsApp에서 승인되지 않았습니다.",
+    "variableEmpty": "이 리드에는 변수 {variable}의 값이 없습니다. “| 고객님”처럼 대체 값을 추가하세요.",
+    "retrying": "다시 시도 예정: {reason}",
+    "sentDetail": "Meta를 통해 리드에게 템플릿을 보냈습니다({id})"
   }
 }

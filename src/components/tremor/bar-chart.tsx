@@ -537,6 +537,8 @@ interface BarChartProps extends React.HTMLAttributes<HTMLDivElement> {
   categories: string[]
   colors?: AvailableChartColorsKeys[]
   valueFormatter?: (value: number) => string
+  /** Formats the value-axis ticks; defaults to valueFormatter. */
+  yAxisFormatter?: (value: number) => string
   startEndOnly?: boolean
   showXAxis?: boolean
   showYAxis?: boolean
@@ -570,6 +572,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       index,
       colors = AvailableChartColors,
       valueFormatter = (value: number) => value.toString(),
+      yAxisFormatter,
       startEndOnly = false,
       showXAxis = true,
       showYAxis = true,
@@ -722,7 +725,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                     type: "number",
                     domain: yAxisDomain as AxisDomain,
                     tickFormatter:
-                      type === "percent" ? valueToPercent : valueFormatter,
+                      type === "percent" ? valueToPercent : (yAxisFormatter ?? valueFormatter),
                     allowDecimals: allowDecimals,
                   })}
             >
@@ -758,7 +761,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                     type: "number",
                     domain: yAxisDomain as AxisDomain,
                     tickFormatter:
-                      type === "percent" ? valueToPercent : valueFormatter,
+                      type === "percent" ? valueToPercent : (yAxisFormatter ?? valueFormatter),
                     allowDecimals: allowDecimals,
                   }
                 : {

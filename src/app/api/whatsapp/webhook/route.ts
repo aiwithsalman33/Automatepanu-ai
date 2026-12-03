@@ -32,6 +32,7 @@ import {
   isTemplateWebhookField,
 } from '@/lib/whatsapp/template-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
+import { markLeadReplied } from '@/lib/meta/lead-reply'
 
 // The `after()` callback in POST runs within this route's max duration.
 // Inbound processing can fan out to per-media Meta verification calls, so
@@ -771,6 +772,9 @@ async function processMessage(
   // so the broadcast's `replied_count` advances (via the aggregate
   // trigger installed in migration 003).
   await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+
+  // A Meta lead writing back: mark it replied and move New → Contacted.
+  await markLeadReplied(supabaseAdmin(), accountId, contactRecord.id, receivedAt)
 
   // ============================================================
   // Flow runner dispatch.

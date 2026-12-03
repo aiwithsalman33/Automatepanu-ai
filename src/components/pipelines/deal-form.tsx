@@ -46,6 +46,9 @@ interface DealFormProps {
   pipelineId: string;
   stages: PipelineStage[];
   defaultStageId?: string;
+  /** New deals only: prefill the contact and title (e.g. from a lead). */
+  defaultContact?: Contact | null;
+  defaultTitle?: string;
   onSaved: () => void;
 }
 
@@ -56,6 +59,8 @@ export function DealForm({
   pipelineId,
   stages,
   defaultStageId,
+  defaultContact,
+  defaultTitle,
   onSaved,
 }: DealFormProps) {
   const t = useTranslations("Pipelines.form");
@@ -92,7 +97,7 @@ export function DealForm({
     if (!open) return;
     setConfirmDelete(false);
     setContactSearch("");
-    setPickedContact(deal?.contact ?? null);
+    setPickedContact(deal ? (deal.contact ?? null) : (defaultContact ?? null));
     if (deal) {
       setTitle(deal.title);
       setValue(String(deal.value ?? ""));
@@ -105,16 +110,16 @@ export function DealForm({
       setExpectedCloseDate(deal.expected_close_date ?? "");
       setNotes(deal.notes ?? "");
     } else {
-      setTitle("");
+      setTitle(defaultTitle ?? "");
       setValue("");
       setCurrency(defaultCurrency);
-      setContactId("");
+      setContactId(defaultContact?.id ?? "");
       setStageId(defaultStageId || stages[0]?.id || "");
       setAssignedTo("");
       setExpectedCloseDate("");
       setNotes("");
     }
-  }, [open, deal, defaultStageId, stages, defaultCurrency]);
+  }, [open, deal, defaultStageId, stages, defaultCurrency, defaultContact, defaultTitle]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Load supporting data once the sheet is open

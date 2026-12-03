@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useMemo } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/components/automations/automation-builder"
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
 import { browserTimeZone, withConditionTimezone } from "@/lib/automations/time-of-day"
+import { browserTagApi, resolveSeedTags } from "@/lib/automations/seed-tags"
 import type { AutomationStepType, AutomationTriggerType } from "@/types"
 
 // `useSearchParams` requires a Suspense boundary or the production build
@@ -61,7 +62,21 @@ function NewAutomationPageInner() {
     }
   }, [template])
 
-  return <AutomationBuilder initial={initial} />
+  // A recipe may name a tag ("lead-no-reply"): find or create it first,
+  // so the builder opens with the tag already picked.
+  const [resolved, setResolved] = useState<{ for: BuilderInitial; value: BuilderInitial } | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    void resolveSeedTags(initial.steps, browserTagApi).then((steps) => {
+      if (!cancelled) setResolved({ for: initial, value: { ...initial, steps } })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [initial])
+
+  if (resolved?.for !== initial) return null
+  return <AutomationBuilder initial={resolved.value} />
 }
 
 interface SeedRow {

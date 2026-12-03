@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
-import type { Message } from "@/types";
+import type { Message, Notification as AppNotification } from "@/types";
 import {
   DEFAULT_NOTIFICATION_LABELS,
   buildNotificationContent,
@@ -57,7 +57,10 @@ export function useBrowserNotifications(): void {
   // a ref (assigned in an effect, not during render) so a locale change
   // doesn't tear down and re-open the channel.
   const labelsRef = useRef<NotificationLabels>(DEFAULT_NOTIFICATION_LABELS);
+  // New Meta lead (from the lead_received in-app notification).
+  const leadLabelRef = useRef<(form: string | null) => string>(() => "New Meta lead");
   useEffect(() => {
+    leadLabelRef.current = (form) => (form ? t("leadFrom", { form }) : t("lead"));
     labelsRef.current = {
       fallbackTitle: t("fallbackTitle"),
       image: t("image"),
@@ -143,9 +146,45 @@ export function useBrowserNotifications(): void {
       )
       .subscribe();
 
+    // New Meta lead. RLS limits notification rows to the signed-in user,
+    // so this only fires for leads they were notified about.
+    const leadChannel = supabase
+      .channel("browser-notifications-leads")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "notifications" },
+        (payload) => {
+          if (getNotificationPermission() !== "granted") return;
+          const n = payload.new as AppNotification;
+          if (n.type !== "lead_received" || !n.lead_id) return;
+          if (document.visibilityState === "visible" && window.location.pathname === "/leads") return;
+          const seenKey = `lead:${n.id}`;
+          if (seenRef.current.has(seenKey)) return;
+          seenRef.current.set(seenKey, Date.now());
+          // The row's body is "<form> · <campaign>"; the form leads the title.
+          const form = n.body?.split(" · ")[0]?.trim() || null;
+          try {
+            const shown = new window.Notification(leadLabelRef.current(form), {
+              body: n.title,
+              tag: `lead:${n.lead_id}`,
+              icon: "/icon",
+            });
+            shown.onclick = () => {
+              window.focus();
+              router.push(`/leads?lead=${n.lead_id}`);
+              shown.close();
+            };
+          } catch (err) {
+            console.error("[useBrowserNotifications] failed to show lead:", err);
+          }
+        },
+      )
+      .subscribe();
+
     return () => {
       cancelled = true;
       supabase.removeChannel(channel);
+      supabase.removeChannel(leadChannel);
     };
   }, [enabled, router]);
 }

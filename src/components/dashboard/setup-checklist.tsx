@@ -8,6 +8,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { setupSteps, type OverviewSetup } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
+import { useMetaHealth } from './use-meta-health'
 
 function ProgressBar({ done, total, label, className }: { done: number; total: number; label: string; className?: string }) {
   return (
@@ -63,6 +64,8 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
   const steps = setupSteps(setup)
   const done = steps.filter((s) => s.done).length
   const nextId = steps.find((s) => !s.done)?.id
+  const meta = useMetaHealth()
+  const metaDone = meta?.state === 'healthy'
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -101,6 +104,37 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
                 ) : null}
               </li>
             ))}
+            {meta ? (
+              // Optional: not counted in the progress above, since many
+              // workspaces never run Meta ads.
+              <li className="flex items-center gap-3 py-3">
+                <span
+                  className={cn(
+                    'flex size-6 shrink-0 items-center justify-center rounded-full border border-dashed',
+                    metaDone ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+                  )}
+                >
+                  {metaDone ? <Check className="size-3.5" aria-hidden /> : null}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={cn('text-sm font-medium', metaDone ? 'text-muted-foreground line-through' : 'text-foreground')}>
+                    {t('steps.meta.title')}
+                    <span className="ml-1.5 text-xs font-normal text-muted-foreground">{t('optional')}</span>
+                    <span className="sr-only"> {metaDone ? t('doneLabel') : t('todoLabel')}</span>
+                  </p>
+                  {!metaDone ? (
+                    <p className="text-xs text-muted-foreground">
+                      {meta.state === 'not_connected' ? t('steps.meta.description') : t('steps.meta.attention')}
+                    </p>
+                  ) : null}
+                </div>
+                {!metaDone ? (
+                  <Link href="/settings?tab=meta" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                    {meta.state === 'not_connected' ? t('steps.meta.action') : t('steps.meta.fix')}
+                  </Link>
+                ) : null}
+              </li>
+            ) : null}
           </ol>
         </CardContent>
       </Card>

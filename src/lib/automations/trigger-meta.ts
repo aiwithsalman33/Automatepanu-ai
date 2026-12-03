@@ -35,6 +35,9 @@ export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
   interactive_reply: {
     pillClass: 'border-pink-500/30 bg-pink-500/10 text-pink-700',
   },
+  meta_lead_received: {
+    pillClass: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700',
+  },
 }
 
 export function isKnownTrigger(t: string): t is AutomationTriggerType {
