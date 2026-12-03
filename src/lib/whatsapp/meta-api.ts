@@ -11,11 +11,18 @@
 
 import { isBusinessScopedUserId } from './wa-identity'
 import { getT } from '@/lib/i18n/translate'
+import { graphFetch, graphPaginate, graphRequest, readMetaError } from '@/lib/meta/graph'
+
+// The error class lives with the Graph helper now; re-exported so every
+// existing `import { MetaApiError } from '@/lib/whatsapp/meta-api'` keeps
+// working.
+export { MetaApiError } from '@/lib/meta/graph'
 
 const ti = getT('Validation.interactive')
 
-const META_API_VERSION = 'v21.0'
-const META_API_BASE = `https://graph.facebook.com/${META_API_VERSION}`
+// WhatsApp calls never send appsecret_proof: tenants may paste a token
+// minted by a different Meta app than META_APP_SECRET belongs to, and a
+// proof signed with the wrong secret is rejected (see src/lib/meta/graph.ts).
 
 export interface MetaSendResult {
   messageId: string
@@ -35,85 +42,29 @@ export interface MetaPhoneHealth {
   whatsapp_business_manager_messaging_limit?: string
 }
 
-interface MetaErrorResponse {
-  error?: {
-    message?: string
-    code?: number
-    error_subcode?: number
-    type?: string
-    fbtrace_id?: string
-    /** WhatsApp-specific envelope — `details` is the human-readable part. */
-    error_data?: { messaging_product?: string; details?: string }
-  }
+/** Every send endpoint answers `{ messages: [{ id }] }`. */
+interface MetaSendResponse {
+  messages: { id: string }[]
 }
 
 /**
- * A Graph API failure with Meta's structured envelope preserved.
+ * POST a message payload to /{phone_number_id}/messages.
  *
- * `message` stays what it always was (Meta's `error.message`, or the
- * caller's fallback when the body wasn't JSON) so every existing
- * `err.message` consumer keeps working. The extra fields are what
- * `meta-error-explain.ts` needs to say *why* a call failed and which
- * setting to check — and what a user has to quote to Meta support
- * (`fbtrace_id`). Issue #505.
+ * No 5xx retry (the graphRequest default for POST): a send that timed
+ * out may still have been delivered, and a retry would text the customer
+ * twice. Throttle errors are retried — Meta did not act on those.
  */
-export class MetaApiError extends Error {
-  readonly code: number | null
-  readonly subcode: number | null
-  readonly type: string | null
-  readonly fbtraceId: string | null
-  readonly httpStatus: number
-  /** `error.error_data.details` — WhatsApp endpoints put the useful text here. */
-  readonly details: string | null
-
-  constructor(
-    message: string,
-    fields: {
-      code?: number | null
-      subcode?: number | null
-      type?: string | null
-      fbtraceId?: string | null
-      httpStatus: number
-      details?: string | null
-    },
-  ) {
-    super(message)
-    this.name = 'MetaApiError'
-    this.code = fields.code ?? null
-    this.subcode = fields.subcode ?? null
-    this.type = fields.type ?? null
-    this.fbtraceId = fields.fbtraceId ?? null
-    this.httpStatus = fields.httpStatus
-    this.details = fields.details ?? null
-  }
-}
-
-/**
- * Read a failed Graph response into a MetaApiError without throwing.
- * Consumes the body — call at most once per response.
- */
-async function readMetaError(response: Response, fallback: string): Promise<MetaApiError> {
-  let message = fallback
-  let envelope: MetaErrorResponse['error'] | undefined
-  try {
-    const data = (await response.json()) as MetaErrorResponse
-    envelope = data.error
-    if (envelope?.message) message = envelope.message
-  } catch {
-    // response body wasn't JSON — keep the fallback
-  }
-  return new MetaApiError(message, {
-    code: typeof envelope?.code === 'number' ? envelope.code : null,
-    subcode: typeof envelope?.error_subcode === 'number' ? envelope.error_subcode : null,
-    type: envelope?.type ?? null,
-    fbtraceId: envelope?.fbtrace_id ?? null,
-    httpStatus: response.status,
-    details: envelope?.error_data?.details ?? null,
+async function postMessage(
+  phoneNumberId: string,
+  accessToken: string,
+  payload: Record<string, unknown>,
+): Promise<MetaSendResult> {
+  const data = await graphFetch<MetaSendResponse>(`${phoneNumberId}/messages`, {
+    method: 'POST',
+    accessToken,
+    json: payload,
   })
-}
-
-async function throwMetaError(response: Response, fallback: string): Promise<never> {
-  throw await readMetaError(response, fallback)
+  return { messageId: data.messages[0].id }
 }
 
 // ============================================================
@@ -133,39 +84,31 @@ export async function verifyPhoneNumber(
   args: VerifyPhoneNumberArgs
 ): Promise<MetaPhoneInfo> {
   const { phoneNumberId, accessToken } = args
-  const url = `${META_API_BASE}/${phoneNumberId}?fields=id,display_phone_number,verified_name,quality_rating`
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
+  return graphFetch<MetaPhoneInfo>(phoneNumberId, {
+    accessToken,
+    query: { fields: 'id,display_phone_number,verified_name,quality_rating' },
   })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  return response.json()
 }
 
 export async function getPhoneNumberHealth(
   args: VerifyPhoneNumberArgs
 ): Promise<MetaPhoneHealth> {
   const { phoneNumberId, accessToken } = args
-  const headers = { Authorization: `Bearer ${accessToken}` }
-  const [response, limitResponse] = await Promise.all([
-    fetch(`${META_API_BASE}/${phoneNumberId}?fields=id,display_phone_number,quality_rating`, { headers }),
-    fetch(`${META_API_BASE}/${phoneNumberId}?fields=whatsapp_business_manager_messaging_limit`, { headers }).catch(
-      () => null
-    ),
+  // The messaging-limit field is asked for separately: an account without
+  // access to it must not fail the whole health check.
+  const [health, limit] = await Promise.all([
+    graphFetch<MetaPhoneHealth>(phoneNumberId, {
+      accessToken,
+      query: { fields: 'id,display_phone_number,quality_rating' },
+    }),
+    graphFetch<Pick<MetaPhoneHealth, 'whatsapp_business_manager_messaging_limit'>>(phoneNumberId, {
+      accessToken,
+      query: { fields: 'whatsapp_business_manager_messaging_limit' },
+      attempts: 1,
+    }).catch(() => null),
   ])
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const health: MetaPhoneHealth = await response.json()
-  if (limitResponse?.ok) {
-    const limit = (await limitResponse.json().catch(() => null)) as Pick<
-      MetaPhoneHealth,
-      'whatsapp_business_manager_messaging_limit'
-    > | null
-    if (limit?.whatsapp_business_manager_messaging_limit) {
-      health.whatsapp_business_manager_messaging_limit = limit.whatsapp_business_manager_messaging_limit
-    }
+  if (limit?.whatsapp_business_manager_messaging_limit) {
+    health.whatsapp_business_manager_messaging_limit = limit.whatsapp_business_manager_messaging_limit
   }
   return health
 }
@@ -229,14 +172,10 @@ export async function registerPhoneNumber(
   args: RegisterPhoneNumberArgs
 ): Promise<RegisterPhoneNumberResult> {
   const { phoneNumberId, accessToken, pin } = args
-  const url = `${META_API_BASE}/${phoneNumberId}/register`
-  const response = await fetch(url, {
+  const response = await graphRequest(`${phoneNumberId}/register`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({ messaging_product: 'whatsapp', pin }),
+    accessToken,
+    json: { messaging_product: 'whatsapp', pin },
   })
 
   if (response.ok) {
@@ -267,14 +206,12 @@ export async function subscribeWabaToApp(
   args: SubscribeWabaToAppArgs
 ): Promise<void> {
   const { wabaId, accessToken } = args
-  const url = `${META_API_BASE}/${wabaId}/subscribed_apps`
-  const response = await fetch(url, {
+  // Idempotent on Meta's side, so a 5xx retry is safe here.
+  await graphFetch(`${wabaId}/subscribed_apps`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${accessToken}` },
+    accessToken,
+    retryServerErrors: true,
   })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
 }
 
 export interface ListWabaPhoneNumbersArgs {
@@ -302,24 +239,12 @@ export async function listWabaPhoneNumbers(
   args: ListWabaPhoneNumbersArgs
 ): Promise<WabaPhoneNumber[]> {
   const { wabaId, accessToken } = args
-  const out: WabaPhoneNumber[] = []
-  let url: string | undefined =
-    `${META_API_BASE}/${wabaId}/phone_numbers?fields=id,display_phone_number,verified_name&limit=100`
-  for (let page = 0; url && page < 5; page++) {
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    })
-    if (!response.ok) {
-      await throwMetaError(response, `Meta API error: ${response.status}`)
-    }
-    const data = (await response.json()) as {
-      data?: WabaPhoneNumber[]
-      paging?: { next?: string }
-    }
-    out.push(...(data.data ?? []))
-    url = data.paging?.next
-  }
-  return out
+  const { items } = await graphPaginate<WabaPhoneNumber>(`${wabaId}/phone_numbers`, {
+    accessToken,
+    query: { fields: 'id,display_phone_number,verified_name', limit: 100 },
+    maxPages: 5,
+  })
+  return items
 }
 
 export interface GetSubscribedAppsArgs {
@@ -344,14 +269,7 @@ export async function getSubscribedApps(
   args: GetSubscribedAppsArgs
 ): Promise<SubscribedApp[]> {
   const { wabaId, accessToken } = args
-  const url = `${META_API_BASE}/${wabaId}/subscribed_apps`
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = (await response.json()) as { data?: SubscribedApp[] }
+  const data = await graphFetch<{ data?: SubscribedApp[] }>(`${wabaId}/subscribed_apps`, { accessToken })
   return data.data ?? []
 }
 
@@ -395,7 +313,6 @@ export async function sendTextMessage(
   args: SendTextMessageArgs
 ): Promise<MetaSendResult> {
   const { phoneNumberId, accessToken, to, text, contextMessageId } = args
-  const url = `${META_API_BASE}/${phoneNumberId}/messages`
   const body: Record<string, unknown> = {
     messaging_product: 'whatsapp',
     ...recipientFields(to),
@@ -405,19 +322,7 @@ export async function sendTextMessage(
   if (contextMessageId) {
     body.context = { message_id: contextMessageId }
   }
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = await response.json()
-  return { messageId: data.messages[0].id }
+  return postMessage(phoneNumberId, accessToken, body)
 }
 
 export type MediaKind = 'image' | 'video' | 'document' | 'audio'
@@ -453,7 +358,6 @@ export async function sendMediaMessage(
 ): Promise<MetaSendResult> {
   const { phoneNumberId, accessToken, to, kind, link, caption, filename, contextMessageId } = args
   if (!link) throw new Error('sendMediaMessage requires a link.')
-  const url = `${META_API_BASE}/${phoneNumberId}/messages`
 
   // Audio accepts neither caption nor filename per Meta's spec — adding
   // either yields a 400. image/video/document accept a caption; only
@@ -470,19 +374,7 @@ export async function sendMediaMessage(
   }
   if (contextMessageId) body.context = { message_id: contextMessageId }
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = await response.json()
-  return { messageId: data.messages[0].id }
+  return postMessage(phoneNumberId, accessToken, body)
 }
 
 import type { MessageTemplate } from '@/types'
@@ -547,7 +439,6 @@ export async function sendTemplateMessage(
     messageParams,
     contextMessageId,
   } = args
-  const url = `${META_API_BASE}/${phoneNumberId}/messages`
 
   const templatePayload: Record<string, unknown> = {
     name: templateName,
@@ -587,19 +478,7 @@ export async function sendTemplateMessage(
     body.context = { message_id: contextMessageId }
   }
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = await response.json()
-  return { messageId: data.messages[0].id }
+  return postMessage(phoneNumberId, accessToken, body)
 }
 
 // ============================================================
@@ -638,41 +517,35 @@ export async function uploadResumableMedia(
 ): Promise<{ handle: string }> {
   const { appId, accessToken, fileName, mimeType, bytes } = args
 
-  // Step 1 — open an upload session.
-  const startParams = new URLSearchParams({
-    file_name: fileName,
-    file_length: String(bytes.byteLength),
-    file_type: mimeType,
-    access_token: accessToken,
+  // Step 1 — open an upload session. This endpoint takes the token as a
+  // query parameter, not a header.
+  const startData = await graphFetch<{ id?: string }>(`${appId}/uploads`, {
+    method: 'POST',
+    accessToken,
+    tokenInQuery: true,
+    query: {
+      file_name: fileName,
+      file_length: bytes.byteLength,
+      file_type: mimeType,
+    },
+    errorMessage: 'Resumable upload start failed',
   })
-  const startRes = await fetch(
-    `${META_API_BASE}/${appId}/uploads?${startParams.toString()}`,
-    { method: 'POST' },
-  )
-  if (!startRes.ok) {
-    await throwMetaError(startRes, `Resumable upload start failed: ${startRes.status}`)
-  }
-  const startData = (await startRes.json()) as { id?: string }
   if (!startData.id) {
     throw new Error('Resumable upload did not return a session id.')
   }
 
   // Step 2 — upload the bytes. Note the `OAuth` auth scheme (not Bearer)
   // and the file_offset header, both required by this endpoint.
-  const uploadRes = await fetch(`${META_API_BASE}/${startData.id}`, {
+  const uploadData = await graphFetch<{ h?: string }>(startData.id, {
     method: 'POST',
-    headers: {
-      Authorization: `OAuth ${accessToken}`,
-      file_offset: '0',
-    },
+    accessToken,
+    authScheme: 'OAuth',
+    headers: { file_offset: '0' },
     // Uint8Array is a valid BodyInit at runtime; cast around the
     // lib.dom ArrayBufferLike-vs-ArrayBuffer generic mismatch.
     body: bytes as unknown as BodyInit,
+    errorMessage: 'Resumable upload failed',
   })
-  if (!uploadRes.ok) {
-    await throwMetaError(uploadRes, `Resumable upload failed: ${uploadRes.status}`)
-  }
-  const uploadData = (await uploadRes.json()) as { h?: string }
   if (!uploadData.h) {
     throw new Error('Resumable upload did not return a file handle.')
   }
@@ -714,19 +587,10 @@ export async function submitMessageTemplate(
   args: SubmitMessageTemplateArgs
 ): Promise<SubmitMessageTemplateResult> {
   const { wabaId, accessToken, payload } = args
-  const url = `${META_API_BASE}/${wabaId}/message_templates`
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(payload),
-  })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = await response.json()
+  const data = await graphFetch<{ id?: string | number; status?: unknown; category?: unknown }>(
+    `${wabaId}/message_templates`,
+    { method: 'POST', accessToken, json: payload },
+  )
   if (!data?.id) {
     throw new Error('Meta accepted the template but returned no id.')
   }
@@ -767,18 +631,11 @@ export async function editMessageTemplate(
   const { metaTemplateId, accessToken, components, category } = args
   const body: Record<string, unknown> = { components }
   if (category) body.category = category
-  const response = await fetch(`${META_API_BASE}/${metaTemplateId}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  })
+  const response = await graphRequest(metaTemplateId, { method: 'POST', accessToken, json: body })
   if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
+    throw await readMetaError(response, `Meta API error: ${response.status}`)
   }
-  const data = await response.json().catch(() => ({}))
+  const data = (await response.json().catch(() => ({}))) as { success?: boolean }
   return { success: data?.success !== false }
 }
 
@@ -803,12 +660,13 @@ export async function deleteMessageTemplate(
   args: DeleteMessageTemplateArgs
 ): Promise<void> {
   const { wabaId, accessToken, name, metaTemplateId } = args
-  const params = new URLSearchParams({ name })
-  if (metaTemplateId) params.set('hsm_id', metaTemplateId)
-  const url = `${META_API_BASE}/${wabaId}/message_templates?${params.toString()}`
-  const response = await fetch(url, {
+  const response = await graphRequest(`${wabaId}/message_templates`, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${accessToken}` },
+    accessToken,
+    query: { name, hsm_id: metaTemplateId },
+    // User-initiated, and a failure falls through to the existence check
+    // below; keep the single attempt this always had.
+    attempts: 1,
   })
   // Treat a 404 as a no-op — the template is already gone on Meta's
   // side, and we still want the local row removed.
@@ -847,10 +705,10 @@ export async function messageTemplateExistsOnMeta(args: {
 }): Promise<boolean | null> {
   const { metaTemplateId, accessToken } = args
   try {
-    const response = await fetch(
-      `${META_API_BASE}/${encodeURIComponent(metaTemplateId)}?fields=id,status`,
-      { headers: { Authorization: `Bearer ${accessToken}` } },
-    )
+    const response = await graphRequest(encodeURIComponent(metaTemplateId), {
+      accessToken,
+      query: { fields: 'id,status' },
+    })
     if (response.status === 404) return false
     if (response.ok) {
       const data = (await response.json().catch(() => ({}))) as { status?: string }
@@ -888,25 +746,12 @@ export async function sendReactionMessage(
   args: SendReactionMessageArgs
 ): Promise<MetaSendResult> {
   const { phoneNumberId, accessToken, to, targetMessageId, emoji } = args
-  const url = `${META_API_BASE}/${phoneNumberId}/messages`
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      ...recipientFields(to),
-      type: 'reaction',
-      reaction: { message_id: targetMessageId, emoji },
-    }),
+  return postMessage(phoneNumberId, accessToken, {
+    messaging_product: 'whatsapp',
+    ...recipientFields(to),
+    type: 'reaction',
+    reaction: { message_id: targetMessageId, emoji },
   })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = await response.json()
-  return { messageId: data.messages[0].id }
 }
 
 // ============================================================
@@ -939,23 +784,18 @@ export async function sendTypingIndicator(
   args: SendTypingIndicatorArgs
 ): Promise<void> {
   const { phoneNumberId, accessToken, messageId } = args
-  const url = `${META_API_BASE}/${phoneNumberId}/messages`
-  const response = await fetch(url, {
+  // Best-effort and time-sensitive: one attempt, no backoff.
+  await graphFetch(`${phoneNumberId}/messages`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify({
+    accessToken,
+    attempts: 1,
+    json: {
       messaging_product: 'whatsapp',
       status: 'read',
       message_id: messageId,
       typing_indicator: { type: 'text' },
-    }),
+    },
   })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
 }
 
 // ============================================================
@@ -1071,20 +911,7 @@ export async function sendInteractiveButtons(
   }
   if (contextMessageId) body.context = { message_id: contextMessageId }
 
-  const url = `${META_API_BASE}/${phoneNumberId}/messages`
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = await response.json()
-  return { messageId: data.messages[0].id }
+  return postMessage(phoneNumberId, accessToken, body)
 }
 
 export interface InteractiveListRow {
@@ -1202,20 +1029,7 @@ export async function sendInteractiveList(
   }
   if (contextMessageId) body.context = { message_id: contextMessageId }
 
-  const url = `${META_API_BASE}/${phoneNumberId}/messages`
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
-  }
-  const data = await response.json()
-  return { messageId: data.messages[0].id }
+  return postMessage(phoneNumberId, accessToken, body)
 }
 
 function validateInteractiveBody(bodyText: string): void {
@@ -1266,13 +1080,10 @@ export async function getMediaUrl(
   args: GetMediaUrlArgs
 ): Promise<{ url: string; mimeType: string; fileSize: number | null }> {
   const { mediaId, accessToken } = args
-  const response = await fetch(`${META_API_BASE}/${mediaId}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
+  const data = await graphFetch<{ url?: string; mime_type?: string; file_size?: unknown }>(mediaId, {
+    accessToken,
+    errorMessage: 'Media fetch failed',
   })
-  if (!response.ok) {
-    await throwMetaError(response, `Media fetch failed: ${response.status}`)
-  }
-  const data = await response.json()
   if (!data.url) throw new Error('Media URL not found in Meta response')
   // Meta documents file_size as a number but has been observed sending
   // it as a numeric string; Number() handles both and NaN-guards junk.

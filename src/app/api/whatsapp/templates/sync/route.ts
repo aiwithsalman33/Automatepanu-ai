@@ -7,6 +7,7 @@ import {
 } from '@/lib/auth/account'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { META_DELETED_TEMPLATE_STATUSES } from '@/lib/whatsapp/meta-api'
+import { MetaApiError, graphPaginate } from '@/lib/meta/graph'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import type { TemplateButton, TemplateSampleValues } from '@/types'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
@@ -33,8 +34,13 @@ const t = getT('Api')
  * Pruning only runs when the full list was fetched (not truncated).
  */
 
-const META_API_VERSION = 'v21.0'
-const META_API_BASE = `https://graph.facebook.com/${META_API_VERSION}`
+/**
+ * Meta answers 131059 when a pagination cursor has gone stale (Graph
+ * v24.0+); the fix Meta documents is to restart without the cursor.
+ */
+const META_INVALID_CURSOR = 131059
+
+const TEMPLATE_FIELDS = 'id,name,language,status,category,components,quality_score'
 
 interface MetaButton {
   type: string
@@ -177,43 +183,38 @@ export async function POST() {
 
     const accessToken = decrypt(config.access_token)
 
-    const metaTemplates: MetaTemplate[] = []
-    let nextUrl:
-      | string
-      | null = `${META_API_BASE}/${config.waba_id}/message_templates?limit=100&fields=id,name,language,status,category,components,quality_score`
     const PAGE_CAP = 20
-    let pageCount = 0
-
-    while (nextUrl && pageCount < PAGE_CAP) {
-      pageCount++
-      const metaRes: Response = await fetch(nextUrl, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      })
-
-      if (!metaRes.ok) {
-        let metaErr = t('templates.metaApiStatus', { status: metaRes.status })
-        try {
-          const body = await metaRes.json()
-          if (body?.error?.message) metaErr = body.error.message
-        } catch {
-          // response wasn't JSON — keep the fallback
-        }
+    const firstPage = `${config.waba_id}/message_templates`
+    const firstQuery = { limit: 100, fields: TEMPLATE_FIELDS }
+    let metaTemplates: MetaTemplate[] = []
+    let truncated = false
+    for (let pass = 0; ; pass++) {
+      try {
+        const result = await graphPaginate<MetaTemplate>(firstPage, {
+          accessToken,
+          query: firstQuery,
+          maxPages: PAGE_CAP,
+        })
+        metaTemplates = result.items
+        truncated = result.truncated
+        break
+      } catch (err) {
+        // A stale cursor mid-walk: start again from page one, once.
+        if (err instanceof MetaApiError && err.code === META_INVALID_CURSOR && pass === 0) continue
+        const metaErr =
+          err instanceof MetaApiError && err.message && !/^Meta API error: \d+$/.test(err.message)
+            ? err.message
+            : t('templates.metaApiStatus', {
+                status: err instanceof MetaApiError ? err.httpStatus : 502,
+              })
         return NextResponse.json({ error: metaErr }, { status: 502 })
       }
-
-      const metaBody: {
-        data?: MetaTemplate[]
-        paging?: { next?: string }
-      } = await metaRes.json()
-      if (metaBody.data) metaTemplates.push(...metaBody.data)
-      nextUrl = metaBody.paging?.next ?? null
     }
 
     let inserted = 0
     let updated = 0
     let removed = 0
     const errors: { name: string; language: string; message: string }[] = []
-    const truncated = pageCount >= PAGE_CAP && nextUrl !== null
 
     // Templates deleted in WhatsApp Manager can linger in Meta's list
     // as DELETED / PENDING_DELETION. Don't import them; treat them as gone.

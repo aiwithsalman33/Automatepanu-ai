@@ -4,6 +4,8 @@
  * the page can't leak a secret even to an admin's screen share.
  */
 
+import { DEFAULT_META_GRAPH_VERSION, resolveGraphVersion } from '@/lib/meta/graph';
+
 export type CheckState = 'ok' | 'missing' | 'placeholder' | 'info';
 
 export interface SystemCheck {
@@ -62,6 +64,14 @@ export function systemChecks(env: NodeJS.ProcessEnv = process.env): SystemCheck[
       'Meta app secret',
       'Incoming WhatsApp webhooks are rejected.'
     ),
+    {
+      key: 'META_GRAPH_VERSION',
+      label: 'Meta Graph API version',
+      state: 'info',
+      detail: env.META_GRAPH_VERSION
+        ? `${resolveGraphVersion(env.META_GRAPH_VERSION)} (from META_GRAPH_VERSION)`
+        : `${DEFAULT_META_GRAPH_VERSION} (default)`,
+    },
     secret(
       env,
       'SMTP_HOST',
