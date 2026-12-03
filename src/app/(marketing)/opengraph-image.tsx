@@ -33,7 +33,7 @@ export default function OpengraphImage() {
             justifyContent: 'center',
             color: '#fff',
             fontSize: 52,
-            fontWeight: 800,
+            fontWeight: 700,
           }}
         >
           A
@@ -44,7 +44,7 @@ export default function OpengraphImage() {
             alignItems: 'center',
             gap: 14,
             fontSize: 44,
-            fontWeight: 800,
+            fontWeight: 700,
             color: '#1e1b2e',
           }}
         >
@@ -66,7 +66,7 @@ export default function OpengraphImage() {
         <div
           style={{
             fontSize: 64,
-            fontWeight: 800,
+            fontWeight: 700,
             color: '#1e1b2e',
             lineHeight: 1.1,
             letterSpacing: -1.5,

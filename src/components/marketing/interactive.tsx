@@ -142,7 +142,7 @@ export function UseCaseTabs() {
           hidden={active !== id}
           className="border-mk-border shadow-mk mx-auto max-w-3xl rounded-2xl border bg-white p-6 sm:p-10"
         >
-          <h3 className="text-2xl font-extrabold">
+          <h3 className="text-2xl font-bold">
             {t(`useCases.tabs.${id}.title`)}
           </h3>
           <p className="text-mk-body mt-3">{t(`useCases.tabs.${id}.body`)}</p>

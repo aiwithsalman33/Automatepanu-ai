@@ -460,7 +460,7 @@ export function DeepDiveVisual({
           ['Replied', '312'],
         ].map(([k, v]) => (
           <div key={k} className="bg-mk-bg-alt rounded-xl p-2">
-            <p className="text-mk-heading text-sm font-extrabold">{v}</p>
+            <p className="text-mk-heading text-sm font-bold">{v}</p>
             <p className="text-mk-muted text-[10px] font-semibold">{k}</p>
           </div>
         ))}
