@@ -482,6 +482,7 @@ const NOTIFY_ROLES = ['owner', 'admin', 'agent']
 async function announceLead(db: DbClient, a: Announcement) {
   const context = {
     lead_id: a.leadId,
+    page_id: a.pageId,
     form_id: a.formId ?? undefined,
     campaign_id: a.lead.campaign_id ?? undefined,
     ad_id: a.lead.ad_id ?? undefined,

@@ -14,6 +14,8 @@
  * Error codes: https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes
  */
 
+import { getT, type Translate } from '@/lib/i18n/translate'
+
 /** Which call of the connect flow failed. */
 export type MetaConnectStep =
   | 'verify_number'
@@ -337,4 +339,116 @@ export function metaErrorPayload(x: MetaErrorExplanation): {
     field: x.field,
     message: x.metaMessage,
   }
+}
+
+// ============================================================
+// Message-send failures
+//
+// The connect-flow explainer above is about settings. A failed *send*
+// needs a different answer: what went wrong with this recipient or
+// template, and whether trying again later can help. Used by the Meta
+// lead auto-message (shown in the Leads table) for both synchronous send
+// errors and the asynchronous `failed` status webhook.
+// ============================================================
+
+export interface SendErrorExplanation {
+  /** Plain-language reason, ending with Meta's code in brackets when known. */
+  summary: string
+  code: number | null
+  /** True for rate limits, Meta outages and network trouble; never for a bad number or template. */
+  retryable: boolean
+}
+
+/** Send error codes with their own explanation key. Every one of them is final. */
+const SEND_ERROR_KEYS: Record<number, string> = {
+  131026: 'notOnWhatsApp',
+  131049: 'ecosystemLimit',
+  132001: 'templateMissing',
+  132000: 'paramCount',
+  131008: 'paramCount',
+  132012: 'paramFormat',
+  131009: 'paramFormat',
+  132005: 'paramFormat',
+  132007: 'paramFormat',
+  132015: 'templatePaused',
+  132016: 'templateDisabled',
+  131021: 'invalidPhone',
+  131030: 'notAllowedTest',
+  131031: 'accountLocked',
+  131042: 'payment',
+  131045: 'notRegistered',
+  133010: 'notRegistered',
+  131047: 'windowClosed',
+  131051: 'unsupported',
+  131053: 'mediaFailed',
+  131052: 'mediaFailed',
+  368: 'policyBlock',
+  190: 'tokenExpired',
+  10: 'permission',
+  200: 'permission',
+}
+
+let sendTranslator: Translate | null = null
+/** Created on first use, so the connect-flow explainer never loads the catalogue. */
+function tSend(key: string, values?: Record<string, string | number>): string {
+  sendTranslator ??= getT('WhatsAppSendErrors')
+  return sendTranslator(key, values)
+}
+
+function codeOf(err: unknown): number | null {
+  if (!err || typeof err !== 'object') return null
+  const c = (err as { code?: unknown }).code
+  const n = typeof c === 'number' ? c : typeof c === 'string' && /^[0-9]+$/.test(c) ? Number(c) : NaN
+  return Number.isFinite(n) ? n : null
+}
+
+/** A failure that never reached Meta (DNS, reset connection, timeout). */
+export function isNetworkError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false
+  if (err.name === 'AbortError' || err.name === 'TimeoutError') return true
+  if (err instanceof TypeError && /fetch failed|network|socket|ECONN|ETIMEDOUT|EAI_AGAIN/i.test(err.message)) return true
+  const cause = (err as { cause?: { code?: unknown } }).cause
+  return typeof cause?.code === 'string' && /^(ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|UND_ERR_)/.test(cause.code)
+}
+
+/**
+ * Explain a failed WhatsApp send: a `MetaApiError` thrown by the send, a
+ * network error, or the `{code, title, details}` of a `failed` status
+ * webhook.
+ */
+export function explainSendError(err: unknown): SendErrorExplanation {
+  const code = codeOf(err)
+  const suffix = code !== null ? ` (${code})` : ''
+  const httpStatus = (err as { httpStatus?: unknown } | null)?.httpStatus
+
+  if (code === null && isNetworkError(err)) {
+    return { summary: tSend('network'), code: null, retryable: true }
+  }
+  if (code !== null && SEND_ERROR_KEYS[code]) {
+    return { summary: tSend(SEND_ERROR_KEYS[code]) + suffix, code, retryable: false }
+  }
+  if (code !== null && RATE_LIMIT_CODES.has(code)) {
+    return { summary: tSend('rateLimited') + suffix, code, retryable: true }
+  }
+  if (code !== null && TEMPORARY_CODES.has(code)) {
+    return { summary: tSend('temporary') + suffix, code, retryable: true }
+  }
+  if (code === 100) {
+    // Invalid parameter: on a send it is almost always the number.
+    const text = String((err as { message?: unknown; details?: unknown; title?: unknown }).message ?? '') +
+      ' ' + String((err as { details?: unknown }).details ?? '') + ' ' + String((err as { title?: unknown }).title ?? '')
+    return {
+      summary: (/phone|recipient|\bto\b/i.test(text) ? tSend('invalidPhone') : tSend('invalidParameter')) + suffix,
+      code,
+      retryable: false,
+    }
+  }
+  if (typeof httpStatus === 'number' && httpStatus >= 500) {
+    return { summary: tSend('temporary') + suffix, code, retryable: true }
+  }
+  const raw =
+    (err as { title?: unknown; message?: unknown } | null)?.title ??
+    (err instanceof Error ? err.message : (err as { message?: unknown } | null)?.message)
+  const detail = typeof raw === 'string' && raw.trim() ? raw.trim().slice(0, 300) : tSend('unknown')
+  return { summary: tSend('other', { detail }) + suffix, code, retryable: false }
 }

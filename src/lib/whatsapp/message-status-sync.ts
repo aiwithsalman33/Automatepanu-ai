@@ -5,6 +5,7 @@ import {
   isMessageStatus,
   statusesAdvanceableTo,
 } from './message-status'
+import { syncLeadAutoMessageStatus } from '@/lib/meta/lead-auto-message'
 
 export interface MessageStatusFailure {
   code: number
@@ -157,7 +158,9 @@ export async function applyPendingMessageStatuses(
             details: failed.error_details,
           }
         : null
-    advanced.push(...(await advanceMessages(db, [row], target, failure)))
+    const moved = await advanceMessages(db, [row], target, failure)
+    await syncLeadAutoMessageStatus(db, accountId, moved.map((m) => m.id), target, failure)
+    advanced.push(...moved)
   }
 
   const { error: clearError } = await db
@@ -181,7 +184,10 @@ export async function applyMessageStatus(
   const rows = await findAccountMessages(db, accountId, incoming.wamid)
   if (!rows) return []
   if (rows.length > 0) {
-    return advanceMessages(db, rows, incoming.status, incoming.failure)
+    const moved = await advanceMessages(db, rows, incoming.status, incoming.failure)
+    // A Meta lead's auto-message: mirror delivered / read / failed onto the lead.
+    await syncLeadAutoMessageStatus(db, accountId, moved.map((m) => m.id), incoming.status, incoming.failure)
+    return moved
   }
 
   await storePendingStatus(db, accountId, incoming)

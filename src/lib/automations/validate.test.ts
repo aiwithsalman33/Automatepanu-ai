@@ -323,3 +323,50 @@ describe("validateTriggerForActivation", () => {
     expect(validateTriggerForActivation("some_future_trigger", {})).toEqual([]);
   });
 });
+
+describe("Meta lead rules", () => {
+  const template = { step_type: "send_template", step_config: { template_name: "lead_welcome", language: "en_US" } };
+
+  it("the first message of a lead rule must be a template", () => {
+    expect(validateStepsForActivation([template, { step_type: "send_message", step_config: { text: "hi" } }], "meta_lead_received")).toEqual([]);
+    const issues = validateStepsForActivation(
+      [{ step_type: "wait", step_config: { amount: 5, unit: "minutes" } }, { step_type: "send_message", step_config: { text: "hi" } }],
+      "meta_lead_received",
+    );
+    expect(issues).toEqual([{ path: "steps[1]", message: expect.stringMatching(/approved WhatsApp template/) }]);
+  });
+
+  it("other triggers may start with free text", () => {
+    expect(validateStepsForActivation([{ step_type: "send_message", step_config: { text: "hi" } }], "new_message_received")).toEqual([]);
+  });
+
+  it("checks a condition's branches for the first message", () => {
+    const issues = validateStepsForActivation(
+      [
+        {
+          step_type: "condition",
+          step_config: { subject: "lead_replied" },
+          branches: { yes: [template], no: [{ step_type: "send_message", step_config: { text: "hi" } }] },
+        },
+      ],
+      "meta_lead_received",
+    );
+    expect(issues.map((i) => i.path)).toEqual(["steps[0].no.steps[0]"]);
+  });
+
+  it("lead_replied needs no operand", () => {
+    expect(
+      validateStepsForActivation([template, { step_type: "condition", step_config: { subject: "lead_replied" } }], "meta_lead_received"),
+    ).toEqual([]);
+  });
+
+  it("validates the lead trigger settings", () => {
+    expect(validateTriggerForActivation("meta_lead_received", { require_consent: true, delay_minutes: 0, dedupe_hours: 24, business_hours: null })).toEqual([]);
+    const issues = validateTriggerForActivation("meta_lead_received", {
+      delay_minutes: -1,
+      business_hours: { start: "09:00", end: "18:00", timezone: "Mars/Base" },
+    });
+    expect(issues.map((i) => i.path)).toEqual(["trigger.delay_minutes", "trigger.business_hours.timezone"]);
+    expect(issues[0].message).toMatch(/between 0 and 1440/);
+  });
+});

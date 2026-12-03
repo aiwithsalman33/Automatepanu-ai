@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   explainMetaError,
+  explainSendError,
+  isNetworkError,
   metaErrorPayload,
   type MetaErrorLike,
 } from "./meta-error-explain";
@@ -216,5 +218,50 @@ describe("metaErrorPayload", () => {
       field: "access_token",
       message: "expired",
     });
+  });
+});
+
+describe("explainSendError", () => {
+  it("explains the common hard failures and never retries them", () => {
+    const cases: [number, RegExp][] = [
+      [131026, /isn’t on WhatsApp/],
+      [131049, /protect the user experience/],
+      [132001, /doesn’t exist in this language/],
+      [131021, /phone number isn’t valid/],
+    ];
+    for (const [code, text] of cases) {
+      const out = explainSendError(metaErr({ code }));
+      expect(out.summary).toMatch(text);
+      expect(out.summary).toContain(`(${code})`);
+      expect(out).toMatchObject({ code, retryable: false });
+    }
+  });
+
+  it("reads the code of a failed-status webhook", () => {
+    expect(explainSendError({ code: 131026, title: "Message undeliverable", details: null })).toMatchObject({
+      code: 131026,
+      retryable: false,
+    });
+  });
+
+  it("code 100 about the recipient is an invalid phone", () => {
+    expect(explainSendError(metaErr({ code: 100, message: "Invalid parameter: to" })).summary).toMatch(/phone number/);
+    expect(explainSendError(metaErr({ code: 100, message: "Invalid parameter" })).summary).toMatch(/rejected the message/);
+  });
+
+  it("retries rate limits, temporary errors, 5xx and network failures", () => {
+    expect(explainSendError(metaErr({ code: 130429 }))).toMatchObject({ retryable: true });
+    expect(explainSendError(metaErr({ code: 131000 }))).toMatchObject({ retryable: true });
+    expect(explainSendError(metaErr({ code: 999999, httpStatus: 503 }))).toMatchObject({ retryable: true });
+    const net = new TypeError("fetch failed");
+    expect(isNetworkError(net)).toBe(true);
+    expect(explainSendError(net)).toMatchObject({ code: null, retryable: true });
+  });
+
+  it("anything else is final, with Meta’s own words", () => {
+    const out = explainSendError(metaErr({ code: 999999, message: "Something odd" }));
+    expect(out).toMatchObject({ code: 999999, retryable: false });
+    expect(out.summary).toContain("Something odd");
+    expect(explainSendError(null).summary).toContain("Unknown error");
   });
 });

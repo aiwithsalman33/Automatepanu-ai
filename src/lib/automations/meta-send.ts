@@ -54,6 +54,10 @@ interface SendTemplateArgs {
   templateName: string
   language?: string
   params?: string[]
+  /** Value for a TEXT header with a variable. */
+  headerText?: string
+  /** Media for an image / video / document header, overriding the template's own. */
+  headerMediaUrl?: string
 }
 
 export async function engineSendText(args: SendTextArgs): Promise<{ whatsapp_message_id: string }> {
@@ -183,6 +187,10 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
         language: input.language,
         template: templateRow ?? undefined,
         params: input.params,
+        messageParams:
+          input.headerText || input.headerMediaUrl
+            ? { body: input.params, headerText: input.headerText, headerMediaUrl: input.headerMediaUrl }
+            : undefined,
       })
       return r.messageId
     }
@@ -238,7 +246,8 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
     sender_type: 'bot',
     content_type,
     content_text,
-    media_url: templateHeaderMediaUrl(templateRow),
+    media_url:
+      input.kind === 'template' && input.headerMediaUrl ? input.headerMediaUrl : templateHeaderMediaUrl(templateRow),
     template_name,
     message_id: waMessageId,
     status: 'sent',

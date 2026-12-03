@@ -1428,7 +1428,8 @@
           "tag_presence": "Tag presence",
           "contact_field": "Contact field",
           "message_content": "Message content",
-          "time_of_day": "Time of day"
+          "time_of_day": "Time of day",
+          "lead_replied": "Lead replied on WhatsApp"
         },
         "operandLabel": "Operand",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1447,7 +1448,8 @@
         "matchExact": "Exact",
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
-        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed."
+        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
+        "leadRepliedHint": "Yes: the lead wrote back since the lead arrived. Put a Wait before this to give them time."
       },
       "preview": {
         "noText": "no text yet",
@@ -1462,6 +1464,73 @@
         },
         "when": "when {subject}",
         "noUrl": "no url"
+      },
+      "lead": {
+        "noOptions": "No Pages, forms or campaigns yet. Leave these empty to answer every lead.",
+        "pages": "Only from these Pages",
+        "anyPage": "Any Page",
+        "forms": "Only from these forms",
+        "anyForm": "Any form",
+        "campaigns": "Only from these campaigns",
+        "anyCampaign": "Any campaign",
+        "consent": "Only if the lead agreed to WhatsApp messages",
+        "consentHint": "Uses the consent checkbox on the lead form. Leads without it are skipped, with the reason on the lead.",
+        "consentOffWarning": "Messaging people who didn’t opt in can get your number restricted by WhatsApp.",
+        "when": "When to send",
+        "immediately": "Immediately",
+        "afterDelay": "After a delay",
+        "delayMinutes": "Minutes",
+        "delayHint": "Minutes after the lead arrives.",
+        "businessHours": "Only within business hours",
+        "businessHoursHint": "Leads that arrive outside these hours are answered when they open.",
+        "from": "From",
+        "to": "To",
+        "timezone": "Time zone",
+        "dedupe": "Skip numbers messaged in the last",
+        "hours": "hours",
+        "dedupeHint": "Stops a second auto-message to the same number when someone fills in several forms. Default {hours}; 0 turns it off.",
+        "category": {
+          "Marketing": "Marketing",
+          "Utility": "Utility",
+          "Authentication": "Authentication"
+        },
+        "marketingCost": "Meta charges for every marketing template delivered.",
+        "variable": "Value for {variable}",
+        "variablePlaceholder": "Fixed text",
+        "insertField": "Insert a lead field…",
+        "tokens": {
+          "firstName": "First name",
+          "fullName": "Full name",
+          "phone": "Phone",
+          "email": "Email",
+          "city": "City",
+          "company": "Company",
+          "form": "Form name",
+          "campaign": "Campaign name",
+          "adset": "Ad set name",
+          "ad": "Ad name",
+          "page": "Page name"
+        },
+        "fallbackHint": "Text after | is used when the lead left that field empty, e.g. {example}. Plain text is sent as it is.",
+        "headerText": "Header value",
+        "headerMedia": "Header media URL (optional)",
+        "headerMediaHint": "Leave empty to use the template’s own media.",
+        "preview": "Preview",
+        "previewLead": "Preview with a sample lead",
+        "sample": {
+          "firstName": "Priya",
+          "fullName": "Priya Sharma",
+          "phone": "+919876543210",
+          "email": "priya@example.com",
+          "city": "Bengaluru",
+          "company": "Sharma Homes",
+          "form": "Kitchen enquiry",
+          "campaign": "Modular Kitchen",
+          "adset": "Bengaluru 25–45",
+          "ad": "Video 1",
+          "page": "Sharma Interiors"
+        },
+        "fallbackWord": "there"
       }
     }
   },
@@ -2698,6 +2767,10 @@
       "name": "Follow-up Reminder",
       "description": "Send a nudge if a contact has not replied within 24 hours.",
       "text": "Just circling back — did you have any other questions for us? Happy to help!"
+    },
+    "welcome_meta_leads": {
+      "name": "Welcome new Meta leads on WhatsApp",
+      "description": "Send an approved template to every new lead who opted in, then assign and tag the ones who don’t reply within 4 hours."
     }
   },
   "StarterFlows": {
@@ -2904,7 +2977,15 @@
       "matchTypeInvalid": "match type must be \"exact\", \"contains\" or \"word\"",
       "scheduleRequired": "schedule is required",
       "replyIdRequired": "at least one reply id is required",
-      "replyIdsEmpty": "reply ids cannot be empty strings"
+      "replyIdsEmpty": "reply ids cannot be empty strings",
+      "leadFirstMessageTemplate": "A lead rule’s first message must be an approved WhatsApp template.",
+      "leadDelayInvalid": "The delay must be between 0 and 1440 minutes.",
+      "leadDedupeInvalid": "The duplicate window must be between 0 and 168 hours.",
+      "leadBusinessHoursInvalid": "Business hours need a start and an end time that differ.",
+      "leadBusinessHoursTimezone": "Pick a valid time zone for business hours.",
+      "leadFilterIdInvalid": "A Page, form or campaign filter has an invalid id.",
+      "leadWhatsAppNotConnected": "Connect WhatsApp before switching on a lead rule.",
+      "leadTemplateNotApproved": "The template “{name}” isn’t approved on WhatsApp yet."
     },
     "templates": {
       "nameRequired": "Template name is required.",
@@ -3896,5 +3977,46 @@
       "tooltip": "WhatsApp auto-message: {status}",
       "tooltipError": "WhatsApp auto-message: {status}. {error}"
     }
+  },
+  "WhatsAppSendErrors": {
+    "notOnWhatsApp": "This number isn’t on WhatsApp, or can’t receive this message right now.",
+    "ecosystemLimit": "Meta didn’t deliver it to protect the user experience (too many marketing messages to this person). Try again in a few days.",
+    "templateMissing": "The template doesn’t exist in this language on WhatsApp. Sync templates and pick it again.",
+    "paramCount": "The template’s variables don’t match what was sent. Check every variable has a value.",
+    "paramFormat": "A variable value isn’t allowed by WhatsApp (too long, new lines or tabs, or the wrong format).",
+    "templatePaused": "The template is paused by Meta because of low quality. Use another template.",
+    "templateDisabled": "The template was disabled by Meta. Use another template.",
+    "invalidPhone": "The phone number isn’t valid.",
+    "notAllowedTest": "This test WhatsApp number can only message numbers added to its allowed list.",
+    "accountLocked": "Your WhatsApp Business Account is locked. Check Meta Business Suite.",
+    "payment": "Meta can’t charge for this message. Add a payment method to the WhatsApp Business Account.",
+    "notRegistered": "Your WhatsApp number isn’t registered. Reconnect WhatsApp in Settings.",
+    "windowClosed": "More than 24 hours since the customer last wrote, so only a template can be sent.",
+    "unsupported": "WhatsApp doesn’t support this message type.",
+    "mediaFailed": "WhatsApp couldn’t load the header media. Check the media URL is public.",
+    "policyBlock": "Your WhatsApp account is temporarily blocked for policy reasons.",
+    "tokenExpired": "The WhatsApp access token expired. Reconnect WhatsApp in Settings.",
+    "permission": "The WhatsApp access token is missing a permission. Reconnect WhatsApp in Settings.",
+    "rateLimited": "Too many messages too fast. It will be retried.",
+    "temporary": "Meta had a temporary problem. It will be retried.",
+    "invalidParameter": "WhatsApp rejected the message as invalid.",
+    "network": "Couldn’t reach WhatsApp. It will be retried.",
+    "unknown": "Unknown error",
+    "other": "WhatsApp didn’t send it: {detail}"
+  },
+  "LeadAutoMessage": {
+    "ledgerFailed": "Couldn’t record the auto-message: {message}",
+    "leadMissing": "The lead for this run no longer exists.",
+    "noContact": "The lead has no contact to message.",
+    "noTemplate": "Pick a template for this step.",
+    "alreadySent": "This rule already handled this lead.",
+    "consentDeclined": "Not sent: the lead didn’t tick the WhatsApp consent box.",
+    "consentMissing": "Not sent: the form has no WhatsApp consent checkbox.",
+    "noPhone": "Not sent: the lead has no valid phone number.",
+    "duplicatePhone": "Not sent: this number already got an auto-message in the last {hours} h.",
+    "templateNotApproved": "The template “{name}” isn’t approved on WhatsApp.",
+    "variableEmpty": "Variable {variable} has no value for this lead. Add a fallback, e.g. “| there”.",
+    "retrying": "Will retry: {reason}",
+    "sentDetail": "template sent to the lead via Meta ({id})"
   }
 }

@@ -169,6 +169,13 @@ vi.mock("./meta-send", () => ({
   engineSendInteractive: vi.fn(async () => ({ whatsapp_message_id: "m1" })),
 }));
 
+vi.mock("@/lib/meta/lead-auto-message", () => ({
+  sendLeadTemplate: vi.fn(async () => "template sent to the lead"),
+  leadVarsForRun: vi.fn(async () => null),
+  markLeadQueued: vi.fn(async () => undefined),
+  leadHasReplied: vi.fn(async () => false),
+}));
+
 import {
   STALLED_CLAIM_MS,
   claimPendingExecution,
@@ -180,6 +187,8 @@ import {
   triggerMatches,
 } from "./engine";
 import { engineSendInteractive, engineSendText } from "./meta-send";
+import { markLeadQueued, sendLeadTemplate } from "@/lib/meta/lead-auto-message";
+import { RetryStepLater, StopRun } from "./run-signals";
 import type { Automation, KeywordMatchTriggerConfig } from "@/types";
 
 const ACCOUNT = "acct-1";
@@ -1222,5 +1231,99 @@ describe("wait_for_reply", () => {
         vi.useRealTimers();
       }
     });
+  });
+});
+
+describe("meta_lead_received runs", () => {
+  function leadAutomation(trigger_config: Record<string, unknown> = {}) {
+    return {
+      id: "a1",
+      account_id: ACCOUNT,
+      user_id: "u1",
+      trigger_type: "meta_lead_received",
+      trigger_config,
+      is_active: true,
+    };
+  }
+  const templateStep = {
+    id: "s1",
+    automation_id: "a1",
+    step_type: "send_template",
+    position: 0,
+    parent_step_id: null,
+    step_config: { template_name: "lead_welcome", language: "en_US" },
+  };
+  const textStep = {
+    id: "s2",
+    automation_id: "a1",
+    step_type: "send_message",
+    position: 1,
+    parent_step_id: null,
+    step_config: { text: "follow-up" },
+  };
+  const run = (context: Record<string, unknown> = {}) =>
+    runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType: "meta_lead_received",
+      contactId: "c1",
+      context: { lead_id: "lead-1", form_id: "222", ...context },
+    });
+
+  beforeEach(() => {
+    h.state.owned = { id: "c1" };
+    h.state.ownedConversation = { id: "conv-1" };
+    h.state.steps = [templateStep, textStep];
+  });
+
+  it("sends the first template through the lead path", async () => {
+    h.state.automations = [leadAutomation()];
+    await run();
+    expect(sendLeadTemplate).toHaveBeenCalledWith(
+      expect.objectContaining({ contactId: "c1", step: templateStep.step_config }),
+    );
+    expect(engineSendText).toHaveBeenCalledTimes(1);
+  });
+
+  it("only answers leads that match the rule's form filter", async () => {
+    h.state.automations = [leadAutomation({ form_ids: ["999"] })];
+    await run();
+    expect(sendLeadTemplate).not.toHaveBeenCalled();
+  });
+
+  it("StopRun ends the run as a success without running later steps", async () => {
+    vi.mocked(sendLeadTemplate).mockRejectedValueOnce(new StopRun("no consent"));
+    h.state.automations = [leadAutomation()];
+    await run();
+    expect(engineSendText).not.toHaveBeenCalled();
+    const last = h.state.logUpdates.at(-1)!;
+    expect(last.status).toBe("success");
+    expect(last.steps_executed).toEqual([
+      expect.objectContaining({ step_id: "s1", status: "skipped", detail: "no consent" }),
+    ]);
+    expect(h.state.pending).toHaveLength(0);
+  });
+
+  it("RetryStepLater parks the run on the same step", async () => {
+    vi.mocked(sendLeadTemplate).mockRejectedValueOnce(new RetryStepLater(60_000, "rate limited"));
+    h.state.automations = [leadAutomation()];
+    const before = Date.now();
+    await run();
+    expect(engineSendText).not.toHaveBeenCalled();
+    expect(h.state.pending).toHaveLength(1);
+    const row = h.state.pending[0];
+    expect(row).toMatchObject({ next_step_position: 0, parked_step_id: null, status: "pending", account_id: ACCOUNT });
+    const runAt = Date.parse(row.run_at as string);
+    expect(runAt).toBeGreaterThanOrEqual(before + 60_000);
+    expect(runAt).toBeLessThan(before + 70_000);
+  });
+
+  it("a delayed rule queues the whole run and marks the lead", async () => {
+    h.state.automations = [leadAutomation({ delay_minutes: 15 })];
+    await run();
+    expect(sendLeadTemplate).not.toHaveBeenCalled();
+    expect(h.state.pending).toHaveLength(1);
+    expect(h.state.pending[0]).toMatchObject({ next_step_position: 0, parent_step_id: null, status: "pending" });
+    expect(markLeadQueued).toHaveBeenCalledWith(expect.anything(), ACCOUNT, "lead-1", expect.any(Date));
+    expect(h.state.logUpdates.at(-1)).toMatchObject({ status: "partial" });
   });
 });

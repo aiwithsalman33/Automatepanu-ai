@@ -26,6 +26,19 @@ import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
+import { RetryStepLater, StopRun } from './run-signals'
+import {
+  leadRunAt,
+  leadTriggerMatches,
+  parseLeadTriggerConfig,
+  renderLeadValue,
+} from '@/lib/meta/lead-auto-message-config'
+import {
+  leadHasReplied,
+  leadVarsForRun,
+  markLeadQueued,
+  sendLeadTemplate,
+} from '@/lib/meta/lead-auto-message'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -49,10 +62,16 @@ export interface AutomationContext {
   interactive_reply_id?: string
   /** meta_lead_received: the captured lead and where it came from. */
   lead_id?: string
+  page_id?: string
   form_id?: string
   campaign_id?: string
   ad_id?: string
+  /** Set once the lead's guarded first template went out in this run. */
+  lead_auto_message?: string
 }
+
+/** A lead run whose start is this far off waits in the queue instead. */
+const LEAD_QUEUE_THRESHOLD_MS = 30_000
 
 export interface DispatchInput {
   /** Account-level tenancy key. Drives the lookup of which active
@@ -456,6 +475,42 @@ async function executeAutomation(automation: Automation, input: DispatchInput) {
     return
   }
 
+  // A lead rule with a delay or business hours: park the whole run and
+  // let the cron start it at step 0 when it's due.
+  if (automation.trigger_type === 'meta_lead_received') {
+    const now = new Date()
+    const runAt = leadRunAt(parseLeadTriggerConfig(automation.trigger_config), now)
+    if (runAt.getTime() - now.getTime() > LEAD_QUEUE_THRESHOLD_MS) {
+      const { error: queueErr } = await db.from('automation_pending_executions').insert({
+        automation_id: automation.id,
+        account_id: automation.account_id,
+        user_id: automation.user_id,
+        contact_id: input.contactId ?? null,
+        log_id: log.id,
+        parent_step_id: null,
+        branch: null,
+        next_step_position: 0,
+        parked_step_id: null,
+        context: input.context ?? {},
+        run_at: runAt.toISOString(),
+        status: 'pending',
+      })
+      if (queueErr) {
+        await finalizeLog(log.id, 'failed', tErr('scheduleWaitFailed', { message: queueErr.message }))
+      } else {
+        await setLogStatus(log.id, 'partial')
+        if (input.context?.lead_id) {
+          await markLeadQueued(db, automation.account_id, input.context.lead_id, runAt)
+        }
+      }
+      const { error: countErr } = await db.rpc('increment_automation_execution_count', {
+        p_automation_id: automation.id,
+      })
+      if (countErr) console.error('[automations] increment counter failed:', countErr)
+      return
+    }
+  }
+
   await executeStepsFrom({
     automation,
     contactId: input.contactId ?? null,
@@ -494,8 +549,10 @@ interface ExecuteArgs {
  * How a scope ended. `suspended` means a `wait` / `wait_for_reply` step
  * parked the run: every enclosing scope must stop too, or the steps
  * after a condition would run before the branch's own remaining steps.
+ * `stopped` means a step ended the run on purpose (StopRun): nothing
+ * after it runs, in this scope or any enclosing one.
  */
-type ScopeOutcome = 'completed' | 'suspended' | 'failed'
+type ScopeOutcome = 'completed' | 'suspended' | 'failed' | 'stopped'
 
 async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
   const db = supabaseAdmin()
@@ -595,6 +652,10 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
         if (branchOutcome === 'suspended') {
           return suspend(args, results, errorMessage)
         }
+        if (branchOutcome === 'stopped') {
+          await appendResults(args.logId, results, args.parentStepId === null ? 'success' : null, errorMessage)
+          return 'stopped'
+        }
         if (branchOutcome === 'failed') {
           status = 'failed'
           break
@@ -620,6 +681,36 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
         detail,
       })
     } catch (err) {
+      if (err instanceof StopRun) {
+        results.push({ step_id: step.id, step_type: step.step_type, status: 'skipped', detail: err.reason })
+        await appendResults(args.logId, results, args.parentStepId === null ? 'success' : null, errorMessage)
+        return 'stopped'
+      }
+      if (err instanceof RetryStepLater) {
+        // Park the run on this same step; the cron runs it again.
+        const { error: retryErr } = await db.from('automation_pending_executions').insert({
+          automation_id: args.automation.id,
+          account_id: args.automation.account_id,
+          user_id: args.automation.user_id,
+          contact_id: args.contactId,
+          log_id: args.logId,
+          parent_step_id: args.parentStepId,
+          branch: args.branch,
+          next_step_position: step.position,
+          parked_step_id: null,
+          context: args.context,
+          run_at: new Date(Date.now() + err.delayMs).toISOString(),
+          status: 'pending',
+        })
+        if (!retryErr) {
+          results.push({ step_id: step.id, step_type: step.step_type, status: 'skipped', detail: err.reason })
+          return suspend(args, results, errorMessage)
+        }
+        errorMessage = tErr('scheduleWaitFailed', { message: retryErr.message })
+        results.push({ step_id: step.id, step_type: step.step_type, status: 'failed', detail: errorMessage })
+        status = 'failed'
+        break
+      }
       const msg = err instanceof Error ? err.message : String(err)
       results.push({
         step_id: step.id,
@@ -696,6 +787,9 @@ async function runResumed(args: ExecuteArgs): Promise<void> {
   // has to be promoted here or the log stays `partial` forever.
   if (outcome === 'failed' && owner !== null) {
     await setLogStatus(args.logId, 'failed')
+  }
+  if (outcome === 'stopped' && owner !== null) {
+    await setLogStatus(args.logId, 'success')
   }
 }
 
@@ -781,6 +875,21 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       const cfg = step.step_config as SendTemplateStepConfig
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'send_template' }))
       if (!cfg.template_name) throw new Error(tErr('needsTemplateName'))
+      // A lead rule's first template: consent, duplicate and approval
+      // checks, status tracking on the lead, retries (lead-auto-message.ts).
+      if (
+        args.automation.trigger_type === 'meta_lead_received' &&
+        args.context.lead_id &&
+        args.context.lead_auto_message !== 'sent'
+      ) {
+        return sendLeadTemplate({
+          db,
+          automation: args.automation,
+          contactId: args.contactId,
+          context: args.context,
+          step: cfg,
+        })
+      }
       const conversationId = await resolveConversationId(args)
       // Meta templates use positional {{1}}, {{2}}, … placeholders, so
       // we MUST emit params in strict numeric order. Lexicographic sort
@@ -800,6 +909,9 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
             })
             .map((k) => String(cfg.variables![k]))
         : []
+      // Later templates in a lead run (a follow-up) can use lead tokens too.
+      const leadVars = await leadVarsForRun(db, args.automation.account_id, args.context.lead_id)
+      if (leadVars) params.forEach((v, i) => (params[i] = renderLeadValue(v, leadVars)))
       const { whatsapp_message_id } = await engineSendTemplate({
         accountId: args.automation.account_id,
         userId: args.automation.user_id,
@@ -808,6 +920,8 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         templateName: cfg.template_name,
         language: cfg.language,
         params,
+        headerText: cfg.header_text && leadVars ? renderLeadValue(cfg.header_text, leadVars) : cfg.header_text,
+        headerMediaUrl: cfg.header_media_url || undefined,
       })
       return `template sent via Meta (${whatsapp_message_id})`
     }
@@ -1119,6 +1233,10 @@ export function triggerMatches(automation: Automation, ctx: AutomationContext | 
     return cfg.reply_ids.includes(replyId)
   }
 
+  if (automation.trigger_type === 'meta_lead_received') {
+    return leadTriggerMatches(parseLeadTriggerConfig(automation.trigger_config), ctx)
+  }
+
   if (automation.trigger_type === 'tag_added') {
     const cfg = automation.trigger_config as TagTriggerConfig
     const tagId = ctx?.tag_id
@@ -1164,6 +1282,8 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
     }
     case 'time_of_day':
       return isWithinTimeWindow(cfg.operand, new Date(), cfg.timezone)
+    case 'lead_replied':
+      return leadHasReplied(db, args.automation.account_id, args.context.lead_id)
     default:
       return false
   }

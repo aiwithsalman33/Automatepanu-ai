@@ -74,6 +74,7 @@ function parseOr(expr: string, mode: 'or' | 'and' = 'or'): Filter {
       if (op === 'is') return v === 'null' ? x == null : String(x) === v
       if (x == null) return false
       if (op === 'eq') return String(x) === v
+      if (op === 'in') return v.replace(/^\(|\)$/g, '').split(',').includes(String(x))
       if (op === 'ilike') return likeToRegex(v.replace(/\*/g, '%')).test(String(x))
       if (op === 'lt') return cmp(x, v) < 0
       if (op === 'lte') return cmp(x, v) <= 0

@@ -85,6 +85,7 @@ import {
   editConditionConfig,
   listTimeZones,
 } from "@/lib/automations/time-of-day"
+import { LeadTriggerConfig, TemplateSendDetails } from "./lead-rule-fields"
 
 // ------------------------------------------------------------
 // Types (builder-local — mirror the flattened rows we POST)
@@ -161,7 +162,11 @@ const TRIGGER_OPTIONS: { value: AutomationTriggerType }[] = [
   { value: "conversation_assigned" },
   { value: "tag_added" },
   { value: "time_based" },
+  { value: "meta_lead_received" },
 ]
+
+/** The automation's trigger, for step editors that behave differently per trigger. */
+const TriggerTypeContext = createContext<AutomationTriggerType>("new_message_received")
 
 function cid(): string {
   return (
@@ -577,14 +582,19 @@ function SendTemplateFields({
   templateName,
   language,
   onChange,
+  config,
+  onPatch,
   t,
 }: {
   templateName: string
   language: string
   onChange: (patch: { template_name: string; language: string }) => void
+  config: Record<string, unknown>
+  onPatch: (patch: Record<string, unknown>) => void
   t: ReturnType<typeof useTranslations>
 }) {
   const { templates } = useResources()
+  const triggerType = useContext(TriggerTypeContext)
 
   if (templates.length === 0) {
     return (
@@ -619,7 +629,10 @@ function SendTemplateFields({
     (t) => toValue(t.name, t.language ?? "en_US") === current,
   )
 
+  const selected = templates.find((tmpl) => toValue(tmpl.name, tmpl.language ?? "en_US") === current)
+
   return (
+    <>
     <FieldBlock label={t("templates.templateLabel")}>
       <select
         value={current}
@@ -645,6 +658,13 @@ function SendTemplateFields({
         )}
       </select>
     </FieldBlock>
+    <TemplateSendDetails
+      template={selected}
+      config={config}
+      onChange={onPatch}
+      leadRule={triggerType === "meta_lead_received"}
+    />
+    </>
   )
 }
 
@@ -782,6 +802,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         <div className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
         <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-10">
           <ResourcesProvider>
+            <TriggerTypeContext.Provider value={state.trigger_type}>
             <TriggerCard
               type={state.trigger_type}
               config={state.trigger_config}
@@ -800,6 +821,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
               deleteStepAt={deleteStepAt}
               moveStepAt={moveStepAt}
             />
+            </TriggerTypeContext.Provider>
           </ResourcesProvider>
         </div>
       </div>
@@ -878,6 +900,9 @@ function TriggerCard({
             )}
             {type === "interactive_reply" && (
               <InteractiveReplyConfig config={config} onChange={onConfigChange} t={t} />
+            )}
+            {type === "meta_lead_received" && (
+              <LeadTriggerConfig config={config} onChange={onConfigChange} />
             )}
             {type === "tag_added" && (
               <div>
@@ -1337,9 +1362,13 @@ function ConditionEditor({
           <option value="contact_field">{t("config.subjects.contact_field")}</option>
           <option value="message_content">{t("config.subjects.message_content")}</option>
           <option value="time_of_day">{t("config.subjects.time_of_day")}</option>
+          <option value="lead_replied">{t("config.subjects.lead_replied")}</option>
         </select>
       </FieldBlock>
-      {subject !== "message_content" && (
+      {subject === "lead_replied" && (
+        <p className="mb-2 text-[11px] text-muted-foreground">{t("config.leadRepliedHint")}</p>
+      )}
+      {subject !== "message_content" && subject !== "lead_replied" && (
         <FieldBlock label={t("config.operandLabel")}>
           <Input
             placeholder={
@@ -1454,6 +1483,8 @@ function StepEditor({
           templateName={(cfg.template_name as string) ?? ""}
           language={(cfg.language as string) ?? ""}
           onChange={(patch) => set(patch)}
+          config={cfg}
+          onPatch={set}
           t={t}
         />
       )
@@ -1638,8 +1669,11 @@ function previewFor(
         unit: unitLabel,
       })
     }
-    case "condition":
-      return t("preview.when", { subject: String(step.step_config.subject ?? "?") })
+    case "condition": {
+      const subject = String(step.step_config.subject ?? "?")
+      const key = `config.subjects.${subject}`
+      return t("preview.when", { subject: t.has(key) ? t(key) : subject })
+    }
     case "send_webhook":
       return (step.step_config.url as string) || t("preview.noUrl")
     default:

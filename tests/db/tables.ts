@@ -728,6 +728,25 @@ export const TABLES: TableSpec[] = [
     }),
   },
   {
+    // Phase 6 ledger: one row per (lead, rule). Members read it (status on
+    // the lead drawer); only the service role writes.
+    table: 'meta_lead_auto_messages',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      lead_id: ctx.ids.meta_leads,
+      automation_id: ctx.ids.automations,
+      phone: '+919800000000',
+      template_name: 'lead_welcome',
+      status: 'sent',
+    }),
+  },
+  {
     table: 'notifications',
     pk: 'id',
     read: 'self',

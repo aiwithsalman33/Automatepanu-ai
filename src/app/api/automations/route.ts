@@ -8,6 +8,7 @@ import {
   validateStepsForActivation,
   validateTriggerForActivation,
 } from '@/lib/automations/validate'
+import { leadRuleActivationIssues } from '@/lib/meta/lead-auto-message'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -87,12 +88,18 @@ export async function POST(request: Request) {
   // (is_active=false) are allowed to be incomplete so users can save
   // progress mid-build.
   if (is_active) {
+    const stepsForCheck = (effectiveSteps ?? []) as unknown as {
+      step_type: string
+      step_config: Record<string, unknown>
+    }[]
     const issues = [
       ...validateTriggerForActivation(effectiveTriggerType, effectiveTriggerConfig ?? {}),
-      ...validateStepsForActivation(
-        (effectiveSteps ?? []) as unknown as { step_type: string; step_config: Record<string, unknown> }[],
-      ),
+      ...validateStepsForActivation(stepsForCheck, effectiveTriggerType),
     ]
+    // Lead rules: WhatsApp connected, every template APPROVED.
+    if (issues.length === 0) {
+      issues.push(...(await leadRuleActivationIssues(supabaseAdmin(), accountId, effectiveTriggerType, stepsForCheck)))
+    }
     if (issues.length > 0) {
       return NextResponse.json(
         { error: t('automations.invalidActivateConfig'), issues },

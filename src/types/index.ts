@@ -574,7 +574,13 @@ export type SendListStepConfig = InteractiveMessagePayload & InteractiveStepOpti
 export interface SendTemplateStepConfig {
   template_name: string;
   language?: string;
+  /** Body variable → value. In a Meta lead rule a value may use lead
+   *  tokens, e.g. `{{lead.first_name | there}}`. */
   variables?: Record<string, string>;
+  /** Value for a TEXT header with a variable. */
+  header_text?: string;
+  /** Public media URL for an image / video / document header. */
+  header_media_url?: string;
 }
 
 export interface TagStepConfig {
@@ -615,7 +621,9 @@ export type ConditionSubject =
   | 'contact_field'
   | 'tag_presence'
   | 'message_content'
-  | 'time_of_day';
+  | 'time_of_day'
+  /** Meta lead rules: has the run's lead replied on WhatsApp? */
+  | 'lead_replied';
 
 export interface ConditionStepConfig {
   subject: ConditionSubject;

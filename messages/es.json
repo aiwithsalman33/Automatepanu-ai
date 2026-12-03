@@ -1428,7 +1428,8 @@
           "tag_presence": "Presencia de etiqueta",
           "contact_field": "Campo del contacto",
           "message_content": "Contenido del mensaje",
-          "time_of_day": "Hora del día"
+          "time_of_day": "Hora del día",
+          "lead_replied": "El lead respondió por WhatsApp"
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1447,7 +1448,8 @@
         "matchExact": "Exacta",
         "waitForReply": "Esperar respuesta antes de continuar",
         "waitForReplyHint": "Se detiene aquí hasta que el cliente toque un botón o responda (hasta 24 h). Los pasos siguientes, incluido Si/Si no sobre el contenido del mensaje, usan esa respuesta.",
-        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración."
+        "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración.",
+        "leadRepliedHint": "Sí: el lead respondió desde que llegó. Pon una Espera antes para darle tiempo."
       },
       "preview": {
         "noText": "sin texto aún",
@@ -1462,6 +1464,73 @@
         },
         "when": "cuando {subject}",
         "noUrl": "sin URL"
+      },
+      "lead": {
+        "noOptions": "Aún no hay páginas, formularios ni campañas. Déjalos vacíos para responder a todos los leads.",
+        "pages": "Solo de estas páginas",
+        "anyPage": "Cualquier página",
+        "forms": "Solo de estos formularios",
+        "anyForm": "Cualquier formulario",
+        "campaigns": "Solo de estas campañas",
+        "anyCampaign": "Cualquier campaña",
+        "consent": "Solo si el lead aceptó recibir mensajes de WhatsApp",
+        "consentHint": "Usa la casilla de consentimiento del formulario. Los leads sin ella se omiten y el motivo queda en el lead.",
+        "consentOffWarning": "Escribir a personas que no dieron su consentimiento puede hacer que WhatsApp restrinja tu número.",
+        "when": "Cuándo enviar",
+        "immediately": "De inmediato",
+        "afterDelay": "Tras una espera",
+        "delayMinutes": "Minutos",
+        "delayHint": "Minutos después de que llegue el lead.",
+        "businessHours": "Solo en horario de atención",
+        "businessHoursHint": "Los leads que llegan fuera de este horario se atienden al abrir.",
+        "from": "Desde",
+        "to": "Hasta",
+        "timezone": "Zona horaria",
+        "dedupe": "Omitir números con mensaje en las últimas",
+        "hours": "horas",
+        "dedupeHint": "Evita un segundo mensaje automático al mismo número si alguien llena varios formularios. Predeterminado {hours}; 0 lo desactiva.",
+        "category": {
+          "Marketing": "Marketing",
+          "Utility": "Utilidad",
+          "Authentication": "Autenticación"
+        },
+        "marketingCost": "Meta cobra cada plantilla de marketing entregada.",
+        "variable": "Valor para {variable}",
+        "variablePlaceholder": "Texto fijo",
+        "insertField": "Insertar un campo del lead…",
+        "tokens": {
+          "firstName": "Nombre",
+          "fullName": "Nombre completo",
+          "phone": "Teléfono",
+          "email": "Correo",
+          "city": "Ciudad",
+          "company": "Empresa",
+          "form": "Nombre del formulario",
+          "campaign": "Nombre de la campaña",
+          "adset": "Nombre del conjunto de anuncios",
+          "ad": "Nombre del anuncio",
+          "page": "Nombre de la página"
+        },
+        "fallbackHint": "El texto después de | se usa cuando el lead dejó ese campo vacío, p. ej. {example}. El texto normal se envía tal cual.",
+        "headerText": "Valor del encabezado",
+        "headerMedia": "URL del contenido del encabezado (opcional)",
+        "headerMediaHint": "Déjalo vacío para usar el contenido de la plantilla.",
+        "preview": "Vista previa",
+        "previewLead": "Vista previa con un lead de ejemplo",
+        "sample": {
+          "firstName": "Lucía",
+          "fullName": "Lucía García",
+          "phone": "+34612345678",
+          "email": "lucia@example.com",
+          "city": "Madrid",
+          "company": "García Hogar",
+          "form": "Consulta de cocina",
+          "campaign": "Cocinas a medida",
+          "adset": "Madrid 25–45",
+          "ad": "Vídeo 1",
+          "page": "Interiores García"
+        },
+        "fallbackWord": "hola"
       }
     }
   },
@@ -2698,6 +2767,10 @@
       "name": "Recordatorio de seguimiento",
       "description": "Envía un recordatorio si un contacto no ha respondido en 24 horas.",
       "text": "Solo para dar seguimiento: ¿tienes alguna otra pregunta? ¡Con gusto te ayudamos!"
+    },
+    "welcome_meta_leads": {
+      "name": "Da la bienvenida a los nuevos leads de Meta por WhatsApp",
+      "description": "Envía una plantilla aprobada a cada nuevo lead que dio su consentimiento y asigna y etiqueta a quienes no respondan en 4 horas."
     }
   },
   "StarterFlows": {
@@ -2904,7 +2977,15 @@
       "matchTypeInvalid": "el tipo de coincidencia debe ser \"exact\", \"contains\" o \"word\"",
       "scheduleRequired": "la programación es obligatoria",
       "replyIdRequired": "se requiere al menos un ID de respuesta",
-      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos"
+      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos",
+      "leadFirstMessageTemplate": "El primer mensaje de una regla de leads debe ser una plantilla de WhatsApp aprobada.",
+      "leadDelayInvalid": "La espera debe estar entre 0 y 1440 minutos.",
+      "leadDedupeInvalid": "La ventana de duplicados debe estar entre 0 y 168 horas.",
+      "leadBusinessHoursInvalid": "El horario de atención necesita una hora de inicio y de fin distintas.",
+      "leadBusinessHoursTimezone": "Elige una zona horaria válida para el horario de atención.",
+      "leadFilterIdInvalid": "Un filtro de página, formulario o campaña tiene un id no válido.",
+      "leadWhatsAppNotConnected": "Conecta WhatsApp antes de activar una regla de leads.",
+      "leadTemplateNotApproved": "La plantilla “{name}” aún no está aprobada en WhatsApp."
     },
     "templates": {
       "nameRequired": "El nombre de la plantilla es obligatorio.",
@@ -3896,5 +3977,46 @@
       "tooltip": "Mensaje automático de WhatsApp: {status}",
       "tooltipError": "Mensaje automático de WhatsApp: {status}. {error}"
     }
+  },
+  "WhatsAppSendErrors": {
+    "notOnWhatsApp": "Este número no está en WhatsApp o no puede recibir este mensaje ahora.",
+    "ecosystemLimit": "Meta no lo entregó para proteger la experiencia del usuario (demasiados mensajes de marketing a esta persona). Inténtalo en unos días.",
+    "templateMissing": "La plantilla no existe en este idioma en WhatsApp. Sincroniza las plantillas y vuelve a elegirla.",
+    "paramCount": "Las variables de la plantilla no coinciden con lo enviado. Revisa que todas tengan un valor.",
+    "paramFormat": "WhatsApp no permite el valor de una variable (demasiado largo, saltos de línea o tabulaciones, o formato incorrecto).",
+    "templatePaused": "Meta pausó la plantilla por baja calidad. Usa otra plantilla.",
+    "templateDisabled": "Meta desactivó la plantilla. Usa otra plantilla.",
+    "invalidPhone": "El número de teléfono no es válido.",
+    "notAllowedTest": "Este número de prueba de WhatsApp solo puede escribir a números de su lista permitida.",
+    "accountLocked": "Tu cuenta de WhatsApp Business está bloqueada. Revisa Meta Business Suite.",
+    "payment": "Meta no puede cobrar este mensaje. Agrega un método de pago a la cuenta de WhatsApp Business.",
+    "notRegistered": "Tu número de WhatsApp no está registrado. Vuelve a conectar WhatsApp en Configuración.",
+    "windowClosed": "Han pasado más de 24 horas desde el último mensaje del cliente, así que solo se puede enviar una plantilla.",
+    "unsupported": "WhatsApp no admite este tipo de mensaje.",
+    "mediaFailed": "WhatsApp no pudo cargar el contenido del encabezado. Revisa que la URL sea pública.",
+    "policyBlock": "Tu cuenta de WhatsApp está bloqueada temporalmente por motivos de políticas.",
+    "tokenExpired": "El token de acceso de WhatsApp caducó. Vuelve a conectar WhatsApp en Configuración.",
+    "permission": "Al token de acceso de WhatsApp le falta un permiso. Vuelve a conectar WhatsApp en Configuración.",
+    "rateLimited": "Demasiados mensajes en poco tiempo. Se volverá a intentar.",
+    "temporary": "Meta tuvo un problema temporal. Se volverá a intentar.",
+    "invalidParameter": "WhatsApp rechazó el mensaje por no ser válido.",
+    "network": "No se pudo conectar con WhatsApp. Se volverá a intentar.",
+    "unknown": "Error desconocido",
+    "other": "WhatsApp no lo envió: {detail}"
+  },
+  "LeadAutoMessage": {
+    "ledgerFailed": "No se pudo registrar el mensaje automático: {message}",
+    "leadMissing": "El lead de esta ejecución ya no existe.",
+    "noContact": "El lead no tiene un contacto al que escribir.",
+    "noTemplate": "Elige una plantilla para este paso.",
+    "alreadySent": "Esta regla ya atendió a este lead.",
+    "consentDeclined": "No enviado: el lead no marcó la casilla de consentimiento de WhatsApp.",
+    "consentMissing": "No enviado: el formulario no tiene casilla de consentimiento de WhatsApp.",
+    "noPhone": "No enviado: el lead no tiene un número de teléfono válido.",
+    "duplicatePhone": "No enviado: este número ya recibió un mensaje automático en las últimas {hours} h.",
+    "templateNotApproved": "La plantilla “{name}” no está aprobada en WhatsApp.",
+    "variableEmpty": "La variable {variable} no tiene valor para este lead. Agrega un valor alternativo, p. ej. “| hola”.",
+    "retrying": "Se reintentará: {reason}",
+    "sentDetail": "plantilla enviada al lead mediante Meta ({id})"
   }
 }
