@@ -203,7 +203,7 @@ describe('POST /api/whatsapp/templates/sync', () => {
       vi.fn(
         async () =>
           new Response(
-            JSON.stringify({ data: [META_TEMPLATE], paging: { next: 'https://graph.example/next' } }),
+            JSON.stringify({ data: [META_TEMPLATE], paging: { next: 'https://graph.facebook.com/v27.0/next' } }),
             { status: 200 },
           ),
       ),
