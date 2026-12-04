@@ -175,6 +175,24 @@ async function main() {
   console.log(
     `✓ ${ran.length} migration(s) ${direction === 'up' ? 'applied' : 'reverted'}`
   );
+  // PostgREST caches the schema: without a reload it keeps refusing new
+  // columns ("Could not find the 'x' column … in the schema cache") until
+  // it restarts, and a redeploy doesn't always restart it.
+  if (ran.length > 0) await reloadPostgrestSchema(databaseUrl);
+}
+
+/** Ask PostgREST to re-read the schema. Best-effort: never fails a deploy. */
+async function reloadPostgrestSchema(databaseUrl) {
+  const c = new pg.Client({ connectionString: databaseUrl });
+  try {
+    await c.connect();
+    await c.query("NOTIFY pgrst, 'reload schema'");
+    console.log('✓ asked PostgREST to reload its schema');
+  } catch (err) {
+    console.warn('! could not notify PostgREST (restart it by hand):', err?.message ?? err);
+  } finally {
+    await c.end().catch(() => {});
+  }
 }
 
 // Run main() only when executed directly (not when imported by tests).

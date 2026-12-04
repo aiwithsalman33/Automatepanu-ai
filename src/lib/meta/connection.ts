@@ -275,13 +275,13 @@ export async function saveConnection(input: SaveConnectionInput, client: DbClien
   } else {
     // Drop any old disconnected row so history doesn't pile up.
     await client.from('meta_connections').delete().eq('account_id', input.accountId).eq('status', 'disconnected')
-    const { data, error } = await client
+    // The id is chosen here so the save never depends on PostgREST echoing
+    // the new row back (some deployments answered with an empty body).
+    connectionId = globalThis.crypto.randomUUID()
+    const { error } = await client
       .from('meta_connections')
-      .insert({ ...fields, account_id: input.accountId, status: 'pending' })
-      .select('id')
-      .single()
-    if (error || !data) throw new Error(`Could not save the Meta connection: ${error?.message ?? 'no row'}`)
-    connectionId = (data as { id: string }).id
+      .insert({ ...fields, id: connectionId, account_id: input.accountId, status: 'pending' })
+    if (error) throw new Error(`Could not save the Meta connection: ${error.message}`)
   }
 
   // Ad accounts: upsert what the token sees, deselect what it no longer does.
