@@ -46,11 +46,33 @@ export function tokenAuth(accessToken: string, appSecret?: string | null) {
   return { accessToken, ...(appSecret ? { appSecretProof: appSecret } : {}) }
 }
 
+/**
+ * GET /me: who the token belongs to. Only `id,name`: asking for
+ * `client_business_id` in the same call makes Meta reject every token
+ * that isn't a Business Integration System User token (#190).
+ */
 export async function getMe(accessToken: string, appSecret?: string | null): Promise<MetaMe> {
   return graphFetch<MetaMe>('me', {
     ...tokenAuth(accessToken, appSecret),
-    query: { fields: 'id,name,client_business_id' },
+    query: { fields: 'id,name' },
   })
+}
+
+/**
+ * The business a Business Integration System User belongs to, or null.
+ * Meta refuses this field for every other token type, so a refusal just
+ * means "not that kind of token".
+ */
+export async function getClientBusinessId(accessToken: string, appSecret?: string | null): Promise<string | null> {
+  try {
+    const data = await graphFetch<{ client_business_id?: string }>('me', {
+      ...tokenAuth(accessToken, appSecret),
+      query: { fields: 'client_business_id' },
+    })
+    return typeof data.client_business_id === 'string' && data.client_business_id ? data.client_business_id : null
+  } catch {
+    return null
+  }
 }
 
 /** GET /app: the app that issued the token (works with any valid token). */
@@ -86,6 +108,8 @@ export async function debugToken(args: { inputToken: string; appId: string; appS
  */
 export async function inspectToken(accessToken: string, appSecret?: string | null): Promise<TokenInfo> {
   const me = await getMe(accessToken, appSecret)
+  const clientBusinessId = await getClientBusinessId(accessToken, appSecret)
+  if (clientBusinessId) me.client_business_id = clientBusinessId
   const appId = await getTokenApp(accessToken, appSecret).catch(() => null)
   let scopes = await getGrantedScopes(accessToken, appSecret).catch(() => [] as string[])
   let expiresAt: Date | null = null

@@ -52,6 +52,8 @@ export function explainMetaAdsError(err: unknown): MetaAdsErrorExplanation {
   })
 
   if (code === 190 || code === 102 || code === 463 || code === 467) return make('token_invalid', 400)
+  // (#100) "Invalid appsecret_proof": the app secret isn't from the token's app.
+  if (/appsecret_proof/i.test(text)) return make('token_invalid', 400)
   if (isMetaRateLimitCode(code)) return make('rate_limited', 429)
   if (LEAD_ACCESS_RE.test(text)) return make('lead_access', 400)
   // (#200) / (#10) / (#3) are permission errors; distinguish a missing Page task.

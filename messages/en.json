@@ -2431,6 +2431,7 @@
       "description": "Connect your Meta business with an access token to report on ad performance and capture Lead Ads straight into your CRM.",
       "loadFailed": "Couldn’t load the Meta connection.",
       "connectFailed": "Couldn’t connect Meta.",
+      "metaSaid": "Meta says: {reason}",
       "connectedToast": "Meta connected. Now pick your ad accounts and Pages.",
       "saveFailed": "Couldn’t save your selection.",
       "someFailed": "{count, plural, one {# Page} other {# Pages}} couldn’t be connected. See the message under each.",

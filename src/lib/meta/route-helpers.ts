@@ -19,6 +19,8 @@ export function metaErrorResponse(err: unknown, logLabel: string): NextResponse 
   }
   if (err instanceof MetaApiError) {
     const why = explainMetaAdsError(err)
+    // Meta's own words for whoever reads the server logs. Never the token.
+    console.warn(`[meta] ${logLabel}: ${why.kind} (#${why.code ?? '?'}/${why.subcode ?? '-'}) ${why.detail.slice(0, 300)}`)
     return NextResponse.json(
       {
         error: t(`errors.${why.key}`),

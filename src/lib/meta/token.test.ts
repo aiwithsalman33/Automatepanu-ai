@@ -63,6 +63,9 @@ describe('inspectToken', () => {
     })
     const info = await inspectToken('EAAuser')
     expect(info).toEqual({ me: { id: 'u-1', name: 'Priya' }, appId: '555', tokenType: 'user', expiresAt: null, scopes: ['ads_read'] })
+    // /me asks only for id,name; client_business_id goes in its own call.
+    const fieldsAsked = calls.filter((c) => c.url.pathname.endsWith('/me')).map((c) => c.url.searchParams.get('fields'))
+    expect(fieldsAsked).toEqual(['id,name', 'client_business_id'])
     expect(calls.every((c) => authHeader(c) === 'Bearer EAAuser')).toBe(true)
     // Never signed with the server's own WhatsApp app secret.
     expect(calls.some((c) => c.url.searchParams.has('appsecret_proof'))).toBe(false)
@@ -88,6 +91,32 @@ describe('inspectToken', () => {
     const debug = calls.find((c) => c.url.pathname.endsWith('/debug_token'))!
     expect(authHeader(debug)).toBe(`Bearer 555|${SECRET}`)
     expect(debug.url.searchParams.get('input_token')).toBe('EAAsystem')
+  })
+
+  it('accepts a user or ordinary system-user token that may not read client_business_id', async () => {
+    stubFetch((url) => {
+      if (url.pathname.endsWith('/me') && url.searchParams.get('fields') === 'client_business_id') {
+        return json({ error: { message: '(#190) The client_business_id field can only be accessed using a Business Integration System User access token.', code: 190, type: 'OAuthException' } }, 400)
+      }
+      if (url.pathname.endsWith('/me')) return json({ id: 'su-2', name: 'CRM' })
+      if (url.pathname.endsWith('/app')) return json({ id: '555' })
+      return json({ data: [] })
+    })
+    const info = await inspectToken('EAAsystem')
+    expect(info.me).toEqual({ id: 'su-2', name: 'CRM' })
+    expect(info.tokenType).toBe('user')
+  })
+
+  it('marks a Business Integration System User token and keeps its business', async () => {
+    stubFetch((url) => {
+      if (url.pathname.endsWith('/me') && url.searchParams.get('fields') === 'client_business_id') return json({ client_business_id: 'biz-9', id: 'su-3' })
+      if (url.pathname.endsWith('/me')) return json({ id: 'su-3', name: 'CRM' })
+      if (url.pathname.endsWith('/app')) return json({ id: '555' })
+      return json({ data: [] })
+    })
+    const info = await inspectToken('EAAbisu')
+    expect(info.me.client_business_id).toBe('biz-9')
+    expect(info.tokenType).toBe('system_user')
   })
 
   it('throws when Meta rejects the token', async () => {

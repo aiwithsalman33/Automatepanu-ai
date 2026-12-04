@@ -2431,6 +2431,7 @@
       "description": "Conecte seu negócio da Meta com um token de acesso para ver o desempenho dos anúncios e receber os leads do Lead Ads direto no seu CRM.",
       "loadFailed": "Não foi possível carregar a conexão com a Meta.",
       "connectFailed": "Não foi possível conectar a Meta.",
+      "metaSaid": "A Meta diz: {reason}",
       "connectedToast": "Meta conectada. Agora escolha suas contas de anúncios e páginas.",
       "saveFailed": "Não foi possível salvar sua seleção.",
       "someFailed": "{count, plural, one {# página não pôde ser conectada} other {# páginas não puderam ser conectadas}}. Veja a mensagem abaixo de cada uma.",
