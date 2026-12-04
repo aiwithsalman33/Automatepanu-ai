@@ -21,6 +21,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -66,12 +68,23 @@ import { useTranslations } from 'next-intl';
 import {
   contactSearchPattern,
 } from '@/lib/contacts/search-filter';
-import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
+import { pageAfterShrink } from '@/lib/contacts/page-bounds';
 
 const PAGE_SIZE = 25;
 
 interface ContactWithTags extends Contact {
   tags?: Tag[];
+  /** At least one lead (Meta or manual) is linked to this contact. */
+  isLead?: boolean;
+}
+
+/** Contacts page tabs: everyone, plain contacts, or contacts that came from a lead. */
+type ContactKind = 'all' | 'contacts' | 'leads';
+
+interface KindCounts {
+  all: number;
+  contacts: number;
+  leads: number;
 }
 
 export default function ContactsPage() {
@@ -88,6 +101,8 @@ export default function ContactsPage() {
   const [totalCount, setTotalCount] = useState(0);
   // Tag filter — contacts shown must have ANY of these tags (OR).
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+  const [kind, setKind] = useState<ContactKind>('all');
+  const [kindCounts, setKindCounts] = useState<KindCounts | null>(null);
 
   // Modals
   const [formOpen, setFormOpen] = useState(false);
@@ -129,8 +144,33 @@ export default function ContactsPage() {
     }
   }, [db]);
 
+  const countsSeq = useRef(0);
+  const fetchCounts = useCallback(async () => {
+    const seq = ++countsSeq.current;
+    const { data, error } = await db.rpc('contact_kind_counts', {
+      p_tag_ids: selectedTagIds.length > 0 ? selectedTagIds : null,
+      p_search: contactSearchPattern(search.trim()),
+    });
+    if (seq !== countsSeq.current) return;
+    const row = (Array.isArray(data) ? data[0] : data) as
+      | { all_count: number; contact_count: number; lead_count: number }
+      | null
+      | undefined;
+    // The counts are a convenience: if they fail, the tabs just show no numbers.
+    setKindCounts(
+      error || !row
+        ? null
+        : {
+            all: Number(row.all_count),
+            contacts: Number(row.contact_count),
+            leads: Number(row.lead_count),
+          }
+    );
+  }, [db, search, selectedTagIds]);
+
   const fetchContacts = useCallback(async () => {
     const seq = ++fetchSeq.current;
+    void fetchCounts();
     setLoading(true);
     // The visible rows are about to change — drop any selection that
     // referred to the old page/search results so the bulk bar can't
@@ -138,61 +178,29 @@ export default function ContactsPage() {
     setSelected(new Set());
 
     const from = page * PAGE_SIZE;
-    const to = from + PAGE_SIZE - 1;
     const term = search.trim();
 
-    let contactRows: Contact[];
-    let count: number;
-    let countIsExact = true;
-
-    if (selectedTagIds.length > 0) {
-      // Tag filter active — resolve it server-side (join + distinct +
-      // windowed total count + pagination) so a tag covering many
-      // contacts can't silently truncate the result or overflow an IN
-      // clause. See migration 025_filter_contacts_by_tags.
-      const { data, error } = await db.rpc('filter_contacts_by_tags', {
-        p_tag_ids: selectedTagIds,
-        p_search: contactSearchPattern(term),
-        p_limit: PAGE_SIZE,
-        p_offset: from,
-      });
-      if (seq !== fetchSeq.current) return; // superseded by a newer fetch
-      if (error) {
-        toast.error(t('toastFailedLoad'));
-        setLoading(false);
-        return;
-      }
-      const rows = (data ?? []) as { contact: Contact; total_count: number }[];
-      contactRows = rows.map((r) => r.contact);
-      count = rows.length > 0 ? Number(rows[0].total_count) : 0;
-      countIsExact = rows.length > 0;
-    } else {
-      let query = db
-        .from('contacts')
-        .select('*', { count: 'exact' })
-        .order('created_at', { ascending: false })
-        .range(from, to);
-
-      // Built server-side from the same contactSearchFilter() rules.
-      if (term.trim()) query = query.search(term, { includeEmail: true });
-
-      const { data, count: exactCount, error } = await query;
-      if (seq !== fetchSeq.current) return; // superseded by a newer fetch
-      const pageInRange = error
-        ? pageAfterRangeError(page, PAGE_SIZE, error)
-        : null;
-      if (pageInRange !== null && pageInRange !== page) {
-        setPage(pageInRange);
-        return;
-      }
-      if (error) {
-        toast.error(t('toastFailedLoad'));
-        setLoading(false);
-        return;
-      }
-      contactRows = data ?? [];
-      count = exactCount ?? 0;
+    // One server-side query does the tab (all / contacts / leads), the
+    // tag filter (ANY of the tags), the search, the windowed total count
+    // and the page, and says which rows are leads (migration 0016).
+    const { data, error } = await db.rpc('filter_contacts', {
+      p_kind: kind,
+      p_tag_ids: selectedTagIds.length > 0 ? selectedTagIds : null,
+      p_search: contactSearchPattern(term),
+      p_limit: PAGE_SIZE,
+      p_offset: from,
+    });
+    if (seq !== fetchSeq.current) return; // superseded by a newer fetch
+    if (error) {
+      toast.error(t('toastFailedLoad'));
+      setLoading(false);
+      return;
     }
+    const rows = (data ?? []) as { contact: Contact; is_lead: boolean; total_count: number }[];
+    const contactRows = rows.map((r) => r.contact);
+    const leadSet = new Set(rows.filter((r) => r.is_lead).map((r) => r.contact.id));
+    const count = rows.length > 0 ? Number(rows[0].total_count) : 0;
+    const countIsExact = rows.length > 0;
 
     setTotalCount(count);
 
@@ -227,11 +235,12 @@ export default function ContactsPage() {
       tags: (tagsByContact[c.id] ?? [])
         .map((tid) => tagsMap[tid])
         .filter(Boolean),
+      isLead: leadSet.has(c.id),
     }));
 
     setContacts(enriched);
     setLoading(false);
-  }, [db, page, search, selectedTagIds, tagsMap, t]);
+  }, [db, page, search, selectedTagIds, kind, tagsMap, t, fetchCounts]);
 
   // Load-once-on-mount-ish data fetches. Each setter inside runs
   // inside an async promise completion (data-client await), not
@@ -409,6 +418,28 @@ export default function ContactsPage() {
         </>
         }
       />
+
+      {/* All · Contacts · Leads */}
+      <Tabs
+        value={kind}
+        onValueChange={(v) => {
+          setKind(v as ContactKind);
+          setPage(0);
+        }}
+      >
+        <TabsList aria-label={t('kindTabs.label')}>
+          {(['all', 'contacts', 'leads'] as const).map((k) => (
+            <TabsTrigger key={k} value={k} className="group gap-1.5 px-3">
+              {t(`kindTabs.${k}`)}
+              {kindCounts && (
+                <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground group-data-active:bg-primary/10 group-data-active:text-primary">
+                  {kindCounts[k].toLocaleString()}
+                </span>
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {/* Search + tag filter */}
       <div className="space-y-2">
@@ -594,9 +625,15 @@ export default function ContactsPage() {
                   <EmptyState
                     compact
                     icon={Users}
-                    title={hasActiveFilters ? t('noContactsMatch') : t('noContactsYet')}
+                    title={
+                      hasActiveFilters
+                        ? t('noContactsMatch')
+                        : kind === 'leads'
+                          ? t('noLeadContactsYet')
+                          : t('noContactsYet')
+                    }
                     action={
-                      !hasActiveFilters ? (
+                      !hasActiveFilters && kind !== 'leads' ? (
                         <GatedButton
                           canAct={canEdit}
                           gateReason={tGate('reasons.addOrImportContacts')}
@@ -629,6 +666,11 @@ export default function ContactsPage() {
                     <span className="flex items-center gap-2.5">
                       <PersonAvatar name={contact.name || contact.phone} src={contact.avatar_url} size="sm" />
                       {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
+                      {contact.isLead && kind !== 'leads' && (
+                        <Badge variant="soft" className="ml-0.5">
+                          {t('leadBadge')}
+                        </Badge>
+                      )}
                     </span>
                   </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-xs">

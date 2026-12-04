@@ -672,7 +672,15 @@
       "toastBulkDeleted": "{count} contactos eliminados",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Quitar el filtro {name}",
-      "selectContact": "Seleccionar {name}"
+      "selectContact": "Seleccionar {name}",
+      "kindTabs": {
+        "label": "Mostrar",
+        "all": "Todos",
+        "contacts": "Contactos",
+        "leads": "Leads"
+      },
+      "leadBadge": "Lead",
+      "noLeadContactsYet": "Aún no hay contactos de leads. Los contactos aparecen aquí cuando se les vincula un lead."
     },
     "form": {
       "addTitle": "Agregar contacto",
@@ -4034,6 +4042,66 @@
       "done": "{count, plural, one {Lead eliminado} other {# leads eliminados}}",
       "failed": "No se pudo eliminar. Inténtalo de nuevo.",
       "hint": "El contacto y el chat se conservan."
+    },
+    "export": {
+      "button": "Exportar",
+      "buttonSelected": "Exportar {count}",
+      "scopeFiltered": "Leads que coinciden con los filtros",
+      "scopeSelected": "{count, plural, one {# lead seleccionado} other {# leads seleccionados}}",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV (.csv)",
+      "done": "{count, plural, one {Se exportó # lead} other {Se exportaron # leads}}",
+      "truncated": "Se exportaron los {count} leads más recientes. Ajusta los filtros para exportar el resto.",
+      "failed": "No se pudieron exportar los leads. Inténtalo de nuevo.",
+      "sheetName": "Leads",
+      "sourceManual": "Añadido a mano",
+      "sourceMeta": "Formulario de Meta",
+      "organic": "Orgánico",
+      "yes": "Sí",
+      "no": "No",
+      "columns": {
+        "createdAt": "Creado",
+        "name": "Nombre",
+        "phone": "Teléfono",
+        "email": "Email",
+        "city": "Ciudad",
+        "company": "Empresa",
+        "status": "Estado",
+        "assignedTo": "Asignado a",
+        "source": "Origen",
+        "campaign": "Campaña",
+        "adSet": "Conjunto de anuncios",
+        "ad": "Anuncio",
+        "form": "Formulario",
+        "platform": "Plataforma",
+        "whatsappConsent": "Consentimiento de WhatsApp",
+        "autoMessage": "Mensaje automático de WhatsApp",
+        "repliedAt": "Respondió",
+        "leadId": "ID de lead de Meta",
+        "notes": "Notas"
+      },
+      "status": {
+        "new": "Nuevo",
+        "contacted": "Contactado",
+        "qualified": "Calificado",
+        "won": "Ganado",
+        "lost": "Perdido",
+        "invalid": "No válido"
+      },
+      "platform": {
+        "fb": "Facebook",
+        "ig": "Instagram",
+        "msg": "Messenger",
+        "an": "Audience Network"
+      },
+      "autoMessage": {
+        "pending": "En cola",
+        "sent": "Enviado",
+        "delivered": "Entregado",
+        "read": "Leído",
+        "failed": "Falló",
+        "skipped": "Omitido"
+      }
     }
   },
   "WhatsAppSendErrors": {

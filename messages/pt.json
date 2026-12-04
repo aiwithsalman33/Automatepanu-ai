@@ -672,7 +672,15 @@
       "toastBulkDeleted": "{count} contatos excluídos",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Remover o filtro {name}",
-      "selectContact": "Selecionar {name}"
+      "selectContact": "Selecionar {name}",
+      "kindTabs": {
+        "label": "Mostrar",
+        "all": "Todos",
+        "contacts": "Contatos",
+        "leads": "Leads"
+      },
+      "leadBadge": "Lead",
+      "noLeadContactsYet": "Ainda não há contatos vindos de leads. Os contatos aparecem aqui quando um lead é vinculado a eles."
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -4034,6 +4042,66 @@
       "done": "{count, plural, one {Lead excluído} other {# leads excluídos}}",
       "failed": "Não foi possível excluir. Tente novamente.",
       "hint": "O contato e a conversa são mantidos."
+    },
+    "export": {
+      "button": "Exportar",
+      "buttonSelected": "Exportar {count}",
+      "scopeFiltered": "Leads que correspondem aos filtros",
+      "scopeSelected": "{count, plural, one {# lead selecionado} other {# leads selecionados}}",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV (.csv)",
+      "done": "{count, plural, one {# lead exportado} other {# leads exportados}}",
+      "truncated": "Os {count} leads mais recentes foram exportados. Refine os filtros para exportar o restante.",
+      "failed": "Não foi possível exportar os leads. Tente novamente.",
+      "sheetName": "Leads",
+      "sourceManual": "Adicionado manualmente",
+      "sourceMeta": "Formulário da Meta",
+      "organic": "Orgânico",
+      "yes": "Sim",
+      "no": "Não",
+      "columns": {
+        "createdAt": "Criado em",
+        "name": "Nome",
+        "phone": "Telefone",
+        "email": "Email",
+        "city": "Cidade",
+        "company": "Empresa",
+        "status": "Status",
+        "assignedTo": "Responsável",
+        "source": "Origem",
+        "campaign": "Campanha",
+        "adSet": "Conjunto de anúncios",
+        "ad": "Anúncio",
+        "form": "Formulário",
+        "platform": "Plataforma",
+        "whatsappConsent": "Consentimento do WhatsApp",
+        "autoMessage": "Mensagem automática do WhatsApp",
+        "repliedAt": "Respondeu",
+        "leadId": "ID do lead na Meta",
+        "notes": "Notas"
+      },
+      "status": {
+        "new": "Novo",
+        "contacted": "Contatado",
+        "qualified": "Qualificado",
+        "won": "Ganho",
+        "lost": "Perdido",
+        "invalid": "Inválido"
+      },
+      "platform": {
+        "fb": "Facebook",
+        "ig": "Instagram",
+        "msg": "Messenger",
+        "an": "Audience Network"
+      },
+      "autoMessage": {
+        "pending": "Na fila",
+        "sent": "Enviada",
+        "delivered": "Entregue",
+        "read": "Lida",
+        "failed": "Falhou",
+        "skipped": "Ignorada"
+      }
     }
   },
   "WhatsAppSendErrors": {
