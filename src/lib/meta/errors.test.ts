@@ -17,6 +17,11 @@ describe('explainMetaAdsError', () => {
     }
   })
 
+  it('maps an app secret from another app to token_invalid, not an outage', () => {
+    const why = explainMetaAdsError(metaErr(100, 'Invalid appsecret_proof provided in the API argument'))
+    expect(why).toMatchObject({ kind: 'token_invalid', httpStatus: 400 })
+  })
+
   it('maps throttling codes to rate_limited with 429', () => {
     const why = explainMetaAdsError(metaErr(17, 'User request limit reached'))
     expect(why).toMatchObject({ kind: 'rate_limited', httpStatus: 429 })

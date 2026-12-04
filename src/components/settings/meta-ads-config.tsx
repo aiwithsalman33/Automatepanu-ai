@@ -72,8 +72,21 @@ interface Health {
   pagesUnsubscribed: { pageId: string; name: string | null }[];
 }
 
-async function readJson<T>(res: Response): Promise<T & { error?: string }> {
-  return (await res.json().catch(() => ({}))) as T & { error?: string };
+interface MetaReason {
+  detail?: string;
+  code?: number | null;
+  subcode?: number | null;
+}
+
+async function readJson<T>(res: Response): Promise<T & { error?: string; meta?: MetaReason }> {
+  return (await res.json().catch(() => ({}))) as T & { error?: string; meta?: MetaReason };
+}
+
+/** Meta's own explanation and error code, e.g. "Error validating access token… (#190/463)". */
+function metaReasonText(meta: MetaReason | undefined): string | null {
+  if (!meta?.detail) return null;
+  const code = meta.code ? ` (#${meta.code}${meta.subcode ? `/${meta.subcode}` : ''})` : '';
+  return `${meta.detail}${code}`;
 }
 
 /**
@@ -143,7 +156,14 @@ export function MetaAdsConfig() {
         body: JSON.stringify({ accessToken: tokenInput.trim(), appSecret: secretInput.trim() || null }),
       });
       const body = await readJson<ConnectionResponse>(r);
-      if (!r.ok) throw new Error(body.error || t('connectFailed'));
+      if (!r.ok) {
+        const reason = metaReasonText(body.meta);
+        toast.error(
+          body.error || t('connectFailed'),
+          reason ? { description: t('metaSaid', { reason }), duration: 20000 } : undefined,
+        );
+        return;
+      }
       applyData(body);
       setTokenInput('');
       setSecretInput('');
