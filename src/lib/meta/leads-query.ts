@@ -30,7 +30,8 @@ export const LEAD_COLUMNS =
 
 export interface LeadRow {
   id: string
-  leadgen_id: string
+  /** Meta's lead id; null for a lead added by hand (source = 'manual'). */
+  leadgen_id: string | null
   page_id: string | null
   form_id: string | null
   ad_id: string | null

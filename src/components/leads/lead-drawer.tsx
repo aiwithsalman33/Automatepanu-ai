@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
-import { Briefcase, MessageSquare, User } from 'lucide-react'
+import { Briefcase, MessageSquare, Trash2, User } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { DealForm } from '@/components/pipelines/deal-form'
@@ -75,11 +75,16 @@ export function LeadDrawer({
   members,
   onClose,
   onChange,
+  canDelete = false,
+  onDelete,
 }: {
   leadId: string | null
   members: { userId: string; name: string | null }[]
   onClose: () => void
   onChange: (id: string, patch: { status?: LeadStatus; assignedTo?: string | null }) => Promise<boolean>
+  /** Owner/admin: show "Delete lead". */
+  canDelete?: boolean
+  onDelete?: (id: string) => Promise<void>
 }) {
   const t = useTranslations('Leads')
   const format = useFormatter()
@@ -222,16 +227,19 @@ export function LeadDrawer({
                 <Field label={t('drawer.email')} value={lead.email} />
                 <Field label={t('drawer.city')} value={lead.city} />
                 {lead.company ? <Field label={t('drawer.company')} value={lead.company} /> : null}
-                <Field
-                  label={t('drawer.consent')}
-                  value={
-                    lead.whatsapp_consent === true
-                      ? t('drawer.consentYes')
-                      : lead.whatsapp_consent === false
-                        ? t('drawer.consentNo')
-                        : t('drawer.consentUnknown')
-                  }
-                />
+                {/* Form consent only exists for Meta leads. */}
+                {lead.source !== 'manual' ? (
+                  <Field
+                    label={t('drawer.consent')}
+                    value={
+                      lead.whatsapp_consent === true
+                        ? t('drawer.consentYes')
+                        : lead.whatsapp_consent === false
+                          ? t('drawer.consentNo')
+                          : t('drawer.consentUnknown')
+                    }
+                  />
+                ) : null}
               </Section>
 
               <section className="space-y-2">
@@ -269,12 +277,18 @@ export function LeadDrawer({
               ) : null}
 
               <Section title={t('drawer.source')}>
-                <Field label={t('table.form')} value={detail.form?.name ?? lead.form_id} />
-                <Field label={t('drawer.campaign')} value={lead.campaign_name ?? (lead.is_organic ? t('organic') : null)} />
-                <Field label={t('drawer.adset')} value={lead.adset_name} />
-                <Field label={t('drawer.ad')} value={lead.ad_name} />
-                <Field label={t('drawer.platform')} value={lead.platform ? t.has(`platform.${lead.platform}`) ? t(`platform.${lead.platform}`) : lead.platform : null} />
-                <Field label={t('drawer.leadId')} value={lead.leadgen_id} mono />
+                {lead.source === 'manual' ? (
+                  <Field label={t('drawer.origin')} value={t('source.manual')} />
+                ) : (
+                  <>
+                    <Field label={t('table.form')} value={detail.form?.name ?? lead.form_id} />
+                    <Field label={t('drawer.campaign')} value={lead.campaign_name ?? (lead.is_organic ? t('organic') : null)} />
+                    <Field label={t('drawer.adset')} value={lead.adset_name} />
+                    <Field label={t('drawer.ad')} value={lead.ad_name} />
+                    <Field label={t('drawer.platform')} value={lead.platform ? t.has(`platform.${lead.platform}`) ? t(`platform.${lead.platform}`) : lead.platform : null} />
+                    <Field label={t('drawer.leadId')} value={lead.leadgen_id} mono />
+                  </>
+                )}
               </Section>
 
               {detail.event ? (
@@ -286,6 +300,23 @@ export function LeadDrawer({
                   </p>
                 </>
               ) : null}
+
+              {canDelete && onDelete ? (
+                <>
+                  <Separator />
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs text-muted-foreground">{t('delete.hint')}</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0 text-destructive hover:text-destructive"
+                      onClick={() => void onDelete(lead.id)}
+                    >
+                      <Trash2 aria-hidden /> {t('drawer.delete')}
+                    </Button>
+                  </div>
+                </>
+              ) : null}
             </div>
             {detail.pipeline && detail.contact ? (
               <DealForm
@@ -294,7 +325,7 @@ export function LeadDrawer({
                 pipelineId={detail.pipeline.id}
                 stages={detail.pipeline.stages}
                 defaultContact={detail.contact as unknown as Contact}
-                defaultTitle={t('drawer.dealTitle', { name: lead.full_name ?? lead.phone ?? lead.leadgen_id })}
+                defaultTitle={t('drawer.dealTitle', { name: lead.full_name ?? lead.phone ?? lead.email ?? t('noName') })}
                 onSaved={() => {
                   setDealOpen(false)
                   toast.success(t('drawer.dealCreated'))

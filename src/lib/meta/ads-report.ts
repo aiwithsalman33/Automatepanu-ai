@@ -32,6 +32,8 @@ export interface AdsRow extends AdsTotals {
   campaignId: string | null
   adsetId: string | null
   adAccountId: string
+  /** Campaign rows: Meta's effective status (ACTIVE, PAUSED…), when the campaign list has it. */
+  status?: string | null
   /** CRM outcome of this row's Meta leads (Leads page statuses); null until merged. */
   quality?: LeadQuality | null
 }
@@ -229,6 +231,7 @@ export function normalizeReport(raw: unknown): AdsReport {
       campaignId: (x.campaignId as string | null) ?? null,
       adsetId: (x.adsetId as string | null) ?? null,
       adAccountId: String(x.adAccountId ?? ''),
+      status: typeof x.status === 'string' ? x.status : null,
       ...totals(x),
     })),
     rowsTruncated: Boolean(r.rowsTruncated),

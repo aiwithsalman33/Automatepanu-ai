@@ -10,7 +10,7 @@ vi.mock('@/lib/auth/account', async (importActual) => ({
 vi.mock('@/lib/db/server', () => ({ serviceDb: () => fake.db }))
 
 import { ForbiddenError, UnauthorizedError } from '@/lib/auth/account'
-import { GET, PATCH } from './route'
+import { DELETE, GET, PATCH, POST } from './route'
 
 let fake: FakeDb
 const L1 = '11111111-1111-4111-8111-111111111111'
@@ -160,5 +160,103 @@ describe('GET /api/leads tags', () => {
   it("offers only the workspace's tags for bulk tagging", async () => {
     const body = await (await get()).json()
     expect(body.tags).toEqual([expect.objectContaining({ id: TAG_A, name: 'hot', color: '#f00' })])
+  })
+})
+
+const send = (method: 'POST' | 'DELETE', body: unknown, origin = 'http://app.test') => {
+  const req = new Request('http://app.test/api/leads', {
+    method,
+    headers: { host: 'app.test', origin, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  return method === 'POST' ? POST(req) : DELETE(req)
+}
+
+describe('POST /api/leads (add a lead by hand)', () => {
+  it('refuses cross-origin requests and viewers', async () => {
+    expect((await send('POST', { fullName: 'Meena' }, 'https://evil.test')).status).toBe(403)
+    h.requireRole.mockRejectedValueOnce(new ForbiddenError())
+    expect((await send('POST', { fullName: 'Meena' })).status).toBe(403)
+    expect(h.requireRole).toHaveBeenLastCalledWith('agent')
+  })
+
+  it('needs a name, phone or email, and valid values', async () => {
+    expect((await send('POST', { city: 'Pune' })).status).toBe(400)
+    expect((await send('POST', { fullName: 'Meena', email: 'not-an-email' })).status).toBe(400)
+    expect((await send('POST', { fullName: 'Meena', phone: '12' })).status).toBe(400)
+    expect((await send('POST', { fullName: 'Meena', status: 'bogus' })).status).toBe(400)
+    expect((await send('POST', { fullName: 'x'.repeat(121) })).status).toBe(400)
+    expect(fake.tables.meta_leads).toHaveLength(3)
+  })
+
+  it('stores a manual lead in the caller’s workspace and links a contact by phone', async () => {
+    const res = await send('POST', {
+      fullName: 'Meena',
+      phone: '98765 43210',
+      email: 'meena@example.com',
+      notes: 'Called about a kitchen',
+      status: 'contacted',
+    })
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    const row = fake.tables.meta_leads.find((l) => l.id === body.leadId)!
+    expect(row).toMatchObject({
+      account_id: 'A',
+      source: 'manual',
+      leadgen_id: null,
+      full_name: 'Meena',
+      phone: '+919876543210',
+      status: 'contacted',
+      answers: [{ key: 'notes', label: 'Notes', value: 'Called about a kitchen' }],
+    })
+    expect(row.contact_id).toBeTruthy()
+    const contact = fake.tables.contacts.find((c) => c.id === row.contact_id)!
+    expect(contact).toMatchObject({ account_id: 'A', phone: '+919876543210', name: 'Meena' })
+    expect(body).toMatchObject({ contactCreated: true })
+  })
+
+  it('assigns only to non-viewer members of the workspace', async () => {
+    expect((await send('POST', { fullName: 'Meena', assignedTo: VIEWER })).status).toBe(400)
+    const ok = await send('POST', { fullName: 'Meena', assignedTo: AGENT })
+    expect(ok.status).toBe(201)
+    const { leadId } = await ok.json()
+    expect(fake.tables.meta_leads.find((l) => l.id === leadId)?.assigned_to).toBe(AGENT)
+  })
+})
+
+describe('DELETE /api/leads', () => {
+  it('is for owners and admins only, same origin', async () => {
+    expect((await send('DELETE', { ids: [L1] }, 'https://evil.test')).status).toBe(403)
+    h.requireRole.mockRejectedValueOnce(new ForbiddenError())
+    expect((await send('DELETE', { ids: [L1] })).status).toBe(403)
+    expect(h.requireRole).toHaveBeenLastCalledWith('admin')
+    expect(fake.tables.meta_leads).toHaveLength(3)
+  })
+
+  it('validates the ids', async () => {
+    expect((await send('DELETE', { ids: [] })).status).toBe(400)
+    expect((await send('DELETE', { ids: ['nope'] })).status).toBe(400)
+  })
+
+  it('deletes only the caller’s leads and keeps their contacts', async () => {
+    const res = await send('DELETE', { ids: [L1, LB] })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ deleted: 1 })
+    expect(fake.tables.meta_leads.map((l) => l.id).sort()).toEqual([L2, LB].sort())
+    expect(fake.tables.contacts.map((c) => c.id)).toContain(C1)
+  })
+})
+
+describe('GET /api/leads campaigns', () => {
+  it('offers every campaign of the workspace, not only those with leads', async () => {
+    fake.tables.meta_campaigns = [
+      { account_id: 'A', campaign_id: '2385009', name: 'Paused offer' },
+      { account_id: 'B', campaign_id: '2385777', name: 'Their campaign' },
+    ]
+    const body = await (await get()).json()
+    expect(body.campaigns).toEqual([
+      { campaignId: '2385001', name: 'Kitchen' },
+      { campaignId: '2385009', name: 'Paused offer' },
+    ])
   })
 })

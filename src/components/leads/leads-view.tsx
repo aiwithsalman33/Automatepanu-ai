@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { CircleAlert, History, Loader2, Magnet, Megaphone, Plug, Search, X } from 'lucide-react'
+import { CircleAlert, History, Loader2, Magnet, Megaphone, Plug, Plus, Search, Trash2, X } from 'lucide-react'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -27,6 +27,7 @@ import {
 } from '@/lib/meta/leads-query'
 import { BROADCAST_PREFILL_KEY } from '@/lib/broadcast-prefill'
 import { cn } from '@/lib/utils'
+import { AddLeadDialog } from './add-lead-dialog'
 import { AutoMessageStatusIcon } from './auto-message-status'
 import { LeadDrawer } from './lead-drawer'
 import { LeadStatusBadge, LeadStatusSelect } from './lead-status'
@@ -96,6 +97,7 @@ export function LeadsView() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [search, setSearch] = useState(q)
   const [busy, setBusy] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
   const requestRef = useRef(0)
 
   const setParams = useCallback(
@@ -259,6 +261,51 @@ export function LeadsView() {
     router.push('/broadcasts/new?prefill=leads')
   }
 
+  /** Owner/admin: delete leads (their contacts and chats are kept). */
+  const deleteLeads = async (ids: string[]) => {
+    if (ids.length === 0 || !window.confirm(t('delete.confirm', { count: ids.length }))) return false
+    setBusy(true)
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      })
+      const body = (await res.json().catch(() => ({}))) as { deleted?: number; error?: string }
+      if (!res.ok) throw new Error(body.error)
+      const gone = new Set(ids)
+      setData((d) => (d ? { ...d, leads: d.leads.filter((l) => !gone.has(l.id)) } : d))
+      setExtra((e) => e.filter((l) => !gone.has(l.id)))
+      setSelected(new Set())
+      toast.success(t('delete.done', { count: body.deleted ?? ids.length }))
+      return true
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : t('delete.failed'))
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const addButton = (variant: 'default' | 'outline' = 'default') =>
+    data?.canEdit ? (
+      <Button variant={variant} size="sm" onClick={() => setAddOpen(true)}>
+        <Plus aria-hidden /> {t('add.button')}
+      </Button>
+    ) : null
+
+  const addDialog = (
+    <AddLeadDialog
+      open={addOpen}
+      onOpenChange={setAddOpen}
+      members={data?.members ?? []}
+      onAdded={(id) => {
+        void load()
+        setParams({ lead: id })
+      }}
+    />
+  )
+
   const backfill = async () => {
     setBusy(true)
     try {
@@ -276,36 +323,29 @@ export function LeadsView() {
 
   if (failed && !data) return <ErrorState onRetry={() => void load()} />
 
-  if (data && data.connection === 'not_connected') {
+  if (data && leads.length === 0 && !filtered && (data.connection === 'not_connected' || data.pages.length === 0)) {
+    const kind = data.connection === 'not_connected' ? 'notConnected' : 'noPages'
     return (
-      <EmptyState
-        icon={Plug}
-        title={t('empty.notConnected.title')}
-        description={t('empty.notConnected.description')}
-        action={
-          data.canManage ? (
-            <Link href="/settings?tab=meta" className={buttonVariants()}>
-              {t('empty.notConnected.action')}
-            </Link>
-          ) : undefined
-        }
-      />
-    )
-  }
-  if (data && data.pages.length === 0 && leads.length === 0) {
-    return (
-      <EmptyState
-        icon={Magnet}
-        title={t('empty.noPages.title')}
-        description={t('empty.noPages.description')}
-        action={
-          data.canManage ? (
-            <Link href="/settings?tab=meta" className={buttonVariants()}>
-              {t('empty.noPages.action')}
-            </Link>
-          ) : undefined
-        }
-      />
+      <>
+        <EmptyState
+          icon={kind === 'notConnected' ? Plug : Magnet}
+          title={t(`empty.${kind}.title`)}
+          description={t(`empty.${kind}.description`)}
+          action={
+            data.canManage || data.canEdit ? (
+              <div className="flex flex-wrap justify-center gap-2">
+                {data.canManage ? (
+                  <Link href="/settings?tab=meta" className={buttonVariants()}>
+                    {t(`empty.${kind}.action`)}
+                  </Link>
+                ) : null}
+                {addButton('outline')}
+              </div>
+            ) : undefined
+          }
+        />
+        {addDialog}
+      </>
     )
   }
 
@@ -443,6 +483,7 @@ export function LeadsView() {
               <History aria-hidden /> {t('backfill.action')}
             </Button>
           ) : null}
+          {addButton()}
         </div>
       </div>
 
@@ -515,6 +556,17 @@ export function LeadsView() {
           <Button variant="outline" size="sm" onClick={sendTemplate} disabled={busy}>
             <Megaphone aria-hidden /> {t('bulk.sendTemplate')}
           </Button>
+          {data?.canManage ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              onClick={() => void deleteLeads([...selected])}
+              disabled={busy}
+            >
+              <Trash2 aria-hidden /> {t('delete.action')}
+            </Button>
+          ) : null}
           <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
             {t('bulk.clear')}
           </Button>
@@ -537,10 +589,15 @@ export function LeadsView() {
               title={t('empty.noLeads.title')}
               description={t('empty.noLeads.description')}
               action={
-                data.canManage ? (
-                  <Button variant="outline" onClick={backfill} disabled={busy || backfilling}>
-                    <History aria-hidden /> {t('backfill.action')}
-                  </Button>
+                data.canManage || data.canEdit ? (
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {data.canManage && data.pages.length > 0 ? (
+                      <Button variant="outline" onClick={backfill} disabled={busy || backfilling}>
+                        <History aria-hidden /> {t('backfill.action')}
+                      </Button>
+                    ) : null}
+                    {addButton('outline')}
+                  </div>
                 ) : undefined
               }
             />
@@ -589,7 +646,7 @@ export function LeadsView() {
                             return next
                           })
                         }
-                        aria-label={t('bulk.select', { name: l.full_name ?? l.phone ?? l.email ?? l.leadgen_id })}
+                        aria-label={t('bulk.select', { name: l.full_name ?? l.phone ?? l.email ?? t('noName') })}
                       />
                     </TableCell>
                   ) : null}
@@ -615,7 +672,9 @@ export function LeadsView() {
                       {format.relativeTime(new Date(l.created_time), now)}
                     </time>
                   </TableCell>
-                  <TableCell className="hidden max-w-[12rem] truncate md:table-cell">{l.form_name ?? '—'}</TableCell>
+                  <TableCell className="hidden max-w-[12rem] truncate md:table-cell">
+                    {l.source === 'manual' ? <span className="text-muted-foreground">{t('source.manual')}</span> : (l.form_name ?? '—')}
+                  </TableCell>
                   <TableCell className="hidden max-w-[14rem] lg:table-cell">
                     <span className="block truncate">{l.campaign_name ?? (l.is_organic ? t('organic') : '—')}</span>
                     {l.ad_name ? <span className="block truncate text-xs text-muted-foreground">{l.ad_name}</span> : null}
@@ -655,7 +714,12 @@ export function LeadsView() {
         members={data?.members ?? []}
         onClose={() => setParams({ lead: null })}
         onChange={async (id, patch) => update([id], patch)}
+        canDelete={Boolean(data?.canManage)}
+        onDelete={async (id) => {
+          if (await deleteLeads([id])) setParams({ lead: null })
+        }}
       />
+      {addDialog}
     </div>
   )
 }

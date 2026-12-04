@@ -678,6 +678,25 @@ export const TABLES: TableSpec[] = [
       leads: 1,
     }),
   },
+  // Campaign list per ad account (0015): members read, the insights sync
+  // writes with the service role.
+  {
+    table: 'meta_campaigns',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    blindColumn: 'synced_at',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      ad_account_id: `act_${Math.floor(Math.random() * 1e12)}`,
+      campaign_id: `${Math.floor(Math.random() * 1e15)}`,
+      name: 'Diwali offer',
+      effective_status: 'PAUSED',
+    }),
+  },
   // Lead capture (0011). Same shape: members read, writes service-only
   // (agents change status/assignee through /api/leads, scoped by
   // account_id). Raw webhook events are admin-only.

@@ -50,7 +50,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             .order('created_at', { ascending: true })
             .limit(1)
         : Promise.resolve({ data: [] }),
-      canEditSettings(role)
+      // Manual leads have no Meta capture event.
+      canEditSettings(role) && row.leadgen_id
         ? db
             .from('meta_lead_events')
             .select('status, attempts, last_error, received_at, processed_at, source')
