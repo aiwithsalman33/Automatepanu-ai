@@ -29,6 +29,7 @@ import { BROADCAST_PREFILL_KEY } from '@/lib/broadcast-prefill'
 import { cn } from '@/lib/utils'
 import { AddLeadDialog } from './add-lead-dialog'
 import { AutoMessageStatusIcon } from './auto-message-status'
+import { ExportMenu } from './export-menu'
 import { LeadDrawer } from './lead-drawer'
 import { LeadStatusBadge, LeadStatusSelect } from './lead-status'
 
@@ -482,6 +483,9 @@ export function LeadsView() {
             <Button variant="outline" size="sm" onClick={backfill} disabled={busy || backfilling}>
               <History aria-hidden /> {t('backfill.action')}
             </Button>
+          ) : null}
+          {data?.canEdit && leads.length > 0 ? (
+            <ExportMenu queryString={queryString} selectedIds={[...selected]} />
           ) : null}
           {addButton()}
         </div>

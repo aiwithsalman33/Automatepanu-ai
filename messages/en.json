@@ -672,7 +672,15 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "kindTabs": {
+        "label": "Show",
+        "all": "All",
+        "contacts": "Contacts",
+        "leads": "Leads"
+      },
+      "leadBadge": "Lead",
+      "noLeadContactsYet": "No contacts from leads yet. Contacts appear here when a lead is linked to them."
     },
     "form": {
       "addTitle": "Add Contact",
@@ -4034,6 +4042,66 @@
       "done": "{count, plural, one {Lead deleted} other {# leads deleted}}",
       "failed": "Couldn’t delete. Please try again.",
       "hint": "The contact and chat are kept."
+    },
+    "export": {
+      "button": "Export",
+      "buttonSelected": "Export {count}",
+      "scopeFiltered": "Leads matching the filters",
+      "scopeSelected": "{count, plural, one {# selected lead} other {# selected leads}}",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV (.csv)",
+      "done": "{count, plural, one {Exported # lead} other {Exported # leads}}",
+      "truncated": "Exported the newest {count} leads. Narrow the filters to export the rest.",
+      "failed": "Couldn't export the leads. Try again.",
+      "sheetName": "Leads",
+      "sourceManual": "Added by hand",
+      "sourceMeta": "Meta lead form",
+      "organic": "Organic",
+      "yes": "Yes",
+      "no": "No",
+      "columns": {
+        "createdAt": "Created",
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "city": "City",
+        "company": "Company",
+        "status": "Status",
+        "assignedTo": "Assigned to",
+        "source": "Source",
+        "campaign": "Campaign",
+        "adSet": "Ad set",
+        "ad": "Ad",
+        "form": "Form",
+        "platform": "Platform",
+        "whatsappConsent": "WhatsApp consent",
+        "autoMessage": "WhatsApp auto-message",
+        "repliedAt": "Replied",
+        "leadId": "Meta lead ID",
+        "notes": "Notes"
+      },
+      "status": {
+        "new": "New",
+        "contacted": "Contacted",
+        "qualified": "Qualified",
+        "won": "Won",
+        "lost": "Lost",
+        "invalid": "Invalid"
+      },
+      "platform": {
+        "fb": "Facebook",
+        "ig": "Instagram",
+        "msg": "Messenger",
+        "an": "Audience Network"
+      },
+      "autoMessage": {
+        "pending": "Queued",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "read": "Read",
+        "failed": "Failed",
+        "skipped": "Skipped"
+      }
     }
   },
   "WhatsAppSendErrors": {

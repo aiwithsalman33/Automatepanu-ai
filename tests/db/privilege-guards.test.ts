@@ -278,6 +278,53 @@ describe("data RPCs are scoped to the caller's account", () => {
     });
   });
 
+  it("filter_contacts and contact_kind_counts only see the caller's leads", async () => {
+    // Link each tenant's lead to that tenant's contact, so both contacts
+    // are "lead contacts".
+    await c.query('UPDATE meta_leads SET contact_id = $2 WHERE id = $1', [
+      fx.A.ids.meta_leads,
+      fx.A.ids.contacts,
+    ]);
+    await c.query('UPDATE meta_leads SET contact_id = $2 WHERE id = $1', [
+      fx.B.ids.meta_leads,
+      fx.B.ids.contacts,
+    ]);
+    try {
+      await asPrincipal(c, user(fx.A.members.agent), async (cc) => {
+        const q =
+          'SELECT (contact).id AS id, (contact).account_id AS account_id, is_lead, total_count FROM filter_contacts($1, NULL, NULL, 500, 0)';
+        const leads = await cc.query(q, ['leads']);
+        expect(leads.rows.map((r) => r.id)).toContain(fx.A.ids.contacts);
+        expect(leads.rows.every((r) => r.is_lead === true)).toBe(true);
+        const all = await cc.query(q, ['all']);
+        expect(all.rows.every((r) => r.account_id === fx.A.accountId)).toBe(true);
+        expect(all.rows.map((r) => r.id)).not.toContain(fx.B.ids.contacts);
+        const plain = await cc.query(q, ['contacts']);
+        expect(plain.rows.map((r) => r.id)).not.toContain(fx.A.ids.contacts);
+        expect(plain.rows.every((r) => r.is_lead === false)).toBe(true);
+
+        const counts = await cc.query(
+          'SELECT all_count, contact_count, lead_count FROM contact_kind_counts(NULL, NULL)'
+        );
+        const own = await c.query(
+          'SELECT count(*) AS n FROM contacts WHERE account_id = $1',
+          [fx.A.accountId]
+        );
+        const row = counts.rows[0];
+        expect(Number(row.all_count)).toBe(Number(own.rows[0].n));
+        expect(Number(row.lead_count)).toBe(leads.rowCount);
+        expect(Number(row.contact_count) + Number(row.lead_count)).toBe(
+          Number(row.all_count)
+        );
+      });
+    } finally {
+      await c.query(
+        'UPDATE meta_leads SET contact_id = NULL WHERE id = ANY($1)',
+        [[fx.A.ids.meta_leads, fx.B.ids.meta_leads]]
+      );
+    }
+  });
+
   it("match_ai_knowledge_fts returns nothing for another tenant's account id", async () => {
     await asPrincipal(c, user(fx.A.members.agent), async (cc) => {
       const own = await cc.query(

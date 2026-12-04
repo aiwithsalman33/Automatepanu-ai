@@ -672,7 +672,15 @@
       "toastBulkDeleted": "연락처 {count}개가 삭제되었습니다",
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
-      "selectContact": "{name} 선택"
+      "selectContact": "{name} 선택",
+      "kindTabs": {
+        "label": "보기",
+        "all": "전체",
+        "contacts": "연락처",
+        "leads": "리드"
+      },
+      "leadBadge": "리드",
+      "noLeadContactsYet": "아직 리드에서 온 연락처가 없습니다. 리드가 연결되면 여기에 표시됩니다."
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -4034,6 +4042,66 @@
       "done": "{count, plural, one {리드를 삭제했습니다} other {리드 #개를 삭제했습니다}}",
       "failed": "삭제하지 못했습니다. 다시 시도하세요.",
       "hint": "연락처와 채팅은 유지됩니다."
+    },
+    "export": {
+      "button": "내보내기",
+      "buttonSelected": "{count}개 내보내기",
+      "scopeFiltered": "필터와 일치하는 리드",
+      "scopeSelected": "선택한 리드 {count}개",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV (.csv)",
+      "done": "리드 {count}개를 내보냈습니다",
+      "truncated": "최신 리드 {count}개를 내보냈습니다. 나머지를 내보내려면 필터를 좁히세요.",
+      "failed": "리드를 내보내지 못했습니다. 다시 시도하세요.",
+      "sheetName": "리드",
+      "sourceManual": "직접 추가",
+      "sourceMeta": "Meta 리드 양식",
+      "organic": "자연 유입",
+      "yes": "예",
+      "no": "아니요",
+      "columns": {
+        "createdAt": "생성일",
+        "name": "이름",
+        "phone": "전화번호",
+        "email": "이메일",
+        "city": "도시",
+        "company": "회사",
+        "status": "상태",
+        "assignedTo": "담당자",
+        "source": "출처",
+        "campaign": "캠페인",
+        "adSet": "광고 세트",
+        "ad": "광고",
+        "form": "양식",
+        "platform": "플랫폼",
+        "whatsappConsent": "WhatsApp 동의",
+        "autoMessage": "WhatsApp 자동 메시지",
+        "repliedAt": "답장",
+        "leadId": "Meta 리드 ID",
+        "notes": "메모"
+      },
+      "status": {
+        "new": "신규",
+        "contacted": "연락함",
+        "qualified": "적격",
+        "won": "성사",
+        "lost": "실패",
+        "invalid": "무효"
+      },
+      "platform": {
+        "fb": "Facebook",
+        "ig": "Instagram",
+        "msg": "Messenger",
+        "an": "Audience Network"
+      },
+      "autoMessage": {
+        "pending": "대기 중",
+        "sent": "보냄",
+        "delivered": "전달됨",
+        "read": "읽음",
+        "failed": "실패",
+        "skipped": "건너뜀"
+      }
     }
   },
   "WhatsAppSendErrors": {

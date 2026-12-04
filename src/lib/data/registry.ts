@@ -107,6 +107,8 @@ export const DATA_TABLES: Record<string, TableSpec> = {
 /** RPCs the browser may call, with the argument names each accepts. */
 export const DATA_RPCS: Record<string, readonly string[]> = {
   filter_contacts_by_tags: ['p_tag_ids', 'p_search', 'p_limit', 'p_offset'],
+  filter_contacts: ['p_kind', 'p_tag_ids', 'p_search', 'p_limit', 'p_offset'],
+  contact_kind_counts: ['p_tag_ids', 'p_search'],
   touch_presence: ['p_status'],
   dashboard_overview: ['p_days', 'p_tz'],
   acquire_broadcast_delivery_lease: ['p_broadcast_id'],

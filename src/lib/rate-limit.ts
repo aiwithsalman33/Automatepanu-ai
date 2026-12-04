@@ -200,6 +200,7 @@ export const RATE_LIMITS = {
   metaRead: { limit: 60, windowMs: 60_000 },
   /** Adding or deleting leads by hand on the Leads page, per user. */
   leadsWrite: { limit: 30, windowMs: 60_000 },
+  leadsExport: { limit: 10, windowMs: 60_000 },
   // Ads "Sync now": each one can start a Meta report job.
   metaSync: { limit: 4, windowMs: 10 * 60_000 },
   whatsappAdmin: { limit: 30, windowMs: 60_000 },
