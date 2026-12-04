@@ -20,7 +20,8 @@ import { explainMetaAdsError } from './errors'
 import { ingestLead, MAX_ATTEMPTS, upsertForm } from './lead-ingest'
 import { listFormLeads, listPageForms } from './leads-graph'
 
-export const RECONCILE_EVERY_MS = 15 * 60_000
+/** How often each selected Page is asked for new leads (the cron ticks every minute). */
+export const RECONCILE_EVERY_MS = 60_000
 export const RECONCILE_OVERLAP_MS = 60 * 60_000
 export const FIRST_RUN_LOOKBACK_MS = 24 * 3600_000
 export const BACKFILL_DAYS = 90

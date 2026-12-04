@@ -31,7 +31,7 @@ async function runJob(name: keyof typeof running, job: () => Promise<void>) {
  *   * Ads insights: ad accounts not synced for 2 hours re-read their
  *     last 3 days; new ones backfill 90 days.
  *   * Lead Ads: each selected Page re-reads its forms' recent leads every
- *     15 minutes (90 days when a backfill was asked for), and failed
+ *     minute (90 days when a backfill was asked for), and failed
  *     webhook events are retried.
  */
 export async function GET(request: Request) {

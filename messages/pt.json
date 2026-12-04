@@ -2485,7 +2485,7 @@
       "leadFields": {
         "title": "Campos dos formulários",
         "description": "Escolha onde cada pergunta dos seus formulários de leads é salva no CRM.",
-        "empty": "Seus formulários aparecem aqui após o primeiro lead, ou em até 15 minutos depois de escolher uma Página.",
+        "empty": "Seus formulários aparecem aqui após o primeiro lead, ou em até um minuto depois de escolher uma Página.",
         "questions": "{count, plural, one {# pergunta} other {# perguntas}}",
         "noQuestions": "O Meta não retornou perguntas para este formulário.",
         "targetFor": "Onde salvar “{question}”",
@@ -2514,7 +2514,7 @@
       "tokenLabel": "Token de acesso",
       "tokenHint": "Melhor: um token de usuário do sistema em Configurações do negócio da Meta → Usuários → Usuários do sistema → Gerar token (não expira). Um token de usuário do Explorador da API Graph também funciona, mas expira.",
       "appSecretLabel": "Chave secreta do app (opcional)",
-      "appSecretHint": "No seu app da Meta → Configurações do app → Básico. Necessária para receber leads na hora por webhook e quando o app exige a chave secreta. Sem ela, os novos leads chegam em até 15 minutos.",
+      "appSecretHint": "No seu app da Meta → Configurações do app → Básico. Necessária para receber leads na hora por webhook e quando o app exige a chave secreta. Sem ela, os novos leads chegam em cerca de um minuto.",
       "appSecretSaved": "Salva. Deixe vazio para remover ou cole uma nova.",
       "updateToken": "Salvar token",
       "updateTitle": "Atualizar o token de acesso",
@@ -2523,7 +2523,7 @@
       "copied": "Copiado.",
       "webhookTitle": "Leads na hora (webhook)",
       "webhookBody": "No seu app da Meta → Webhooks → Page, use esta URL de retorno de chamada e este token de verificação e assine o campo leadgen. Os leads passam a chegar em segundos.",
-      "webhookNeedsSecret": "Os novos leads são verificados a cada 15 minutos. Para recebê-los na hora, atualize o token e adicione a chave secreta do app: uma URL de retorno de chamada e um token de verificação aparecem aqui.",
+      "webhookNeedsSecret": "Os novos leads são verificados a cada minuto. Para recebê-los na hora, atualize o token e adicione a chave secreta do app: uma URL de retorno de chamada e um token de verificação aparecem aqui.",
       "webhookUrl": "URL de retorno de chamada",
       "webhookVerifyToken": "Token de verificação",
       "webhookSteps": "Use o mesmo app da Meta que emitiu o token. A Meta verifica a URL uma vez ao salvar; depois, os leads das páginas escolhidas chegam direto aqui."
@@ -3881,6 +3881,8 @@
       "allAutoMessages": "Qualquer mensagem automática"
     },
     "lastChecked": "Verificado com o Meta {time}",
+    "syncError": "Não foi possível ler os leads de {page}: {reason}",
+    "syncErrorFix": "Abrir configurações da Meta",
     "backfill": {
       "action": "Importar últimos 90 dias",
       "started": "Importação iniciada. Leads anteriores aparecem nos próximos minutos.",

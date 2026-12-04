@@ -77,7 +77,7 @@ describe('findDuePages', () => {
   it('returns due, never-run and backfill-requested Pages of connected workspaces', async () => {
     tables.meta_pages.push(
       page('A', '1', { leads_synced_at: minsAgo(20) }), // due
-      page('A', '2', { leads_synced_at: minsAgo(5) }), // fresh
+      page('A', '2', { leads_synced_at: new Date(NOW.getTime() - 30_000).toISOString() }), // checked 30 s ago: not due yet
       page('A', '3'), // never run
       page('A', '4', { leads_synced_at: minsAgo(5), leads_backfill_requested_at: minsAgo(1) }), // backfill
       page('A', '5', { leads_sync_started_at: minsAgo(2) }), // someone is on it
