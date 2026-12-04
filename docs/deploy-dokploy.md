@@ -232,6 +232,7 @@ Environment, then redeploy.
 | 502/404 on the domain                       | Domain must point to service **caddy**, port **8080**; check `caddy` is healthy |
 | Certificate errors                          | DNS not on the VPS yet, or Cloudflare proxy on                                  |
 | `[bootstrap] … skipped (password shorter…)` | Bootstrap passwords need 6+ characters                                          |
+| Saving fails with `HTTP 404 · keys (none)` or “Could not find the … column … in the schema cache” | PostgREST is using a schema from before the last migration. Restart the **postgrest** service. Deploys from this version on reload it automatically (the `migrate` log shows `asked PostgREST to reload its schema`) |
 | No verification email                       | `SMTP_*` wrong (the app log shows the SMTP error); check spam, SPF/DKIM         |
 | Meta webhook verification fails             | Verify token must match Settings → WhatsApp; URL must be HTTPS                  |
 | `/admin` shows 404                          | You're not signed in as the `PLATFORM_ADMIN_EMAIL` account                      |

@@ -175,10 +175,12 @@ async function main() {
   console.log(
     `✓ ${ran.length} migration(s) ${direction === 'up' ? 'applied' : 'reverted'}`
   );
-  // PostgREST caches the schema: without a reload it keeps refusing new
-  // columns ("Could not find the 'x' column … in the schema cache") until
-  // it restarts, and a redeploy doesn't always restart it.
-  if (ran.length > 0) await reloadPostgrestSchema(databaseUrl);
+  // PostgREST caches the schema. Without a reload it keeps answering
+  // writes to new tables with a bare 404 (and refusing new columns) until
+  // it restarts, and a redeploy doesn't always restart it. Reload on every
+  // run, not only when something ran: an earlier deploy may have applied
+  // migrations without PostgREST noticing.
+  if (direction === 'up' || ran.length > 0) await reloadPostgrestSchema(databaseUrl);
 }
 
 /** Ask PostgREST to re-read the schema. Best-effort: never fails a deploy. */

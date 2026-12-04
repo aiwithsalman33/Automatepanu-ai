@@ -125,6 +125,12 @@ describe('describeDbError', () => {
     expect(describeDbError('Bad gateway', 502)).toBe('HTTP 502 · body "Bad gateway"')
     expect(describeDbError([], 400)).toBe('HTTP 400 · keys (none)')
   })
+
+  it('names the stale PostgREST schema cache behind a bare 404', () => {
+    const text = describeDbError({}, 404)
+    expect(text.startsWith('HTTP 404 · keys (none) · ')).toBe(true)
+    expect(text).toContain('restart the postgrest service')
+  })
 })
 
 describe('saveConnection', () => {
