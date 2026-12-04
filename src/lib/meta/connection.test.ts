@@ -29,6 +29,7 @@ import {
   applySelection,
   checkHealth,
   connectWithToken,
+  describeDbError,
   disconnect,
   getAccountAppSecret,
   getConnectionView,
@@ -107,6 +108,22 @@ describe('toView', () => {
     expect(view.missingScopes.ads).toEqual([])
     expect(view.missingScopes.leads).toContain('leads_retrieval')
     expect(toView(null, [], [])).toMatchObject({ status: 'not_connected', adAccounts: [], pages: [] })
+  })
+})
+
+describe('describeDbError', () => {
+  it('reads PostgREST errors and never echoes the failing row', () => {
+    const text = describeDbError(
+      { code: '23502', message: 'null value in column "x"', details: 'Failing row contains (enc:token, …).', hint: null },
+      400,
+    )
+    expect(text).toBe('HTTP 400 · code 23502 · null value in column "x"')
+  })
+
+  it('still says something useful for odd shapes', () => {
+    expect(describeDbError({ error: 'nope' }, 502)).toBe('HTTP 502 · keys error')
+    expect(describeDbError('Bad gateway', 502)).toBe('HTTP 502 · body "Bad gateway"')
+    expect(describeDbError([], 400)).toBe('HTTP 400 · keys (none)')
   })
 })
 
