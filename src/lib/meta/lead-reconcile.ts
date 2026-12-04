@@ -175,8 +175,14 @@ export async function reconcilePage(
       .eq('account_id', page.account_id)
     return { ...base, ok: true, checked, created }
   } catch (err) {
-    const key = (err as { key?: string }).key ?? explainMetaAdsError(err).key
-    console.error(`[meta-leads] reconcile page ${page.page_id} (account ${page.account_id}) failed: ${key}`)
+    const explained = explainMetaAdsError(err)
+    const key = (err as { key?: string }).key ?? explained.key
+    // Meta's own words (never the token) so an unmapped error is diagnosable.
+    const detail = explained.detail.replace(/(access_token|appsecret_proof)=[^&\s]+/gi, '$1=…').slice(0, 300)
+    console.error(
+      `[meta-leads] reconcile page ${page.page_id} (account ${page.account_id}) failed: ${key}` +
+        ` (code ${explained.code ?? '-'}/${explained.subcode ?? '-'}): ${detail}`,
+    )
     // Due again in RECONCILE_EVERY_MS; the backfill request stays set.
     await db
       .from('meta_pages')

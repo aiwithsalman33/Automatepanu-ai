@@ -80,6 +80,15 @@ describe('graphUrl', () => {
     expect(url.searchParams.has('skip')).toBe(false)
     expect(url.searchParams.has('nothing')).toBe(false)
   })
+  it('serialises a list of objects (Lead Ads filtering) as JSON, not "[object Object]"', () => {
+    const url = graphUrl('123/leads', {
+      filtering: [{ field: 'time_created', operator: 'GREATER_THAN', value: 1764700000 }],
+    })
+    expect(url.searchParams.get('filtering')).not.toContain('[object Object]')
+    expect(JSON.parse(url.searchParams.get('filtering')!)).toEqual([
+      { field: 'time_created', operator: 'GREATER_THAN', value: 1764700000 },
+    ])
+  })
   it('accepts absolute Graph URLs (paging.next)', () => {
     const next = 'https://graph.facebook.com/v27.0/123/leads?after=abc'
     expect(graphUrl(next).toString()).toBe(next)

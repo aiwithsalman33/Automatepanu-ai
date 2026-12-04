@@ -321,7 +321,12 @@ const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 
 function queryValue(value: GraphQueryValue): string | null {
   if (value === undefined || value === null) return null
-  if (Array.isArray(value)) return value.join(',')
+  // A list of plain values is a comma list (fields=id,name); a list of
+  // objects is JSON (filtering=[{"field":…}]). Joining objects would send
+  // "[object Object]", which Meta rejects as an invalid parameter.
+  if (Array.isArray(value)) {
+    return value.some((v) => v !== null && typeof v === 'object') ? JSON.stringify(value) : value.join(',')
+  }
   if (typeof value === 'object') return JSON.stringify(value)
   return String(value)
 }
