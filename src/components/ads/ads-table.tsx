@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -183,11 +184,31 @@ export function AdsTable({
   )
 }
 
+const STATUS_VARIANT: Record<string, 'soft' | 'secondary' | 'success' | 'outline' | 'danger'> = {
+  ACTIVE: 'success',
+  PAUSED: 'secondary',
+  CAMPAIGN_PAUSED: 'secondary',
+  IN_PROCESS: 'soft',
+  PENDING_REVIEW: 'soft',
+  WITH_ISSUES: 'danger',
+  DISAPPROVED: 'danger',
+  ARCHIVED: 'outline',
+  DELETED: 'outline',
+}
+
 function RowName({ row }: { row: AdsRow }) {
   const t = useTranslations('Ads.table')
+  const status = row.status && t.has(`status.${row.status}`) ? row.status : null
   return (
     <span className="min-w-0">
-      <span className="block truncate font-medium text-foreground">{row.name ?? t('unnamed', { id: row.id })}</span>
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="truncate font-medium text-foreground">{row.name ?? t('unnamed', { id: row.id })}</span>
+        {status ? (
+          <Badge variant={STATUS_VARIANT[status] ?? 'outline'} className="shrink-0">
+            {t(`status.${status}`)}
+          </Badge>
+        ) : null}
+      </span>
       {row.parentName ? <span className="block truncate text-xs text-muted-foreground">{row.parentName}</span> : null}
     </span>
   )

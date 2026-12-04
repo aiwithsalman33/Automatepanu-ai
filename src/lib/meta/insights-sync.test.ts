@@ -11,6 +11,8 @@ vi.mock('./insights', async (importActual) => ({
   ...(await importActual<typeof import('./insights')>()),
   fetchInsights: insightMocks.fetchInsights,
 }))
+const campaignMocks = vi.hoisted(() => ({ syncCampaigns: vi.fn(async () => 0) }))
+vi.mock('./campaigns', () => ({ syncCampaigns: campaignMocks.syncCampaigns }))
 
 import {
   addDays,
@@ -135,6 +137,10 @@ describe('syncAdAccount', () => {
     const out = await syncAdAccount(acct, { now: NOW })
 
     expect(out).toMatchObject({ ok: true, rows: 2, backfill: true })
+    // The campaign list is refreshed for the same workspace and ad account.
+    expect(campaignMocks.syncCampaigns).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId: 'A', adAccountId: 'act_1' }),
+    )
     expect(insightMocks.fetchInsights).toHaveBeenCalledWith(
       'act_1',
       { since: '2026-09-05', until: '2026-12-03' },

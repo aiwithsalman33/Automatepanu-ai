@@ -19,10 +19,11 @@ import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { getAccountAppSecret } from './connection'
 import { explainMetaAdsError } from './errors'
-import { cleanMapping, mapLeadFields, parseConsent, type LeadQuestion, type MappedLead } from './lead-fields'
+import { cleanMapping, mapLeadFields, parseConsent, toE164, type LeadQuestion, type MappedLead } from './lead-fields'
 import { fetchForm, fetchLead, type MetaLead, type MetaLeadForm } from './leads-graph'
 
 export type LeadSource = 'webhook' | 'reconcile' | 'backfill'
+// 'manual' leads are created by createManualLead, never ingested from Meta.
 
 export interface IngestInput {
   accountId: string
@@ -193,6 +194,92 @@ export async function ingestLead(input: IngestInput): Promise<IngestResult> {
     await finishEvent(db, accountId, leadgenId, now, key)
     return { status: 'failed', error: key }
   }
+}
+
+export const MANUAL_LEAD_TAG = 'manual-lead'
+
+export interface ManualLeadInput {
+  fullName: string | null
+  phone: string | null
+  email: string | null
+  city: string | null
+  company: string | null
+  notes: string | null
+  status: string
+  /** Already checked to be a non-viewer member of the account. */
+  assignedTo: string | null
+}
+
+export class ManualLeadError extends Error {
+  constructor(readonly key: 'invalid_phone' | 'store_failed', detail?: string) {
+    super(detail ?? key)
+  }
+}
+
+/**
+ * A lead typed in on the Leads page (a call, a walk-in). Linked to a
+ * contact the same way as a Meta lead (phone, then email; a new contact
+ * only when there's a phone number) and tagged "manual-lead". No
+ * automations or WhatsApp auto-message run: there is no form consent.
+ * Service role, scoped by account_id.
+ */
+export async function createManualLead(
+  db: DbClient,
+  accountId: string,
+  userId: string,
+  input: ManualLeadInput,
+  now: Date = new Date(),
+): Promise<{ leadId: string; contactId: string | null; contactCreated: boolean }> {
+  let phone: string | null = null
+  if (input.phone) {
+    phone = toE164(input.phone, await accountCountryCode(db, accountId))
+    if (!phone) throw new ManualLeadError('invalid_phone')
+  }
+  const answers = input.notes ? [{ key: 'notes', label: 'Notes', value: input.notes }] : []
+  const mapped: MappedLead = {
+    fullName: input.fullName,
+    email: input.email,
+    phone,
+    phoneRaw: null,
+    city: input.city,
+    company: input.company,
+    answers,
+  }
+
+  const contact = await linkContact(db, accountId, userId, mapped)
+  const { data, error } = await db
+    .from('meta_leads')
+    .insert({
+      account_id: accountId,
+      leadgen_id: null,
+      source: 'manual',
+      created_by: userId,
+      created_time: now.toISOString(),
+      full_name: mapped.fullName,
+      email: mapped.email,
+      phone: mapped.phone,
+      city: mapped.city,
+      company: mapped.company,
+      answers,
+      contact_id: contact?.id ?? null,
+      contact_created: contact?.created ?? false,
+      status: input.status,
+      status_changed_at: input.status === 'new' ? null : now.toISOString(),
+      assigned_to: input.assignedTo,
+    })
+    .select('id')
+    .single<{ id: string }>()
+  if (error || !data) throw new ManualLeadError('store_failed', error?.message)
+
+  if (contact) {
+    try {
+      const tagId = await findOrCreateTag(db, accountId, userId, MANUAL_LEAD_TAG)
+      if (tagId) await addContactTagIfAbsent(db, { accountId, contactId: contact.id, tagId })
+    } catch (err) {
+      console.warn('[leads] manual lead tagging failed:', err instanceof Error ? err.message : err)
+    }
+  }
+  return { leadId: data.id, contactId: contact?.id ?? null, contactCreated: contact?.created ?? false }
 }
 
 class IngestError extends Error {

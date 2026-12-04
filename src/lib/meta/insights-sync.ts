@@ -12,6 +12,7 @@
  */
 
 import { serviceDb, type DbClient } from '@/lib/db/server'
+import { syncCampaigns } from './campaigns'
 import { getConnectionToken } from './connection'
 import { explainMetaAdsError } from './errors'
 import type { GraphUsage } from './graph'
@@ -220,6 +221,14 @@ export async function syncAdAccount(
       rows,
       complete: !fetched.truncated,
       db,
+    })
+    // Every campaign, including paused ones with no figures this period.
+    await syncCampaigns({
+      db,
+      accountId: acct.account_id,
+      adAccountId: acct.ad_account_id,
+      auth: { accessToken: auth.accessToken, appSecret: auth.appSecret },
+      now,
     })
     await finish({
       insights_synced_at: now.toISOString(),

@@ -141,7 +141,9 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
         return { data: out, error: null }
       }
       if (op === 'delete') {
+        const before = rows().length
         tables[table] = rows().filter((r) => !filters.every((f) => f(r)))
+        if (counting) return { data: null, count: before - tables[table].length, error: null } as { data: unknown; error: unknown }
         return { data: null, error: null }
       }
       if (op === 'update') {
@@ -202,7 +204,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
       not: (k: string, o: string, v: unknown) => (filters.push((r) => (o === 'is' && v === null ? r[k] != null : r[k] !== v)), b),
       or: (expr: string) => ((usedOr = true), filters.push(parseOr(expr)), b),
       update: (p: Row, o?: { count?: string }) => ((op = 'update'), (patch = p), o?.count ? (counting = { head: false }) : null, b),
-      delete: () => ((op = 'delete'), b),
+      delete: (o?: { count?: string }) => ((op = 'delete'), o?.count ? (counting = { head: false }) : null, b),
       insert: (r: Row | Row[]) => ((op = 'insert'), (inserted = Array.isArray(r) ? r : [r]), b),
       upsert: (r: Row | Row[], o: { onConflict: string; ignoreDuplicates?: boolean }) => (
         (op = 'upsert'),

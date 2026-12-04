@@ -7,6 +7,7 @@ import { getT } from '@/lib/i18n/translate'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { crossOriginRefused, metaErrorResponse } from '@/lib/meta/route-helpers'
 import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
+import { createManualLead, ManualLeadError } from '@/lib/meta/lead-ingest'
 import {
   applyLeadFilters,
   encodeLeadCursor,
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
     if (!query) return NextResponse.json({ error: t('invalidQuery') }, { status: 400 })
     const tz = validTz(params.get('tz'))
 
-    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes] = await Promise.all([
+    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes, metaCampaignsRes] = await Promise.all([
       applyLeadFilters(db.from('meta_leads').select(LEAD_COLUMNS), accountId, query, tz).limit(query.limit + 1),
       db.from('meta_lead_forms').select('form_id, name, page_id').eq('account_id', accountId).order('name'),
       db
@@ -66,6 +67,8 @@ export async function GET(request: Request) {
         .eq('account_id', accountId)
         .eq('is_selected', true),
       db.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
+      // Every campaign of the ad accounts (paused ones too), not only those with leads.
+      db.from('meta_campaigns').select('campaign_id, name').eq('account_id', accountId).order('name').limit(1000),
     ])
     if (leadsRes.error) throw new Error(leadsRes.error.message)
 
@@ -78,16 +81,22 @@ export async function GET(request: Request) {
     }))
     const formName = new Map(forms.map((f) => [f.formId, f.name]))
     const campaigns = new Map<string, string | null>()
+    for (const c of (metaCampaignsRes.data ?? []) as { campaign_id: string; name: string | null }[]) {
+      campaigns.set(c.campaign_id, c.name)
+    }
     for (const c of (campaignsRes.data ?? []) as { campaign_id: string; campaign_name: string | null }[]) {
       if (!campaigns.has(c.campaign_id)) campaigns.set(c.campaign_id, c.campaign_name)
     }
+    const campaignList = [...campaigns]
+      .map(([campaignId, name]) => ({ campaignId, name }))
+      .sort((a, b) => (a.name ?? a.campaignId).localeCompare(b.name ?? b.campaignId))
 
     return NextResponse.json(
       {
         leads: page.map((r) => ({ ...r, form_name: r.form_id ? (formName.get(r.form_id) ?? null) : null })),
         nextCursor: rows.length > query.limit ? encodeLeadCursor(page[page.length - 1]) : null,
         forms,
-        campaigns: [...campaigns].map(([campaignId, name]) => ({ campaignId, name })),
+        campaigns: campaignList,
         members: ((membersRes.data ?? []) as { user_id: string; full_name: string | null; account_role: string }[])
           .filter((m) => m.account_role !== 'viewer')
           .map((m) => ({ userId: m.user_id, name: m.full_name })),
@@ -108,6 +117,127 @@ export async function GET(request: Request) {
     )
   } catch (err) {
     return metaErrorResponse(err, 'leads GET')
+  }
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const text = (v: unknown, max: number): string | null | undefined => {
+  if (v === undefined || v === null) return null
+  if (typeof v !== 'string') return undefined
+  const s = v.trim()
+  if (s.length > max) return undefined
+  return s || null
+}
+
+/**
+ * POST /api/leads  { fullName?, phone?, email?, city?, company?, notes?, status?, assignedTo? }
+ *
+ * Add a lead by hand (a call, a walk-in). Agent or above. Needs a name, a
+ * phone number or an email. Linked to a contact like a Meta lead; no
+ * automation or auto-message runs. Service role, scoped by the caller's
+ * account.
+ */
+export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return crossOriginRefused()
+  try {
+    const { accountId, userId } = await requireRole('agent')
+    const limit = checkRateLimit(`leads-write:${userId}`, RATE_LIMITS.leadsWrite)
+    if (!limit.success) return rateLimitResponse(limit)
+
+    let body: Record<string, unknown>
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    }
+    const fullName = text(body.fullName, 120)
+    const phone = text(body.phone, 32)
+    const email = text(body.email, 254)
+    const city = text(body.city, 120)
+    const company = text(body.company, 120)
+    const notes = text(body.notes, 2000)
+    if ([fullName, phone, email, city, company, notes].some((v) => v === undefined)) {
+      return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    }
+    if (!fullName && !phone && !email) return NextResponse.json({ error: t('manualNeedsContact') }, { status: 400 })
+    if (email && !EMAIL.test(email)) return NextResponse.json({ error: t('invalidEmail') }, { status: 400 })
+    const status = body.status === undefined ? 'new' : body.status
+    if (!isLeadStatus(status)) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+
+    const db = serviceDb()
+    let assignedTo: string | null = null
+    if (body.assignedTo !== undefined && body.assignedTo !== null) {
+      if (typeof body.assignedTo !== 'string' || !UUID.test(body.assignedTo)) {
+        return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+      }
+      const { data: member } = await db
+        .from('account_members')
+        .select('user_id')
+        .eq('account_id', accountId)
+        .eq('user_id', body.assignedTo)
+        .neq('account_role', 'viewer')
+        .maybeSingle()
+      if (!member) return NextResponse.json({ error: t('notAMember') }, { status: 400 })
+      assignedTo = body.assignedTo
+    }
+
+    try {
+      const created = await createManualLead(db, accountId, userId, {
+        fullName: fullName ?? null,
+        phone: phone ?? null,
+        email: email ?? null,
+        city: city ?? null,
+        company: company ?? null,
+        notes: notes ?? null,
+        status,
+        assignedTo,
+      })
+      return NextResponse.json(created, { status: 201 })
+    } catch (err) {
+      if (err instanceof ManualLeadError && err.key === 'invalid_phone') {
+        return NextResponse.json({ error: t('invalidPhone') }, { status: 400 })
+      }
+      throw err
+    }
+  } catch (err) {
+    return metaErrorResponse(err, 'leads POST')
+  }
+}
+
+/**
+ * DELETE /api/leads  { ids: uuid[] }
+ *
+ * Delete leads. Owner or admin. The linked contacts and their chats are
+ * kept. A deleted Meta lead is not imported again: its capture event stays
+ * processed. Service role, scoped by the caller's account, so ids from
+ * another workspace match nothing.
+ */
+export async function DELETE(request: Request) {
+  if (!isSameOrigin(request)) return crossOriginRefused()
+  try {
+    const { accountId, userId } = await requireRole('admin')
+    const limit = checkRateLimit(`leads-write:${userId}`, RATE_LIMITS.leadsWrite)
+    if (!limit.success) return rateLimitResponse(limit)
+
+    let body: { ids?: unknown }
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    }
+    const ids = Array.isArray(body.ids) ? [...new Set(body.ids)] : []
+    if (ids.length === 0 || ids.length > MAX_BULK || !ids.every((id) => typeof id === 'string' && UUID.test(id))) {
+      return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    }
+    const { count, error } = await serviceDb()
+      .from('meta_leads')
+      .delete({ count: 'exact' })
+      .eq('account_id', accountId)
+      .in('id', ids as string[])
+    if (error) throw new Error(error.message)
+    return NextResponse.json({ deleted: count ?? 0 })
+  } catch (err) {
+    return metaErrorResponse(err, 'leads DELETE')
   }
 }
 

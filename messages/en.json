@@ -3288,7 +3288,10 @@
       "invalidBody": "That request isn’t valid.",
       "notAMember": "That person isn’t a member of this workspace.",
       "notFound": "Lead not found.",
-      "noPages": "Pick a Facebook Page for lead capture in Settings → Meta Ads & Leads first."
+      "noPages": "Pick a Facebook Page for lead capture in Settings → Meta Ads & Leads first.",
+      "manualNeedsContact": "Enter a name, phone number or email.",
+      "invalidEmail": "That email address doesn’t look right.",
+      "invalidPhone": "That phone number doesn’t look right. Include the country code, e.g. +91 98765 43210."
     }
   },
   "Marketing": {
@@ -3816,7 +3819,7 @@
         "ad": "Ads"
       },
       "hint": {
-        "campaign": "Select a campaign to see its ad sets.",
+        "campaign": "Every campaign, including paused ones. Select a campaign to see its ad sets.",
         "adset": "Select an ad set to see its ads.",
         "ad": "Every ad in this ad set."
       },
@@ -3839,7 +3842,18 @@
       "unnamed": "Unnamed ({id})",
       "qualityDeals": "{count, plural, one {# deal} other {# deals}} · {cost} each",
       "qualityNoDeals": "No deals yet",
-      "qualityReplied": "{replied} of {crm} replied"
+      "qualityReplied": "{replied} of {crm} replied",
+      "status": {
+        "ACTIVE": "Active",
+        "PAUSED": "Paused",
+        "CAMPAIGN_PAUSED": "Paused",
+        "IN_PROCESS": "Processing",
+        "PENDING_REVIEW": "In review",
+        "WITH_ISSUES": "Has issues",
+        "DISAPPROVED": "Rejected",
+        "ARCHIVED": "Archived",
+        "DELETED": "Deleted"
+      }
     }
   },
   "Leads": {
@@ -3855,7 +3869,8 @@
     "source": {
       "webhook": "webhook",
       "reconcile": "catch-up check",
-      "backfill": "backfill"
+      "backfill": "backfill",
+      "manual": "Added by hand"
     },
     "platform": {
       "fb": "Facebook",
@@ -3977,7 +3992,9 @@
       "createDeal": "Create deal",
       "dealCreated": "Deal created.",
       "noPipeline": "Create a pipeline first to add deals.",
-      "dealTitle": "Lead: {name}"
+      "dealTitle": "Lead: {name}",
+      "delete": "Delete lead",
+      "origin": "Origin"
     },
     "autoMessage": {
       "title": "WhatsApp auto-message",
@@ -3990,6 +4007,33 @@
       "none": "No auto-message",
       "tooltip": "WhatsApp auto-message: {status}",
       "tooltipError": "WhatsApp auto-message: {status}. {error}"
+    },
+    "add": {
+      "button": "Add lead",
+      "title": "Add a lead",
+      "description": "For a lead from a call, a walk-in or anywhere else. It’s linked to a contact by phone number or email.",
+      "name": "Name",
+      "phone": "Phone",
+      "phoneHint": "Without a country code, the workspace’s default is used.",
+      "email": "Email",
+      "city": "City",
+      "company": "Company",
+      "notes": "Notes",
+      "status": "Status",
+      "assign": "Assign to",
+      "unassigned": "Unassigned",
+      "save": "Add lead",
+      "cancel": "Cancel",
+      "needsContact": "Enter a name, phone number or email.",
+      "added": "Lead added",
+      "failed": "Couldn’t add the lead. Please try again."
+    },
+    "delete": {
+      "action": "Delete",
+      "confirm": "{count, plural, one {Delete this lead?} other {Delete # leads?}} Their contacts and chats are kept. This can’t be undone.",
+      "done": "{count, plural, one {Lead deleted} other {# leads deleted}}",
+      "failed": "Couldn’t delete. Please try again.",
+      "hint": "The contact and chat are kept."
     }
   },
   "WhatsAppSendErrors": {

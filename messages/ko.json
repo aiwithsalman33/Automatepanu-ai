@@ -3288,7 +3288,10 @@
       "invalidBody": "요청이 올바르지 않습니다.",
       "notAMember": "이 워크스페이스의 멤버가 아닙니다.",
       "notFound": "리드를 찾을 수 없습니다.",
-      "noPages": "먼저 설정 → Meta 광고 및 리드에서 리드를 수집할 Facebook 페이지를 선택하세요."
+      "noPages": "먼저 설정 → Meta 광고 및 리드에서 리드를 수집할 Facebook 페이지를 선택하세요.",
+      "manualNeedsContact": "이름, 전화번호 또는 이메일을 입력하세요.",
+      "invalidEmail": "이메일 주소가 올바르지 않은 것 같습니다.",
+      "invalidPhone": "전화번호가 올바르지 않은 것 같습니다. 국가 번호를 포함하세요(예: +91 98765 43210)."
     }
   },
   "Marketing": {
@@ -3816,7 +3819,7 @@
         "ad": "광고"
       },
       "hint": {
-        "campaign": "캠페인을 선택하면 광고 세트를 볼 수 있습니다.",
+        "campaign": "일시 중지된 캠페인을 포함한 모든 캠페인입니다. 캠페인을 선택하면 광고 세트를 볼 수 있습니다.",
         "adset": "광고 세트를 선택하면 광고를 볼 수 있습니다.",
         "ad": "이 광고 세트의 모든 광고입니다."
       },
@@ -3839,7 +3842,18 @@
       "unnamed": "이름 없음({id})",
       "qualityDeals": "거래 {count}건 · 건당 {cost}",
       "qualityNoDeals": "아직 거래 없음",
-      "qualityReplied": "{crm}명 중 {replied}명 답장"
+      "qualityReplied": "{crm}명 중 {replied}명 답장",
+      "status": {
+        "ACTIVE": "활성",
+        "PAUSED": "일시 중지",
+        "CAMPAIGN_PAUSED": "일시 중지",
+        "IN_PROCESS": "처리 중",
+        "PENDING_REVIEW": "검토 중",
+        "WITH_ISSUES": "문제 있음",
+        "DISAPPROVED": "거부됨",
+        "ARCHIVED": "보관됨",
+        "DELETED": "삭제됨"
+      }
     }
   },
   "Leads": {
@@ -3855,7 +3869,8 @@
     "source": {
       "webhook": "웹훅",
       "reconcile": "누락 확인",
-      "backfill": "가져오기"
+      "backfill": "가져오기",
+      "manual": "직접 추가"
     },
     "platform": {
       "fb": "Facebook",
@@ -3977,7 +3992,9 @@
       "createDeal": "거래 만들기",
       "dealCreated": "거래를 만들었습니다.",
       "noPipeline": "거래를 추가하려면 먼저 파이프라인을 만드세요.",
-      "dealTitle": "리드: {name}"
+      "dealTitle": "리드: {name}",
+      "delete": "리드 삭제",
+      "origin": "출처"
     },
     "autoMessage": {
       "title": "WhatsApp 자동 메시지",
@@ -3990,6 +4007,33 @@
       "none": "자동 메시지 없음",
       "tooltip": "WhatsApp 자동 메시지: {status}",
       "tooltipError": "WhatsApp 자동 메시지: {status}. {error}"
+    },
+    "add": {
+      "button": "리드 추가",
+      "title": "리드 추가",
+      "description": "전화, 방문 등 어디서 온 리드든 추가하세요. 전화번호나 이메일로 연락처에 연결됩니다.",
+      "name": "이름",
+      "phone": "전화번호",
+      "phoneHint": "국가 번호가 없으면 워크스페이스 기본값을 사용합니다.",
+      "email": "이메일",
+      "city": "도시",
+      "company": "회사",
+      "notes": "메모",
+      "status": "상태",
+      "assign": "담당자",
+      "unassigned": "미배정",
+      "save": "리드 추가",
+      "cancel": "취소",
+      "needsContact": "이름, 전화번호 또는 이메일을 입력하세요.",
+      "added": "리드를 추가했습니다",
+      "failed": "리드를 추가하지 못했습니다. 다시 시도하세요."
+    },
+    "delete": {
+      "action": "삭제",
+      "confirm": "{count, plural, one {이 리드를 삭제할까요?} other {리드 #개를 삭제할까요?}} 연락처와 채팅은 유지됩니다. 되돌릴 수 없습니다.",
+      "done": "{count, plural, one {리드를 삭제했습니다} other {리드 #개를 삭제했습니다}}",
+      "failed": "삭제하지 못했습니다. 다시 시도하세요.",
+      "hint": "연락처와 채팅은 유지됩니다."
     }
   },
   "WhatsAppSendErrors": {

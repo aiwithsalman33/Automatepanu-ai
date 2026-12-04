@@ -3288,7 +3288,10 @@
       "invalidBody": "Essa solicitação não é válida.",
       "notAMember": "Essa pessoa não é membro deste espaço de trabalho.",
       "notFound": "Lead não encontrado.",
-      "noPages": "Primeiro escolha uma Página do Facebook para captar leads em Configurações → Meta Ads e leads."
+      "noPages": "Primeiro escolha uma Página do Facebook para captar leads em Configurações → Meta Ads e leads.",
+      "manualNeedsContact": "Informe um nome, telefone ou e-mail.",
+      "invalidEmail": "Esse e-mail não parece correto.",
+      "invalidPhone": "Esse telefone não parece correto. Inclua o código do país, ex.: +91 98765 43210."
     }
   },
   "Marketing": {
@@ -3816,7 +3819,7 @@
         "ad": "Anúncios"
       },
       "hint": {
-        "campaign": "Escolha uma campanha para ver os conjuntos de anúncios.",
+        "campaign": "Todas as campanhas, inclusive as pausadas. Selecione uma campanha para ver os conjuntos de anúncios.",
         "adset": "Escolha um conjunto de anúncios para ver os anúncios.",
         "ad": "Todos os anúncios deste conjunto."
       },
@@ -3839,7 +3842,18 @@
       "unnamed": "Sem nome ({id})",
       "qualityDeals": "{count, plural, one {# negócio} other {# negócios}} · {cost} cada",
       "qualityNoDeals": "Nenhum negócio ainda",
-      "qualityReplied": "{replied} de {crm} responderam"
+      "qualityReplied": "{replied} de {crm} responderam",
+      "status": {
+        "ACTIVE": "Ativa",
+        "PAUSED": "Pausada",
+        "CAMPAIGN_PAUSED": "Pausada",
+        "IN_PROCESS": "Processando",
+        "PENDING_REVIEW": "Em análise",
+        "WITH_ISSUES": "Com problemas",
+        "DISAPPROVED": "Reprovada",
+        "ARCHIVED": "Arquivada",
+        "DELETED": "Excluída"
+      }
     }
   },
   "Leads": {
@@ -3855,7 +3869,8 @@
     "source": {
       "webhook": "webhook",
       "reconcile": "verificação de recuperação",
-      "backfill": "importação"
+      "backfill": "importação",
+      "manual": "Adicionado manualmente"
     },
     "platform": {
       "fb": "Facebook",
@@ -3977,7 +3992,9 @@
       "createDeal": "Criar negócio",
       "dealCreated": "Negócio criado.",
       "noPipeline": "Crie um funil primeiro para adicionar negócios.",
-      "dealTitle": "Lead: {name}"
+      "dealTitle": "Lead: {name}",
+      "delete": "Excluir lead",
+      "origin": "Origem"
     },
     "autoMessage": {
       "title": "Mensagem automática do WhatsApp",
@@ -3990,6 +4007,33 @@
       "none": "Sem mensagem automática",
       "tooltip": "Mensagem automática do WhatsApp: {status}",
       "tooltipError": "Mensagem automática do WhatsApp: {status}. {error}"
+    },
+    "add": {
+      "button": "Adicionar lead",
+      "title": "Adicionar um lead",
+      "description": "Para um lead de uma ligação, uma visita ou qualquer outro lugar. Ele é vinculado a um contato pelo telefone ou e-mail.",
+      "name": "Nome",
+      "phone": "Telefone",
+      "phoneHint": "Sem código do país, usamos o padrão do espaço de trabalho.",
+      "email": "E-mail",
+      "city": "Cidade",
+      "company": "Empresa",
+      "notes": "Observações",
+      "status": "Status",
+      "assign": "Atribuir a",
+      "unassigned": "Sem responsável",
+      "save": "Adicionar lead",
+      "cancel": "Cancelar",
+      "needsContact": "Informe um nome, telefone ou e-mail.",
+      "added": "Lead adicionado",
+      "failed": "Não foi possível adicionar o lead. Tente novamente."
+    },
+    "delete": {
+      "action": "Excluir",
+      "confirm": "{count, plural, one {Excluir este lead?} other {Excluir # leads?}} Os contatos e conversas são mantidos. Não é possível desfazer.",
+      "done": "{count, plural, one {Lead excluído} other {# leads excluídos}}",
+      "failed": "Não foi possível excluir. Tente novamente.",
+      "hint": "O contato e a conversa são mantidos."
     }
   },
   "WhatsAppSendErrors": {
