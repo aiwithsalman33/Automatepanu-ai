@@ -104,6 +104,26 @@ function db(): DbClient {
   return serviceDb()
 }
 
+/**
+ * A database error as text for logs, whatever shape it arrived in.
+ * Leaves out Postgres's "Failing row contains (…)" detail, which would
+ * print the (encrypted) token into the log.
+ */
+export function describeDbError(error: unknown, status?: number): string {
+  const e = (error ?? {}) as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown }
+  const parts: string[] = []
+  if (typeof status === 'number') parts.push(`HTTP ${status}`)
+  if (typeof error !== 'object' || error === null) parts.push(`body ${JSON.stringify(error)?.slice(0, 300)}`)
+  if (typeof e.code === 'string' && e.code) parts.push(`code ${e.code}`)
+  if (typeof e.message === 'string' && e.message) parts.push(e.message)
+  if (typeof e.details === 'string' && e.details && !/failing row/i.test(e.details)) parts.push(`details: ${e.details.slice(0, 300)}`)
+  if (typeof e.hint === 'string' && e.hint) parts.push(`hint: ${e.hint.slice(0, 200)}`)
+  if (parts.length <= 1 && typeof error === 'object' && error !== null) {
+    parts.push(`keys ${Object.keys(error).join(',') || '(none)'}`)
+  }
+  return parts.join(' · ') || 'unknown error'
+}
+
 /** The account's live (non-disconnected) connection row, or null. */
 export async function getConnectionRow(accountId: string, client: DbClient = db()): Promise<ConnectionRow | null> {
   const { data, error } = await client
@@ -112,7 +132,7 @@ export async function getConnectionRow(accountId: string, client: DbClient = db(
     .eq('account_id', accountId)
     .neq('status', 'disconnected')
     .maybeSingle()
-  if (error) throw new Error(`meta_connections lookup failed: ${error.message}`)
+  if (error) throw new Error(`meta_connections lookup failed: ${describeDbError(error)}`)
   return (data as ConnectionRow | null) ?? null
 }
 
@@ -139,7 +159,7 @@ export async function getAccountAppSecret(accountId: string, client: DbClient = 
     .eq('account_id', accountId)
     .neq('status', 'disconnected')
     .maybeSingle()
-  if (error) throw new Error(`meta_connections lookup failed: ${error.message}`)
+  if (error) throw new Error(`meta_connections lookup failed: ${describeDbError(error)}`)
   return appSecretOf(data as { app_secret: string | null } | null)
 }
 
@@ -265,12 +285,12 @@ export async function saveConnection(input: SaveConnectionInput, client: DbClien
 
   let connectionId: string
   if (existing) {
-    const { error } = await client
+    const { error, status } = await client
       .from('meta_connections')
       .update({ ...fields, status: existing.status === 'connected' ? 'connected' : 'pending' })
       .eq('id', existing.id)
       .eq('account_id', input.accountId)
-    if (error) throw new Error(`Could not update the Meta connection: ${error.message}`)
+    if (error) throw new Error(`Could not update the Meta connection: ${describeDbError(error, status)}`)
     connectionId = existing.id
   } else {
     // Drop any old disconnected row so history doesn't pile up.
@@ -278,10 +298,10 @@ export async function saveConnection(input: SaveConnectionInput, client: DbClien
     // The id is chosen here so the save never depends on PostgREST echoing
     // the new row back (some deployments answered with an empty body).
     connectionId = globalThis.crypto.randomUUID()
-    const { error } = await client
+    const { error, status } = await client
       .from('meta_connections')
       .insert({ ...fields, id: connectionId, account_id: input.accountId, status: 'pending' })
-    if (error) throw new Error(`Could not save the Meta connection: ${error.message}`)
+    if (error) throw new Error(`Could not save the Meta connection: ${describeDbError(error, status)}`)
   }
 
   // Ad accounts: upsert what the token sees, deselect what it no longer does.
@@ -297,7 +317,7 @@ export async function saveConnection(input: SaveConnectionInput, client: DbClien
   }))
   if (adRows.length) {
     const { error } = await client.from('meta_ad_accounts').upsert(adRows, { onConflict: 'account_id,ad_account_id' })
-    if (error) throw new Error(`Could not save ad accounts: ${error.message}`)
+    if (error) throw new Error(`Could not save ad accounts: ${describeDbError(error)}`)
   }
   const seenAds = new Set(input.adAccounts.map((a) => a.id))
   const currentAds = await listAdAccountRows(input.accountId, client)
@@ -317,7 +337,7 @@ export async function saveConnection(input: SaveConnectionInput, client: DbClien
   }))
   if (pageRows.length) {
     const { error } = await client.from('meta_pages').upsert(pageRows, { onConflict: 'account_id,page_id' })
-    if (error) throw new Error(`Could not save Pages: ${error.message}`)
+    if (error) throw new Error(`Could not save Pages: ${describeDbError(error)}`)
   }
   const seenPages = new Set(input.pages.map((p) => p.id))
   const currentPages = await listPageRows(input.accountId, client)
