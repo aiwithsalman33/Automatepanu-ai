@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/flows/admin-client', async () => {
   const { createFakeDb } = await import('@/lib/flows/fake-db.test-helper')
   return {
-    supabaseAdmin: () => ({
+    adminDb: () => ({
       ...createFakeDb(h.tables as FakeTables),
       rpc: async (name: string, args: Record<string, unknown>) => {
         h.rpcCalls.push({ name, args })

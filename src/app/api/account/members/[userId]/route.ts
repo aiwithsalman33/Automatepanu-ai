@@ -15,7 +15,7 @@
 // ============================================================
 
 import { NextResponse } from "next/server";
-import type { PostgrestError } from "@supabase/supabase-js";
+import type { PostgrestError } from "@supabase/postgrest-js";
 
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import { isAccountRole } from "@/lib/auth/roles";
@@ -84,7 +84,7 @@ export async function PATCH(
       );
     }
 
-    const { error } = await ctx.supabase.rpc("set_member_role", {
+    const { error } = await ctx.db.rpc("set_member_role", {
       p_user_id: userId,
       p_new_role: role,
     });
@@ -112,7 +112,7 @@ export async function DELETE(
 
     const { userId } = await params;
 
-    const { data, error } = await ctx.supabase.rpc("remove_account_member", {
+    const { data, error } = await ctx.db.rpc("remove_account_member", {
       p_user_id: userId,
     });
 

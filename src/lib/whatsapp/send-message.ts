@@ -35,7 +35,7 @@ import {
   type InteractiveMessagePayload,
 } from '@/lib/whatsapp/interactive';
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption';
-import { supabaseAdmin } from '@/lib/flows/admin-client';
+import { adminDb } from '@/lib/flows/admin-client';
 import {
   phoneVariants,
   isRecipientNotAllowedError,
@@ -508,7 +508,7 @@ export async function sendMessageToConversation(
     );
   }
 
-  await applyPendingMessageStatuses(supabaseAdmin(), accountId, waMessageId);
+  await applyPendingMessageStatuses(adminDb(), accountId, waMessageId);
 
   const lastMessageText =
     messageType === 'interactive'
@@ -527,7 +527,7 @@ export async function sendMessageToConversation(
   // Pause any active Flow run for this contact — the agent stepping in
   // is the strongest "yield, human is here" signal. Best-effort.
   try {
-    const { error: pauseErr } = await supabaseAdmin()
+    const { error: pauseErr } = await adminDb()
       .from('flow_runs')
       .update({
         status: 'paused_by_agent',

@@ -40,14 +40,14 @@ export default function AutomationLogsPage({
   useEffect(() => {
     async function load() {
       try {
-        const supabase = createClient()
+        const db = createClient()
         const [autRes, logRes] = await Promise.all([
-          supabase
+          db
             .from("automations")
             .select("*")
             .eq("id", id)
             .maybeSingle(),
-          supabase
+          db
             .from("automation_logs")
             .select("*, contact:contacts(id, name, phone)")
             .eq("automation_id", id)

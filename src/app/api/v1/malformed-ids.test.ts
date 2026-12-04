@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/auth/api-context', () => ({
   requireApiKey: vi.fn(async () => ({
-    supabase: {
+    db: {
       from() {
         throw new Error('must not query with a malformed id');
       },

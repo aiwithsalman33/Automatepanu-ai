@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getRequestDb } from '@/lib/db/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
-import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { adminDb } from '@/lib/flows/admin-client'
 import { validateFlowForActivation } from '@/lib/flows/validate'
 import { getT } from '@/lib/i18n/translate'
 
@@ -37,7 +37,7 @@ export async function POST(
     return toErrorResponse(err)
   }
 
-  const { db: supabase, user } = await getRequestDb()
+  const { db, user } = await getRequestDb()
   if (!user) {
     return NextResponse.json({ error: t('common.unauthorized') }, { status: 401 })
   }
@@ -54,7 +54,7 @@ export async function POST(
   }
 
   // Ownership via RLS — caller's client.
-  const { data: existing } = await supabase
+  const { data: existing } = await db
     .from('flows')
     .select('id')
     .eq('id', id)
@@ -63,7 +63,7 @@ export async function POST(
     return NextResponse.json({ error: t('common.notFound') }, { status: 404 })
   }
 
-  const admin = supabaseAdmin()
+  const admin = adminDb()
 
   if (status === 'active') {
     // Re-load with the full payload the validator needs.

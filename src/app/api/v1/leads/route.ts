@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     }
 
     const { data, error } = await applyLeadFilters(
-      ctx.supabase.from('meta_leads').select(LEAD_COLUMNS),
+      ctx.db.from('meta_leads').select(LEAD_COLUMNS),
       ctx.accountId,
       query,
     ).limit(query.limit + 1);
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     const formIds = [...new Set(items.map((r) => r.form_id).filter((f): f is string => Boolean(f)))];
     const names = new Map<string, string | null>();
     if (formIds.length) {
-      const { data: forms } = await ctx.supabase
+      const { data: forms } = await ctx.db
         .from('meta_lead_forms')
         .select('form_id, name')
         .eq('account_id', ctx.accountId)

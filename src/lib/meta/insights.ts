@@ -185,7 +185,7 @@ function maxUsage(a: GraphUsage, b: GraphUsage): GraphUsage {
 
 interface Auth {
   accessToken: string
-  appSecret?: string
+  appSecret?: string | null
 }
 
 async function readPages(
@@ -202,7 +202,7 @@ async function readPages(
   while (next && pages < maxPages) {
     const res: { data: Page; usage: GraphUsage } = await graphFetchResult<Page>(next, {
       accessToken: auth.accessToken,
-      appSecretProof: auth.appSecret ?? true,
+      ...(auth.appSecret ? { appSecretProof: auth.appSecret } : {}),
       query: q,
       errorMessage: 'Meta insights request failed',
     })
@@ -254,7 +254,7 @@ export async function fetchInsightsAsync(
   const start = await graphFetchResult<{ report_run_id?: string }>(`${adAccountId}/insights`, {
     method: 'POST',
     accessToken: auth.accessToken,
-    appSecretProof: auth.appSecret ?? true,
+    ...(auth.appSecret ? { appSecretProof: auth.appSecret } : {}),
     query: insightsQuery(range),
     errorMessage: 'Meta insights report could not start',
   })
@@ -266,7 +266,7 @@ export async function fetchInsightsAsync(
   for (;;) {
     const status = await graphFetchResult<ReportStatus>(runId, {
       accessToken: auth.accessToken,
-      appSecretProof: auth.appSecret ?? true,
+      ...(auth.appSecret ? { appSecretProof: auth.appSecret } : {}),
       query: { fields: 'async_status,async_percent_completion' },
     })
     usage = maxUsage(usage, status.usage)

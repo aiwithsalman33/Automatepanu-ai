@@ -94,7 +94,7 @@ export default function NewBroadcastPage() {
       toast.error(t('toastGiveName'));
       return;
     }
-    const supabase = createClient();
+    const db = createClient();
     const {
       data: { user },
     } = await getCurrentUser();
@@ -107,7 +107,7 @@ export default function NewBroadcastPage() {
       return;
     }
 
-    const { error } = await supabase.from('broadcasts').insert({
+    const { error } = await db.from('broadcasts').insert({
       user_id: user.id,
       account_id: accountId,
       name: name.trim(),

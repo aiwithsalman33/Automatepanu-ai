@@ -1,4 +1,4 @@
-import { supabaseAdmin } from './admin-client'
+import { adminDb } from './admin-client'
 import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
@@ -59,7 +59,7 @@ export async function dispatchInboundToAiReply(
   } = args
 
   try {
-    const db = supabaseAdmin()
+    const db = adminDb()
 
     const config = await loadAiConfig(db, accountId)
     if (!config || !config.autoReplyEnabled) return
@@ -227,7 +227,7 @@ export async function dispatchInboundToAiReply(
 }
 
 async function hasNewerInbound(
-  db: ReturnType<typeof supabaseAdmin>,
+  db: ReturnType<typeof adminDb>,
   conversationId: string,
   inboundMessageId: string,
 ): Promise<boolean> {
@@ -248,7 +248,7 @@ async function hasNewerInbound(
  * — the indicator is cosmetic, the reply is not.
  */
 async function showTypingIndicator(
-  db: ReturnType<typeof supabaseAdmin>,
+  db: ReturnType<typeof adminDb>,
   accountId: string,
   inboundMessageId: string,
 ): Promise<void> {

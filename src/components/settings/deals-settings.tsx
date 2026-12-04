@@ -29,7 +29,7 @@ import { SettingsPanelHead } from "./settings-panel-head";
  * admins+, so non-admins see a disabled, read-only control.
  */
 export function DealsSettings() {
-  const supabase = createClient();
+  const db = createClient();
   const {
     accountId,
     defaultCurrency,
@@ -53,7 +53,7 @@ export function DealsSettings() {
   async function handleSave() {
     if (!accountId || !dirty) return;
     setSaving(true);
-    const { error } = await supabase
+    const { error } = await db
       .from("accounts")
       .update({ default_currency: selected })
       .eq("id", accountId);

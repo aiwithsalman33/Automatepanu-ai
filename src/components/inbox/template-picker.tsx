@@ -101,7 +101,7 @@ export function TemplatePicker({
     let cancelled = false;
     (async () => {
       setLoading(true);
-      const supabase = createClient();
+      const db = createClient();
       const {
         data: { user },
       } = await getCurrentUser().catch(() => ({ data: { user: null } }));
@@ -118,7 +118,7 @@ export function TemplatePicker({
       // user_id. Templates are account-owned, so filtering on the caller's
       // user_id hid templates that a teammate created — leaving them unable
       // to send approved templates in a shared account.
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("message_templates")
         .select("*")
         .eq("status", "APPROVED")

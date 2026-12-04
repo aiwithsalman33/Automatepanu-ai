@@ -6,9 +6,6 @@ import { isNativeAuthConfigured, nativeAuth } from '@/lib/auth/native/auth';
 // change-password, list/revoke sessions, get-session.
 //
 // Inert (404) until native auth is configured (DATABASE_URL + AUTH_SECRET).
-// While the UI still signs in through Supabase (until the checkpoint 1d
-// cut-over), a Supabase-mode deployment therefore exposes no second,
-// parallel sign-up endpoint.
 export const dynamic = 'force-dynamic';
 
 const notConfigured = () =>

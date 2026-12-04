@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/data/client';
-import { fetchAllPages } from '@/lib/supabase/paged-query';
+import { fetchAllPages } from '@/lib/data/paged-query';
 import { Broadcast, BroadcastRecipient, RecipientStatus } from '@/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -170,9 +170,9 @@ export default function BroadcastDetailPage() {
 
   const fetchData = useCallback(async () => {
     try {
-      const supabase = createClient();
+      const db = createClient();
 
-      const { data: bc, error: bcError } = await supabase
+      const { data: bc, error: bcError } = await db
         .from('broadcasts')
         .select('*')
         .eq('id', broadcastId)
@@ -180,10 +180,10 @@ export default function BroadcastDetailPage() {
 
       if (bcError) throw bcError;
       setBroadcast(bc);
-      setDeliveryInFlight(await isBroadcastDeliveryInFlight(supabase, broadcastId));
+      setDeliveryInFlight(await isBroadcastDeliveryInFlight(db, broadcastId));
 
       const recs = await fetchAllPages<BroadcastRecipient>((from, to) =>
-        supabase
+        db
           .from('broadcast_recipients')
           .select('*, contact:contacts(*)')
           .eq('broadcast_id', broadcastId)
@@ -287,12 +287,12 @@ export default function BroadcastDetailPage() {
 
   async function handleDelete() {
     setDeleting(true);
-    const supabase = createClient();
+    const db = createClient();
     // broadcast_recipients cascades on broadcasts.id (migration 001), so a
     // single delete is sufficient — the aggregate trigger in migration 003
     // is defined on broadcast_recipients but fires only on its own row
     // changes, not on a cascaded drop of the parent row.
-    const { error: delErr } = await supabase
+    const { error: delErr } = await db
       .from('broadcasts')
       .delete()
       .eq('id', broadcastId);

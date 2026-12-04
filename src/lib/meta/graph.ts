@@ -258,22 +258,6 @@ export function parseGraphUsage(headers: Headers | undefined | null): GraphUsage
 // appsecret_proof
 // ============================================================
 
-/**
- * The secret used for `appsecret_proof`: the FIRST entry of
- * `META_APP_SECRET` (which may hold several, comma-separated, for
- * multi-app webhook verification — see docs/multi-waba.md). The first
- * entry must belong to the app named by `META_APP_ID`, the app that runs
- * Facebook Login for Business.
- */
-export function primaryAppSecret(): string | null {
-  const raw = typeof process !== 'undefined' ? process.env.META_APP_SECRET : undefined
-  const first = raw
-    ?.split(',')
-    .map((s) => s.trim())
-    .find((s) => s.length > 0)
-  return first ?? null
-}
-
 /** HMAC-SHA256(accessToken, appSecret) as lowercase hex — Meta's `appsecret_proof`. */
 export async function computeAppSecretProof(accessToken: string, appSecret: string): Promise<string> {
   const enc = new TextEncoder()
@@ -312,13 +296,12 @@ export interface GraphRequestOptions {
   body?: BodyInit
   headers?: Record<string, string>
   /**
-   * Add `appsecret_proof`. `true` uses `primaryAppSecret()`; a string is
-   * used as the secret. Only for tokens THIS app issued (Facebook Login
-   * for Business). Off for WhatsApp tokens, which tenants may paste from
-   * a different Meta app — a proof signed with the wrong secret is
-   * rejected outright.
+   * Add `appsecret_proof` signed with this secret: the secret of the app
+   * that issued `accessToken` (for Meta Ads & Leads, the one the account
+   * saved in Settings). Leave unset when it isn't known — a proof signed
+   * with the wrong secret is rejected outright.
    */
-  appSecretProof?: boolean | string
+  appSecretProof?: string
   /** Total attempts including the first (default 3; 1 disables retries). */
   attempts?: number
   /**
@@ -419,9 +402,7 @@ export async function graphRequest(pathOrUrl: string, options: GraphRequestOptio
     else headers.Authorization = `${options.authScheme ?? 'Bearer'} ${options.accessToken}`
 
     if (options.appSecretProof) {
-      const secret = typeof options.appSecretProof === 'string' ? options.appSecretProof : primaryAppSecret()
-      if (!secret) throw new Error('META_APP_SECRET is not set — cannot sign the Graph request.')
-      setQueryParams(url, { appsecret_proof: await computeAppSecretProof(options.accessToken, secret) })
+      setQueryParams(url, { appsecret_proof: await computeAppSecretProof(options.accessToken, options.appSecretProof) })
     }
   }
 

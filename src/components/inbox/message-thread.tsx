@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/data/client";
+import { changeFeed } from "@/lib/data/realtime";
 import { useAuth } from "@/hooks/use-auth";
 import { usePresence } from "@/hooks/use-presence";
 import { PresenceDot } from "@/components/presence/presence-dot";
@@ -43,7 +44,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageBubble } from "./message-bubble";
 import { MessageActions } from "./message-actions";
 import { MediaLightbox } from "./media-lightbox";
@@ -220,11 +220,11 @@ export function MessageThread({
   useEffect(() => {
     if (!sentTemplateNames) return;
 
-    const supabase = createClient();
+    const db = createClient();
     let cancelled = false;
 
     (async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("message_templates")
         .select("*")
         .in("name", sentTemplateNames.split("\n"));
@@ -279,8 +279,8 @@ export function MessageThread({
   // shape ready for shared-team workspaces without a refactor.
   useEffect(() => {
     let cancelled = false;
-    const supabase = createClient();
-    supabase
+    const db = createClient();
+    db
       .from("profiles")
       .select("*")
       .order("full_name")
@@ -362,13 +362,13 @@ export function MessageThread({
   useEffect(() => {
     if (!conversationId) return;
 
-    const supabase = createClient();
+    const db = createClient();
     let cancelled = false;
 
     (async () => {
       setLoading(true);
 
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("messages")
         .select("*")
         .eq("conversation_id", conversationId)
@@ -447,11 +447,11 @@ export function MessageThread({
       setReactions([]);
       return;
     }
-    const supabase = createClient();
+    const db = createClient();
     let cancelled = false;
 
     (async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("message_reactions")
         .select("*")
         .eq("conversation_id", conversationId);
@@ -473,15 +473,11 @@ export function MessageThread({
   // conversation and avoids cross-conversation chatter on a busy inbox.
   useEffect(() => {
     if (!conversationId) return;
-    const supabase = createClient();
 
-    const channel = supabase
-      .channel(`reactions:${conversationId}`)
+    const channel = changeFeed(`reactions:${conversationId}`)
       .on(
-        "postgres_changes",
         {
           event: "INSERT",
-          schema: "public",
           table: "message_reactions",
           filter: `conversation_id=eq.${conversationId}`,
         },
@@ -508,10 +504,8 @@ export function MessageThread({
         },
       )
       .on(
-        "postgres_changes",
         {
           event: "UPDATE",
-          schema: "public",
           table: "message_reactions",
           filter: `conversation_id=eq.${conversationId}`,
         },
@@ -521,10 +515,8 @@ export function MessageThread({
         },
       )
       .on(
-        "postgres_changes",
         {
           event: "DELETE",
-          schema: "public",
           table: "message_reactions",
           filter: `conversation_id=eq.${conversationId}`,
         },
@@ -537,7 +529,7 @@ export function MessageThread({
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      channel.close();
     };
   }, [conversationId]);
 
@@ -558,8 +550,8 @@ export function MessageThread({
   // is 0 the condition is false, so no further UPDATE is issued.
   useEffect(() => {
     if (!conversationId || !hasUnread) return;
-    const supabase = createClient();
-    supabase
+    const db = createClient();
+    db
       .from("conversations")
       .update({ unread_count: 0 })
       .eq("id", conversationId)
@@ -761,8 +753,8 @@ export function MessageThread({
     async (status: ConversationStatus) => {
       if (!conversation) return;
 
-      const supabase = createClient();
-      await supabase
+      const db = createClient();
+      await db
         .from("conversations")
         .update({ status })
         .eq("id", conversation.id);
@@ -950,8 +942,8 @@ export function MessageThread({
     async (agentId: string | null) => {
       if (!conversation) return;
 
-      const supabase = createClient();
-      const { data, error } = await supabase
+      const db = createClient();
+      const { data, error } = await db
         .from("conversations")
         .update({ assigned_agent_id: agentId })
         .eq("id", conversation.id)

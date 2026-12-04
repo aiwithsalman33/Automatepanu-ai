@@ -15,7 +15,7 @@ function quotedNamePattern(name: string): string {
 }
 
 async function findTagIdsByName(
-  supabase: SharedDb,
+  db: SharedDb,
   accountId: string,
   names: string[]
 ): Promise<Map<string, string>> {
@@ -28,7 +28,7 @@ async function findTagIdsByName(
       .map(quotedNamePattern);
 
     for (let offset = 0; ; offset += LOOKUP_PAGE_SIZE) {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('tags')
         .select('id, name')
         .eq('account_id', accountId)
@@ -60,11 +60,11 @@ interface SupersededTag {
 }
 
 async function moveContactTagLinks(
-  supabase: SharedDb,
+  db: SharedDb,
   { loserId, winnerId }: SupersededTag
 ): Promise<void> {
   for (let offset = 0; ; offset += LOOKUP_PAGE_SIZE) {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('contact_tags')
       .select('contact_id')
       .eq('tag_id', loserId)
@@ -75,7 +75,7 @@ async function moveContactTagLinks(
 
     const page = data ?? [];
     if (page.length > 0) {
-      const { error: upsertError } = await supabase
+      const { error: upsertError } = await db
         .from('contact_tags')
         .upsert(
           page.map((row: { contact_id: string }) => ({ contact_id: row.contact_id, tag_id: winnerId })),
@@ -89,13 +89,13 @@ async function moveContactTagLinks(
 }
 
 async function retireSupersededTag(
-  supabase: SharedDb,
+  db: SharedDb,
   accountId: string,
   superseded: SupersededTag
 ): Promise<void> {
   try {
-    await moveContactTagLinks(supabase, superseded);
-    const { error } = await supabase
+    await moveContactTagLinks(db, superseded);
+    const { error } = await db
       .from('tags')
       .delete()
       .eq('account_id', accountId)
@@ -126,7 +126,7 @@ export interface ResolveImportTagsResult {
  * auto-create missing tag definitions for admin+ callers.
  */
 export async function resolveImportTagIds(
-  supabase: SharedDb,
+  db: SharedDb,
   params: {
     accountId: string;
     userId: string;
@@ -153,7 +153,7 @@ export async function resolveImportTagIds(
     return { tagIdByKey: new Map(), skippedNames: [] };
   }
 
-  const tagIdByKey = await findTagIdsByName(supabase, accountId, uniqueNames);
+  const tagIdByKey = await findTagIdsByName(db, accountId, uniqueNames);
 
   const skippedNames: string[] = [];
   const toCreate: string[] = [];
@@ -166,7 +166,7 @@ export async function resolveImportTagIds(
   }
 
   if (toCreate.length > 0) {
-    const { data: created, error: createError } = await supabase
+    const { data: created, error: createError } = await db
       .from('tags')
       .insert(
         toCreate.map((name) => ({
@@ -180,7 +180,7 @@ export async function resolveImportTagIds(
 
     if (createError) throw createError;
 
-    const canonical = await findTagIdsByName(supabase, accountId, toCreate);
+    const canonical = await findTagIdsByName(db, accountId, toCreate);
     const supersededTags: SupersededTag[] = [];
     for (const tag of created ?? []) {
       const key = tagKey(tag.name);
@@ -196,7 +196,7 @@ export async function resolveImportTagIds(
     }
 
     for (const superseded of supersededTags) {
-      await retireSupersededTag(supabase, accountId, superseded);
+      await retireSupersededTag(db, accountId, superseded);
     }
   }
 
@@ -216,7 +216,7 @@ export interface ContactTagAssignment {
  * exist without changing the returned count.
  */
 export async function assignImportedContactTags(
-  supabase: SharedDb,
+  db: SharedDb,
   assignments: ContactTagAssignment[],
   tagIdByKey: Map<string, string>
 ): Promise<number> {
@@ -239,7 +239,7 @@ export async function assignImportedContactTags(
 
   for (let i = 0; i < rows.length; i += chunkSize) {
     const chunk = rows.slice(i, i + chunkSize);
-    const { error } = await supabase.from('contact_tags').upsert(chunk, {
+    const { error } = await db.from('contact_tags').upsert(chunk, {
       onConflict: 'contact_id,tag_id',
       ignoreDuplicates: true,
     });

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ eqCalls: [] as [string, unknown][] }));
 
-function fakeSupabase() {
+function fakeDb() {
   const builder: Record<string, unknown> = {
     select: () => builder,
     eq: (column: string, value: unknown) => {
@@ -20,7 +20,7 @@ function fakeSupabase() {
 
 vi.mock('@/lib/auth/api-context', () => ({
   requireApiKey: vi.fn(async () => ({
-    supabase: fakeSupabase(),
+    db: fakeDb(),
     accountId: 'account-1',
   })),
 }));

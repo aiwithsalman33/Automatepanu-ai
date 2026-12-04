@@ -50,8 +50,8 @@ export async function GET(
     );
   }
 
-  const supabase = await anonDb();
-  const { data, error } = await supabase.rpc("peek_invitation", {
+  const db = await anonDb();
+  const { data, error } = await db.rpc("peek_invitation", {
     p_token_hash: hashInviteToken(token),
   });
 

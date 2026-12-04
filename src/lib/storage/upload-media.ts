@@ -1,11 +1,12 @@
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/data/client";
+import { browserBucket } from "@/lib/storage/browser-bucket";
 import { getCurrentUser } from "@/lib/auth/client";
 import { getT } from "@/lib/i18n/translate";
 
 const t = getT("LibErrors");
 
 /**
- * Shared media-upload helper for Supabase Storage buckets that use the
+ * Shared media-upload helper for storage buckets that use the
  * account-scoped path convention introduced in migration 020
  * (`flow-media`) and reused by migration 023 (`chat-media`):
  *
@@ -39,7 +40,7 @@ export const MEDIA_MAX_BYTES_BY_KIND = {
 
 /**
  * Build the account-scoped object path for an upload. Pure + exported so
- * it can be unit-tested without a Supabase client.
+ * it can be unit-tested without a db client.
  *
  * - `basename` is stripped of its extension, lower-cased non-safe chars
  *   are collapsed to `_`, and it's capped at 40 chars (falls back to
@@ -99,7 +100,7 @@ export async function uploadAccountMedia(
   bucket: string,
   file: File,
 ): Promise<UploadAccountMediaResult> {
-  const supabase = createClient();
+  const db = createClient();
 
   const {
     data: { user },
@@ -111,7 +112,7 @@ export async function uploadAccountMedia(
   // Resolve account_id so the path is account-scoped (matches the
   // bucket's RLS write policy from migration 020/023). User-scoped
   // paths would be rejected.
-  const { data: profile, error: profileErr } = await supabase
+  const { data: profile, error: profileErr } = await db
     .from("profiles")
     .select("account_id")
     .eq("user_id", user.id)
@@ -121,18 +122,15 @@ export async function uploadAccountMedia(
   }
 
   const path = buildMediaPath(profile.account_id as string, file.name);
-  const { error: upErr } = await supabase.storage.from(bucket).upload(path, file, {
+  const storage = browserBucket(bucket);
+  const { error: upErr } = await storage.upload(path, file, {
     cacheControl: "3600",
     upsert: false,
     contentType: file.type,
   });
   if (upErr) throw new Error(upErr.message);
 
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from(bucket).getPublicUrl(path);
-
-  return { publicUrl, path };
+  return { publicUrl: storage.publicUrl(path), path };
 }
 
 /**
@@ -149,7 +147,6 @@ export async function deleteAccountMedia(
   bucket: string,
   path: string,
 ): Promise<void> {
-  const supabase = createClient();
-  const { error } = await supabase.storage.from(bucket).remove([path]);
+  const { error } = await browserBucket(bucket).remove([path]);
   if (error) throw new Error(error.message);
 }

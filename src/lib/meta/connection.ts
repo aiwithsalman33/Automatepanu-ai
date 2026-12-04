@@ -10,15 +10,19 @@ import { serviceDb, type DbClient } from '@/lib/db/server'
 import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 import type { MetaAdAccount, MetaBusiness, MetaPage } from './assets'
 import {
+  getBusiness,
+  listAdAccounts,
+  listBusinesses,
+  listPages,
   pageCanReadLeads,
   pageLeadgenSubscribed,
   subscribePageToLeadgen,
   unsubscribePage,
 } from './assets'
-import { META_SCOPES_FOR, metaAppCredentials, missingScopes } from './config'
+import { META_SCOPES_FOR, missingScopes } from './config'
 import { explainMetaAdsError } from './errors'
 import { MetaApiError } from './graph'
-import { debugToken, type MetaMe } from './oauth'
+import { debugToken, getGrantedScopes, getMe, inspectToken, type MetaMe } from './token'
 
 export type ConnectionStatus = 'pending' | 'connected' | 'error' | 'disconnected'
 
@@ -38,6 +42,11 @@ export interface ConnectionRow {
   connected_at: string | null
   last_checked_at: string | null
   last_error: string | null
+  /** The Meta app that issued the token (GET /app). */
+  app_id: string | null
+  /** encrypt()ed app secret, or null when the account didn't give one. */
+  app_secret: string | null
+  webhook_verify_token: string | null
 }
 
 export interface AdAccountRow {
@@ -75,12 +84,17 @@ export interface ConnectionView {
   connectedAt: string | null
   lastCheckedAt: string | null
   lastError: string | null
+  appId: string | null
+  /** True when an app secret is saved (instant lead webhooks possible). */
+  hasAppSecret: boolean
+  /** Verify token for the Page leadgen webhook. Routes strip it for non-admins. */
+  webhookVerifyToken: string | null
   adAccounts: Omit<AdAccountRow, never>[]
   pages: (Omit<PageRow, 'page_access_token'> & { canReadLeads: boolean })[]
 }
 
 const CONNECTION_COLUMNS =
-  'id, account_id, meta_user_id, meta_user_name, business_id, business_name, client_business_id, token_type, access_token, token_expires_at, scopes, status, connected_at, last_checked_at, last_error'
+  'id, account_id, meta_user_id, meta_user_name, business_id, business_name, client_business_id, token_type, access_token, token_expires_at, scopes, status, connected_at, last_checked_at, last_error, app_id, app_secret, webhook_verify_token'
 const AD_ACCOUNT_COLUMNS =
   'id, ad_account_id, name, currency, timezone_name, account_status, business_id, is_selected'
 const PAGE_COLUMNS =
@@ -102,14 +116,31 @@ export async function getConnectionRow(accountId: string, client: DbClient = db(
   return (data as ConnectionRow | null) ?? null
 }
 
-/** The decrypted token of the account's live connection, or null. */
+/** The decrypted token (and app secret, when saved) of the account's live connection, or null. */
 export async function getConnectionToken(accountId: string, client: DbClient = db()): Promise<{
   connection: ConnectionRow
   accessToken: string
+  appSecret: string | null
 } | null> {
   const connection = await getConnectionRow(accountId, client)
   if (!connection) return null
-  return { connection, accessToken: decrypt(connection.access_token) }
+  return { connection, accessToken: decrypt(connection.access_token), appSecret: appSecretOf(connection) }
+}
+
+function appSecretOf(connection: Pick<ConnectionRow, 'app_secret'> | null): string | null {
+  return connection?.app_secret ? decrypt(connection.app_secret) : null
+}
+
+/** The account's own Meta app secret (decrypted), or null. For Page-token Graph reads. */
+export async function getAccountAppSecret(accountId: string, client: DbClient = db()): Promise<string | null> {
+  const { data, error } = await client
+    .from('meta_connections')
+    .select('app_secret')
+    .eq('account_id', accountId)
+    .neq('status', 'disconnected')
+    .maybeSingle()
+  if (error) throw new Error(`meta_connections lookup failed: ${error.message}`)
+  return appSecretOf(data as { app_secret: string | null } | null)
 }
 
 export async function listAdAccountRows(accountId: string, client: DbClient = db()): Promise<AdAccountRow[]> {
@@ -152,6 +183,9 @@ export function toView(
     connectedAt: connection?.connected_at ?? null,
     lastCheckedAt: connection?.last_checked_at ?? null,
     lastError: connection?.last_error ?? null,
+    appId: connection?.app_id ?? null,
+    hasAppSecret: Boolean(connection?.app_secret),
+    webhookVerifyToken: connection?.webhook_verify_token ?? null,
     adAccounts: connection ? adAccounts : [],
     pages: connection
       ? pages.map(({ page_access_token: _omit, ...p }) => {
@@ -187,18 +221,33 @@ export interface SaveConnectionInput {
   business: MetaBusiness | null
   adAccounts: MetaAdAccount[]
   pages: MetaPage[]
+  /** The Meta app that issued the token. */
+  appId?: string | null
+  /** The app's secret, plain; stored encrypted. null/undefined = none. */
+  appSecret?: string | null
+}
+
+/** A random verify token for the Page leadgen webhook (URL-safe). */
+export function newWebhookVerifyToken(): string {
+  const bytes = new Uint8Array(24)
+  globalThis.crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 /**
- * Store a fresh login: replace the token on the live connection (or
+ * Store a freshly pasted token: replace it on the live connection (or
  * create one) and refresh the asset lists. Selections survive a
  * reconnect for assets the new token can still see; assets it can no
- * longer see are deselected.
+ * longer see are deselected. The webhook verify token is kept across
+ * reconnects so the Meta app's webhook settings stay valid.
  */
 export async function saveConnection(input: SaveConnectionInput, client: DbClient = db()): Promise<string> {
   const now = new Date().toISOString()
   const existing = await getConnectionRow(input.accountId, client)
   const fields = {
+    app_id: input.appId ?? null,
+    app_secret: input.appSecret ? encrypt(input.appSecret) : null,
+    webhook_verify_token: existing?.webhook_verify_token ?? newWebhookVerifyToken(),
     meta_user_id: input.me.id,
     meta_user_name: input.me.name ?? null,
     business_id: input.business?.id ?? input.me.client_business_id ?? null,
@@ -279,6 +328,56 @@ export async function saveConnection(input: SaveConnectionInput, client: DbClien
   return connectionId
 }
 
+/**
+ * Connect with a pasted token: check it with Meta, discover the business,
+ * ad accounts and Pages it can see, and store everything (token and app
+ * secret encrypted). Nothing is selected yet. Throws MetaApiError when
+ * Meta rejects the token or the secret.
+ */
+export async function connectWithToken(
+  input: { accountId: string; userId: string; accessToken: string; appSecret: string | null },
+  client: DbClient = db(),
+): Promise<string> {
+  const { accessToken, appSecret } = input
+  const info = await inspectToken(accessToken, appSecret)
+
+  let business: MetaBusiness | null = null
+  const businessIds: string[] = []
+  if (info.me.client_business_id) {
+    businessIds.push(info.me.client_business_id)
+    business = await getBusiness(info.me.client_business_id, accessToken, appSecret).catch(() => ({
+      id: info.me.client_business_id!,
+    }))
+  } else {
+    const businesses = await listBusinesses(accessToken, appSecret).catch(() => [])
+    business = businesses[0] ?? null
+    businessIds.push(...businesses.map((b) => b.id))
+  }
+
+  const [adAccounts, pages] = await Promise.all([
+    listAdAccounts({ accessToken, appSecret, businessIds }),
+    listPages(accessToken, appSecret),
+  ])
+
+  return saveConnection(
+    {
+      accountId: input.accountId,
+      userId: input.userId,
+      accessToken,
+      tokenType: info.tokenType,
+      expiresAt: info.expiresAt,
+      scopes: info.scopes,
+      me: info.me,
+      business,
+      adAccounts,
+      pages,
+      appId: info.appId,
+      appSecret,
+    },
+    client,
+  )
+}
+
 // ------------------------------------------------------------
 // Select assets
 // ------------------------------------------------------------
@@ -304,7 +403,7 @@ export async function applySelection(
 ): Promise<{ pages: PageSelectionResult[] }> {
   const connection = await getConnectionRow(args.accountId, client)
   if (!connection) throw new MetaConnectionMissingError()
-  const creds = metaAppCredentials()
+  const appSecret = appSecretOf(connection)
 
   // Ad accounts: a plain flag.
   const ads = await listAdAccountRows(args.accountId, client)
@@ -327,11 +426,11 @@ export async function applySelection(
   for (const p of pages) {
     const want = wantPages.has(p.page_id)
     if (want && !p.is_selected) {
-      results.push(await selectPage(args.accountId, p, creds?.appSecret, client))
+      results.push(await selectPage(args.accountId, p, appSecret, client))
     } else if (!want && p.is_selected) {
       if (p.page_access_token) {
         try {
-          await unsubscribePage({ pageId: p.page_id, pageAccessToken: decrypt(p.page_access_token), appSecret: creds?.appSecret })
+          await unsubscribePage({ pageId: p.page_id, pageAccessToken: decrypt(p.page_access_token), appSecret })
         } catch (err) {
           console.warn('[meta] unsubscribe failed (continuing):', p.page_id, (err as Error).message)
         }
@@ -357,7 +456,7 @@ export async function applySelection(
 async function selectPage(
   accountId: string,
   page: PageRow,
-  appSecret: string | undefined,
+  appSecret: string | null,
   client: DbClient,
 ): Promise<PageSelectionResult> {
   const fail = async (errorKey: string, detail: string): Promise<PageSelectionResult> => {
@@ -412,12 +511,12 @@ async function selectPage(
 export async function disconnect(accountId: string, client: DbClient = db()): Promise<{ unsubscribeFailures: number }> {
   const connection = await getConnectionRow(accountId, client)
   if (!connection) return { unsubscribeFailures: 0 }
-  const creds = metaAppCredentials()
+  const appSecret = appSecretOf(connection)
   const pages = await listPageRows(accountId, client)
   let unsubscribeFailures = 0
   for (const p of pages.filter((x) => x.is_selected && x.page_access_token)) {
     try {
-      await unsubscribePage({ pageId: p.page_id, pageAccessToken: decrypt(p.page_access_token!), appSecret: creds?.appSecret })
+      await unsubscribePage({ pageId: p.page_id, pageAccessToken: decrypt(p.page_access_token!), appSecret })
     } catch (err) {
       unsubscribeFailures++
       console.warn('[meta] unsubscribe on disconnect failed:', p.page_id, (err as Error).message)
@@ -432,6 +531,8 @@ export async function disconnect(accountId: string, client: DbClient = db()): Pr
       // The column is NOT NULL; overwrite the ciphertext with an
       // unusable marker so no token survives a disconnect.
       access_token: 'revoked',
+      app_secret: null,
+      webhook_verify_token: null,
       scopes: [],
       last_error: null,
     })
@@ -459,8 +560,10 @@ export interface MetaHealth {
 }
 
 /**
- * Check the token with /debug_token, the granted scopes, and that every
- * selected Page still has our leadgen subscription. Stores the result's
+ * Check the token (with /debug_token when the account saved its app
+ * secret, else by calling /me and /me/permissions with it), the granted
+ * scopes, and that every selected Page still has the app's leadgen
+ * subscription. Stores the result's
  * error summary on the connection so the Settings page can show it
  * without calling Meta.
  */
@@ -478,7 +581,9 @@ export async function checkHealth(accountId: string, client: DbClient = db()): P
   }
   const connection = await getConnectionRow(accountId, client)
   if (!connection) return empty
-  const creds = metaAppCredentials()
+  const accessToken = decrypt(connection.access_token)
+  const appSecret = appSecretOf(connection)
+  const appId = connection.app_id
   const [ads, pages] = await Promise.all([listAdAccountRows(accountId, client), listPageRows(accountId, client)])
   const selectedPages = pages.filter((p) => p.is_selected)
   const health: MetaHealth = {
@@ -487,17 +592,21 @@ export async function checkHealth(accountId: string, client: DbClient = db()): P
     selectedPages: selectedPages.length,
     tokenExpiresAt: connection.token_expires_at,
   }
-  if (!creds) {
-    return { ...health, state: 'unavailable', problems: ['app_not_configured'] }
-  }
-
   let scopes = connection.scopes
   try {
-    const info = await debugToken({ inputToken: decrypt(connection.access_token), ...creds })
-    health.tokenValid = info.is_valid
-    if (info.scopes) scopes = info.scopes
-    if (info.expires_at && info.expires_at > 0) health.tokenExpiresAt = new Date(info.expires_at * 1000).toISOString()
-    if (!info.is_valid) health.problems.push('token_invalid')
+    if (appId && appSecret) {
+      const info = await debugToken({ inputToken: accessToken, appId, appSecret })
+      health.tokenValid = info.is_valid
+      if (info.scopes) scopes = info.scopes
+      if (info.expires_at && info.expires_at > 0) health.tokenExpiresAt = new Date(info.expires_at * 1000).toISOString()
+    } else {
+      // No app secret: a successful /me proves the token still works.
+      await getMe(accessToken)
+      health.tokenValid = true
+      const granted = await getGrantedScopes(accessToken).catch(() => null)
+      if (granted?.length) scopes = granted
+    }
+    if (!health.tokenValid) health.problems.push('token_invalid')
   } catch (err) {
     if (err instanceof MetaApiError && err.isAuthError) {
       health.tokenValid = false
@@ -510,8 +619,10 @@ export async function checkHealth(accountId: string, client: DbClient = db()): P
   if (health.missingScopes.ads.length || health.missingScopes.leads.length) health.problems.push('missing_permission')
 
   for (const p of selectedPages) {
+    // Without the app id we can't tell which subscription is ours: skip.
+    if (!appId) continue
     const ok = p.page_access_token
-      ? await pageLeadgenSubscribed({ pageId: p.page_id, pageAccessToken: decrypt(p.page_access_token), appId: creds.appId, appSecret: creds.appSecret })
+      ? await pageLeadgenSubscribed({ pageId: p.page_id, pageAccessToken: decrypt(p.page_access_token), appId, appSecret })
       : false
     // null = Meta wouldn't say (permission hiccup): don't cry wolf.
     if (ok === true) health.pagesSubscribed++

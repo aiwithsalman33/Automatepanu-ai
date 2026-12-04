@@ -112,8 +112,8 @@ export function Step2SelectAudience({
     async function fetchTags() {
       setLoadingTags(true);
       try {
-        const supabase = createClient();
-        const { data } = await supabase.from('tags').select('*').order('name');
+        const db = createClient();
+        const { data } = await db.from('tags').select('*').order('name');
         setTags(data ?? []);
       } finally {
         setLoadingTags(false);
@@ -128,8 +128,8 @@ export function Step2SelectAudience({
     async function fetchFields() {
       setLoadingFields(true);
       try {
-        const supabase = createClient();
-        const { data } = await supabase
+        const db = createClient();
+        const { data } = await db
           .from('custom_fields')
           .select('*')
           .order('field_name');

@@ -1,15 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Script from 'next/script';
 import { toast } from 'sonner';
 import { useFormatter, useTranslations } from 'next-intl';
-import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, Unplug } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Copy, Loader2, RefreshCw, Unplug } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
@@ -58,7 +58,9 @@ interface ConnectionResponse {
   lastError: string | null;
   adAccounts: AdAccount[];
   pages: Page[];
-  login: { appId: string; configId: string; graphVersion: string } | null;
+  appId: string | null;
+  hasAppSecret: boolean;
+  webhookVerifyToken: string | null;
   canManage: boolean;
   selection?: { pageId: string; name: string | null; ok: boolean; message: string | null }[];
 }
@@ -70,27 +72,6 @@ interface Health {
   pagesUnsubscribed: { pageId: string; name: string | null }[];
 }
 
-// ---- Facebook JS SDK typing (only what we call) ---------------------
-
-interface FbLoginResponse {
-  status?: string;
-  authResponse?: { code?: string } | null;
-}
-interface FbSdk {
-  init(opts: { appId: string; version: string; xfbml?: boolean; cookie?: boolean }): void;
-  login(
-    cb: (res: FbLoginResponse) => void,
-    opts: { config_id: string; response_type: 'code'; override_default_response_type: boolean },
-  ): void;
-}
-declare global {
-  interface Window {
-    FB?: FbSdk;
-  }
-}
-
-const SDK_SRC = 'https://connect.facebook.net/en_US/sdk.js';
-
 async function readJson<T>(res: Response): Promise<T & { error?: string }> {
   return (await res.json().catch(() => ({}))) as T & { error?: string };
 }
@@ -98,10 +79,11 @@ async function readJson<T>(res: Response): Promise<T & { error?: string }> {
 /**
  * Settings → Meta Ads & Leads.
  *
- * Owners/admins connect a Meta Business portfolio with Facebook Login for
- * Business, then pick the ad accounts to report on and the Pages to
- * capture Lead Ads from. Everyone else sees the state read-only. The
- * Facebook SDK loads only on this panel, lazily.
+ * Owners/admins paste an access token from their own Meta app (and
+ * optionally its app secret, for instant lead webhooks), then pick the ad
+ * accounts to report on and the Pages to capture Lead Ads from. Everyone
+ * else sees the state read-only. The token and secret are sent once and
+ * never come back to the browser.
  */
 export function MetaAdsConfig() {
   const t = useTranslations('Settings.meta');
@@ -109,7 +91,9 @@ export function MetaAdsConfig() {
   const [data, setData] = useState<ConnectionResponse | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [loading, setLoading] = useState(true);
-  const [sdkReady, setSdkReady] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [tokenInput, setTokenInput] = useState('');
+  const [secretInput, setSecretInput] = useState('');
   const [busy, setBusy] = useState<'connect' | 'save' | 'disconnect' | 'health' | null>(null);
   const [selectedAds, setSelectedAds] = useState<Set<string>>(new Set());
   const [selectedPages, setSelectedPages] = useState<Set<string>>(new Set());
@@ -150,48 +134,32 @@ export function MetaAdsConfig() {
     void load();
   }, [load]);
 
-  // FB.init once the SDK script is in and we know the app id.
-  useEffect(() => {
-    if (sdkReady && data?.login && window.FB) {
-      window.FB.init({ appId: data.login.appId, version: data.login.graphVersion, xfbml: false, cookie: false });
-    }
-  }, [sdkReady, data?.login]);
-
-  const connect = () => {
-    if (!data?.login || !window.FB) {
-      toast.error(t('sdkNotReady'));
-      return;
-    }
+  const connect = async () => {
     setBusy('connect');
-    window.FB.login(
-      (res) => {
-        const code = res.authResponse?.code;
-        if (!code) {
-          setBusy(null);
-          toast.message(t('loginCancelled'));
-          return;
-        }
-        void (async () => {
-          try {
-            const r = await fetch('/api/meta/oauth/callback', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ code }),
-            });
-            const body = await readJson<ConnectionResponse>(r);
-            if (!r.ok) throw new Error(body.error || t('connectFailed'));
-            applyData(body);
-            toast.success(t('connectedToast'));
-            void loadHealth();
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : t('connectFailed'));
-          } finally {
-            setBusy(null);
-          }
-        })();
-      },
-      { config_id: data.login.configId, response_type: 'code', override_default_response_type: true },
-    );
+    try {
+      const r = await fetch('/api/meta/connection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken: tokenInput.trim(), appSecret: secretInput.trim() || null }),
+      });
+      const body = await readJson<ConnectionResponse>(r);
+      if (!r.ok) throw new Error(body.error || t('connectFailed'));
+      applyData(body);
+      setTokenInput('');
+      setSecretInput('');
+      setShowForm(false);
+      toast.success(t('connectedToast'));
+      void loadHealth();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('connectFailed'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const copy = (value: string) => {
+    void navigator.clipboard.writeText(value);
+    toast.success(t('copied'));
   };
 
   const saveSelection = async () => {
@@ -265,21 +233,68 @@ export function MetaAdsConfig() {
 
   const connected = data.status !== 'not_connected' && data.status !== 'disconnected';
   const canManage = data.canManage;
-  const showSdk = canManage && data.login;
+  const webhookUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/meta/leads/webhook` : '';
+
+  const tokenForm = (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void connect();
+      }}
+    >
+      <div className="space-y-1.5">
+        <Label htmlFor="meta-access-token">{t('tokenLabel')}</Label>
+        <Input
+          id="meta-access-token"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={tokenInput}
+          onChange={(e) => setTokenInput(e.target.value)}
+          placeholder="EAA…"
+          className="font-mono text-sm"
+        />
+        <p className="text-xs text-muted-foreground">{t('tokenHint')}</p>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="meta-app-secret">{t('appSecretLabel')}</Label>
+        <Input
+          id="meta-app-secret"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={secretInput}
+          onChange={(e) => setSecretInput(e.target.value)}
+          placeholder={data.hasAppSecret ? t('appSecretSaved') : ''}
+          className="font-mono text-sm"
+        />
+        <p className="text-xs text-muted-foreground">{t('appSecretHint')}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={!tokenInput.trim() || busy !== null}>
+          {busy === 'connect' ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+          {connected ? t('updateToken') : t('connect')}
+        </Button>
+        {connected ? (
+          <Button type="button" variant="ghost" onClick={() => setShowForm(false)} disabled={busy !== null}>
+            {t('cancel')}
+          </Button>
+        ) : null}
+        <p className="text-xs text-muted-foreground">{t('permissionsNote')}</p>
+      </div>
+    </form>
+  );
 
   return (
     <div className="space-y-5">
-      {showSdk ? (
-        <Script src={SDK_SRC} strategy="lazyOnload" crossOrigin="anonymous" onReady={() => setSdkReady(true)} />
-      ) : null}
-
       <SettingsPanelHead
         title={t('title')}
         description={t('description')}
         action={
           connected && canManage ? (
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={connect} disabled={!sdkReady || busy !== null}>
+              <Button variant="outline" size="sm" onClick={() => setShowForm((v) => !v)} disabled={busy !== null}>
                 <RefreshCw className="size-3.5" aria-hidden />
                 {t('reconnect')}
               </Button>
@@ -292,34 +307,28 @@ export function MetaAdsConfig() {
         }
       />
 
-      {!data.login ? (
-        <Alert>
-          <AlertTriangle aria-hidden />
-          <AlertTitle>{t('notConfiguredTitle')}</AlertTitle>
-          <AlertDescription>{t('notConfiguredBody')}</AlertDescription>
-        </Alert>
-      ) : null}
-
       {!connected ? (
         <Card>
           <CardHeader>
             <CardTitle>{t('connectTitle')}</CardTitle>
             <CardDescription>{t('connectBody')}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-3">
-            {canManage ? (
-              <Button onClick={connect} disabled={!data.login || !sdkReady || busy !== null}>
-                {busy === 'connect' ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                {t('connect')}
-              </Button>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('askAdmin')}</p>
-            )}
-            <p className="text-xs text-muted-foreground">{t('permissionsNote')}</p>
+          <CardContent>
+            {canManage ? tokenForm : <p className="text-sm text-muted-foreground">{t('askAdmin')}</p>}
           </CardContent>
         </Card>
       ) : (
         <>
+          {canManage && showForm ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('updateTitle')}</CardTitle>
+                <CardDescription>{t('updateBody')}</CardDescription>
+              </CardHeader>
+              <CardContent>{tokenForm}</CardContent>
+            </Card>
+          ) : null}
+
           <Card>
             <CardHeader>
               <CardTitle className="flex flex-wrap items-center gap-2">
@@ -460,6 +469,28 @@ export function MetaAdsConfig() {
             </div>
           ) : null}
 
+          {canManage ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('webhookTitle')}</CardTitle>
+                <CardDescription>{data.hasAppSecret ? t('webhookBody') : t('webhookNeedsSecret')}</CardDescription>
+              </CardHeader>
+              {data.hasAppSecret && data.webhookVerifyToken ? (
+                <CardContent className="space-y-3">
+                  <CopyField id="meta-webhook-url" label={t('webhookUrl')} value={webhookUrl} onCopy={copy} copyLabel={t('copy')} />
+                  <CopyField
+                    id="meta-webhook-token"
+                    label={t('webhookVerifyToken')}
+                    value={data.webhookVerifyToken}
+                    onCopy={copy}
+                    copyLabel={t('copy')}
+                  />
+                  <p className="text-xs text-muted-foreground">{t('webhookSteps')}</p>
+                </CardContent>
+              ) : null}
+            </Card>
+          ) : null}
+
           <LeadFormMapping />
         </>
       )}
@@ -481,6 +512,32 @@ export function MetaAdsConfig() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function CopyField({
+  id,
+  label,
+  value,
+  onCopy,
+  copyLabel,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onCopy: (value: string) => void;
+  copyLabel: string;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="flex gap-2">
+        <Input id={id} readOnly value={value} className="bg-muted font-mono text-sm text-muted-foreground" />
+        <Button type="button" variant="outline" size="icon" onClick={() => onCopy(value)} aria-label={copyLabel} className="shrink-0">
+          <Copy className="size-4" aria-hidden />
+        </Button>
+      </div>
     </div>
   );
 }

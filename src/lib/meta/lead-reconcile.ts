@@ -15,6 +15,7 @@
 
 import { serviceDb, type DbClient } from '@/lib/db/server'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { getAccountAppSecret } from './connection'
 import { explainMetaAdsError } from './errors'
 import { ingestLead, MAX_ATTEMPTS, upsertForm } from './lead-ingest'
 import { listFormLeads, listPageForms } from './leads-graph'
@@ -125,11 +126,12 @@ export async function reconcilePage(
       .maybeSingle<{ page_access_token: string | null }>()
     if (!row?.page_access_token) throw Object.assign(new Error('page token missing'), { key: 'token_invalid' })
     const token = decrypt(row.page_access_token)
+    const appSecret = await getAccountAppSecret(page.account_id, db)
 
-    const forms = await listPageForms(page.page_id, token)
+    const forms = await listPageForms(page.page_id, token, appSecret)
     for (const form of forms) {
       await upsertForm(db, page.account_id, page.page_id, form)
-      const { items } = await listFormLeads(form.id, token, sinceUnix, backfill ? 50 : 5)
+      const { items } = await listFormLeads(form.id, token, sinceUnix, backfill ? 50 : 5, appSecret)
       if (items.length === 0) continue
       checked += items.length
 

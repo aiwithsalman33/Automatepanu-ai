@@ -1,7 +1,7 @@
 /**
  * Browser data client (checkpoint 1d).
  *
- * Same query-builder shape the UI used with Supabase (`from().select()
+ * PostgREST-style query builder (`from().select()
  * .eq().order()…`, awaited for `{ data, error, count }`), but every
  * query is sent to this app's own /api/data/<table> route, which
  * validates it and runs it as the signed-in user under RLS. The
@@ -195,7 +195,7 @@ export class QueryBuilder<T = any> implements PromiseLike<DataResult<T>> {
     return this as unknown as QueryBuilder<R | null>;
   }
 
-  /** Narrow the row type, like supabase-js `.returns<T>()`. */
+  /** Narrow the row type, like PostgREST clients' `.returns<T>()`. */
   returns<R>(): QueryBuilder<R> {
     return this as unknown as QueryBuilder<R>;
   }

@@ -61,7 +61,7 @@ export type ComposerMediaKind = "image" | "video" | "document" | "audio";
 /** Composer tool pills: compact, rounded, 40px on touch. */
 const TOOL_PILL = "h-8 shrink-0 rounded-full px-3 text-xs font-medium pointer-coarse:h-10";
 
-/** Supabase Storage bucket holding agent-sent chat attachments (migration 023). */
+/** Storage bucket holding agent-sent chat attachments (migration 023). */
 export const CHAT_MEDIA_BUCKET = "chat-media";
 
 /** Meta caps media captions at 1024 chars. Enforced here and in the send route. */

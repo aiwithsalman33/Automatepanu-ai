@@ -7,7 +7,7 @@ const lookup = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/flows/admin-client', () => ({
-  supabaseAdmin: () => {
+  adminDb: () => {
     const builder = {
       select: () => builder,
       eq: () => builder,

@@ -1,7 +1,6 @@
 /**
  * Run a validated /api/data request on the caller's RLS-scoped client.
- * The chain is built exactly as the browser used to build it against
- * Supabase, so results (rows, counts, `.single()` errors) are identical.
+ * The chain is built exactly as PostgREST expects it, so results (rows, counts, `.single()` errors) are identical.
  */
 import { contactSearchFilter } from '@/lib/contacts/search-filter';
 import type { DbClient } from '@/lib/db/types';

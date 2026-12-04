@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { DbClient } from '@/lib/db/types';
 import {
   handleTemplateWebhookChange,
   isTemplateWebhookField,
@@ -7,7 +7,7 @@ import {
 
 // Tiny mock that records the .update payload and the .eq filter for
 // inspection. Mirrors the surface this module actually uses on the
-// Supabase client — anything beyond throws, so unintended calls fail
+// db client — anything beyond throws, so unintended calls fail
 // loudly:
 //   message_templates: .update().eq().select()  → selectResult (then
 //                      retrySelectResult for the 2nd call, if given)
@@ -18,7 +18,7 @@ type SelectResult = {
   error: { message: string; code?: string } | null;
 };
 
-function makeSupabaseStub(
+function makeDbStub(
   selectResult: SelectResult = { data: [{ id: 'row-1' }], error: null },
   opts: {
     configRows?: { account_id: string; user_id: string }[];
@@ -79,7 +79,7 @@ function makeSupabaseStub(
                     v: { error: { message: string } | null },
                   ) => unknown,
                 ) {
-                  // Allow `await supabase.update().eq()` (no .select()).
+                  // Allow `await db.update().eq()` (no .select()).
                   return Promise.resolve({ error: result.error }).then(
                     onFulfilled,
                   );
@@ -92,7 +92,7 @@ function makeSupabaseStub(
     },
   };
 
-  return { stub: stub as unknown as SupabaseClient, calls };
+  return { stub: stub as unknown as DbClient, calls };
 }
 
 describe('isTemplateWebhookField', () => {
@@ -110,7 +110,7 @@ describe('isTemplateWebhookField', () => {
 });
 
 describe('handleTemplateWebhookChange — status update', () => {
-  let supabaseCalls: ReturnType<typeof makeSupabaseStub>['calls'];
+  let dbCalls: ReturnType<typeof makeDbStub>['calls'];
 
   beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -119,8 +119,8 @@ describe('handleTemplateWebhookChange — status update', () => {
   });
 
   it('flips status to APPROVED and clears any rejection_reason', async () => {
-    const { stub, calls } = makeSupabaseStub();
-    supabaseCalls = calls;
+    const { stub, calls } = makeDbStub();
+    dbCalls = calls;
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -133,13 +133,13 @@ describe('handleTemplateWebhookChange — status update', () => {
       },
       stub,
     );
-    expect(supabaseCalls).toHaveLength(1);
-    expect(supabaseCalls[0].table).toBe('message_templates');
-    expect(supabaseCalls[0].filter).toEqual({
+    expect(dbCalls).toHaveLength(1);
+    expect(dbCalls[0].table).toBe('message_templates');
+    expect(dbCalls[0].filter).toEqual({
       column: 'meta_template_id',
       value: '12345', // coerced to string so the .eq matches the TEXT column
     });
-    expect(supabaseCalls[0].update).toEqual({
+    expect(dbCalls[0].update).toEqual({
       status: 'APPROVED',
       rejection_reason: null,
       submission_error: null,
@@ -147,7 +147,7 @@ describe('handleTemplateWebhookChange — status update', () => {
   });
 
   it('persists the reason field on REJECTED', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -166,7 +166,7 @@ describe('handleTemplateWebhookChange — status update', () => {
   });
 
   it('falls back to a generic reason when REJECTED has no `reason`', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -178,7 +178,7 @@ describe('handleTemplateWebhookChange — status update', () => {
   });
 
   it('maps REINSTATED to APPROVED and clears the old rejection', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -196,7 +196,7 @@ describe('handleTemplateWebhookChange — status update', () => {
   it.each(['FLAGGED', 'LIMIT_EXCEEDED', 'LOCKED', 'ARCHIVED', 'SOMETHING_NEW'])(
     'leaves the row untouched on %s, which is not a status we track',
     async (event) => {
-      const { stub, calls } = makeSupabaseStub();
+      const { stub, calls } = makeDbStub();
       await handleTemplateWebhookChange(
         {
           field: 'message_template_status_update',
@@ -210,7 +210,7 @@ describe('handleTemplateWebhookChange — status update', () => {
 
   it('keeps the rejection reason when a template is paused or disabled', async () => {
     for (const event of ['PAUSED', 'DISABLED', 'IN_APPEAL']) {
-      const { stub, calls } = makeSupabaseStub();
+      const { stub, calls } = makeDbStub();
       await handleTemplateWebhookChange(
         {
           field: 'message_template_status_update',
@@ -223,7 +223,7 @@ describe('handleTemplateWebhookChange — status update', () => {
   });
 
   it('maps DELETED to PENDING_DELETION', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -235,7 +235,7 @@ describe('handleTemplateWebhookChange — status update', () => {
   });
 
   it('normalises PENDING_REVIEW → PENDING', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -247,7 +247,7 @@ describe('handleTemplateWebhookChange — status update', () => {
   });
 
   it('logs and exits when meta_template_id is missing (no UPDATE issued)', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -260,7 +260,7 @@ describe('handleTemplateWebhookChange — status update', () => {
 
   it('logs a warning when the row is unknown locally and no WABA id was passed', async () => {
     const warn = vi.spyOn(console, 'warn');
-    const { stub, calls } = makeSupabaseStub({ data: [], error: null });
+    const { stub, calls } = makeDbStub({ data: [], error: null });
     await handleTemplateWebhookChange(
       {
         field: 'message_template_status_update',
@@ -291,7 +291,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
   });
 
   it('inserts a stub row for a 0-row status update when exactly one config matches the WABA', async () => {
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       { configRows: [CONFIG] },
     );
@@ -330,7 +330,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
   });
 
   it('carries the rejection reason into the stub on REJECTED and defaults language to en_US', async () => {
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       { configRows: [CONFIG] },
     );
@@ -356,7 +356,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
 
   it('warns with the WABA id and inserts nothing when no config matches', async () => {
     const warn = vi.spyOn(console, 'warn');
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       { configRows: [] },
     );
@@ -383,7 +383,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
 
   it('refuses to guess the tenant when several configs share the WABA id', async () => {
     const warn = vi.spyOn(console, 'warn');
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       {
         configRows: [CONFIG, { account_id: 'acc-2', user_id: 'admin-2' }],
@@ -407,7 +407,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
 
   it('inserts a stub with quality_score (and no status) for a 0-row quality update', async () => {
     const warn = vi.spyOn(console, 'warn');
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       { configRows: [CONFIG] },
     );
@@ -442,7 +442,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
 
   it('warns (with the WABA id) on a 0-row quality update when the tenant cannot be resolved', async () => {
     const warn = vi.spyOn(console, 'warn');
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       { configRows: [] },
     );
@@ -465,7 +465,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
 
   it('retries the update once when the stub insert hits a unique violation', async () => {
     const warn = vi.spyOn(console, 'warn');
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       {
         configRows: [CONFIG],
@@ -497,7 +497,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
 
   it('does not create a stub when the event has no template name', async () => {
     const warn = vi.spyOn(console, 'warn');
-    const { stub, calls } = makeSupabaseStub(
+    const { stub, calls } = makeDbStub(
       { data: [], error: null },
       { configRows: [CONFIG] },
     );
@@ -516,7 +516,7 @@ describe('handleTemplateWebhookChange — unknown template stub (#534)', () => {
 
 describe('handleTemplateWebhookChange — quality update', () => {
   it('sets quality_score from new_quality_score', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_quality_update',
@@ -536,7 +536,7 @@ describe('handleTemplateWebhookChange — quality update', () => {
   });
 
   it('stores null for unrecognised quality scores', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_quality_update',
@@ -554,7 +554,7 @@ describe('handleTemplateWebhookChange — quality update', () => {
 describe('handleTemplateWebhookChange — components update', () => {
   it('is an info-log no-op (does not write to DB)', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {});
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       {
         field: 'message_template_components_update',
@@ -572,7 +572,7 @@ describe('handleTemplateWebhookChange — components update', () => {
 
 describe('handleTemplateWebhookChange — unknown field', () => {
   it('is a defensive no-op', async () => {
-    const { stub, calls } = makeSupabaseStub();
+    const { stub, calls } = makeDbStub();
     await handleTemplateWebhookChange(
       // Pretend Meta added a new template_* field we don't know about.
       // The route handler pre-filters via isTemplateWebhookField, but

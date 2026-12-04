@@ -14,7 +14,6 @@ import {
   isMetaRateLimitCode,
   metaErrorFromBody,
   parseGraphUsage,
-  primaryAppSecret,
   resolveGraphVersion,
 } from './graph'
 
@@ -96,10 +95,6 @@ describe('appsecret_proof', () => {
     const expected = crypto.createHmac('sha256', 'sekret').update('tok-123').digest('hex')
     await expect(computeAppSecretProof('tok-123', 'sekret')).resolves.toBe(expected)
   })
-  it('uses the first entry of a comma-separated META_APP_SECRET', () => {
-    vi.stubEnv('META_APP_SECRET', ' first , second')
-    expect(primaryAppSecret()).toBe('first')
-  })
   it('is added to the query only when asked for', async () => {
     const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => json({ id: '1' }))
     vi.stubGlobal('fetch', fetchMock)
@@ -110,10 +105,12 @@ describe('appsecret_proof', () => {
     const proof = new URL(fetchMock.mock.calls[1][0]).searchParams.get('appsecret_proof')
     expect(proof).toBe(crypto.createHmac('sha256', 'sekret').update('tok').digest('hex'))
   })
-  it('fails loudly when proof is requested but no secret is configured', async () => {
-    vi.stubEnv('META_APP_SECRET', '')
-    vi.stubGlobal('fetch', vi.fn())
-    await expect(graphFetch('me', { accessToken: 'tok', appSecretProof: true })).rejects.toThrow(/META_APP_SECRET/)
+  it('never falls back to a server-wide secret', async () => {
+    vi.stubEnv('META_APP_SECRET', 'server-secret')
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => json({ id: '1' }))
+    vi.stubGlobal('fetch', fetchMock)
+    await graphFetch('me', { accessToken: 'tok', appSecretProof: '' })
+    expect(new URL(fetchMock.mock.calls[0][0]).searchParams.has('appsecret_proof')).toBe(false)
   })
 })
 

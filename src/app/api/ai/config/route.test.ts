@@ -23,7 +23,7 @@ vi.mock('@/lib/auth/account', () => ({
     accountId: 'acc-1',
     userId: 'user-1',
     role: 'admin',
-    supabase: {
+    db: {
       from: () => ({
         select: () => ({
           eq: () => ({

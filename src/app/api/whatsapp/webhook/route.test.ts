@@ -55,8 +55,9 @@ vi.mock('next/server', () => ({
   },
 }))
 
-vi.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({
+// The service client (and its inbound-media storage).
+const service = vi.hoisted(() => ({
+  client: () => ({
     from(table: string) {
       switch (table) {
         case 'whatsapp_config':
@@ -235,10 +236,11 @@ vi.mock('@supabase/supabase-js', () => ({
 }))
 
 // The route's service client (and inbound-media storage) come from
-// @/lib/db/server; route them to the supabase-js fake above.
+// @/lib/db/server; route them to the service fake above.
 vi.mock('@/lib/db/server', async () =>
   (await import('@/lib/db/testing')).requestDbMock({
     createClient: async () => ({}),
+    serviceClient: service.client,
   })
 )
 

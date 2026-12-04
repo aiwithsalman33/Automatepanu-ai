@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   try {
     const ctx = await requireApiKey(request, 'webhooks:manage');
 
-    const { data, error } = await ctx.supabase
+    const { data, error } = await ctx.db
       .from('webhook_endpoints')
       .select(WEBHOOK_PUBLIC_COLUMNS)
       .eq('account_id', ctx.accountId)
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
     const secret = generateWebhookSecret();
 
-    const { data: created, error } = await ctx.supabase
+    const { data: created, error } = await ctx.db
       .from('webhook_endpoints')
       .insert({
         account_id: ctx.accountId,

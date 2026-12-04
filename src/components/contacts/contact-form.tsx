@@ -25,7 +25,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -49,7 +48,7 @@ export function ContactForm({
   onViewExisting,
 }: ContactFormProps) {
   const t = useTranslations('Contacts.form');
-  const supabase = createClient();
+  const db = createClient();
   const { accountId } = useAuth();
   const isEdit = !!contact;
 
@@ -95,7 +94,7 @@ export function ContactForm({
     }
     setCheckingDup(true);
     try {
-      const existing = await findExistingContact(supabase, accountId, value);
+      const existing = await findExistingContact(db, accountId, value);
       setDupMatch(
         existing
           ? { contact: existing, exact: isExactMatch(existing, value) }
@@ -108,7 +107,7 @@ export function ContactForm({
 
   async function fetchTags() {
     setLoadingTags(true);
-    const { data } = await supabase
+    const { data } = await db
       .from('tags')
       .select('*')
       .order('name');
@@ -163,7 +162,7 @@ export function ContactForm({
       let contactId = contact?.id;
 
       if (isEdit && contactId) {
-        const { error } = await supabase
+        const { error } = await db
           .from('contacts')
           .update({
             name: name.trim() || null,
@@ -175,7 +174,7 @@ export function ContactForm({
           .eq('id', contactId);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase
+        const { data, error } = await db
           .from('contacts')
           .insert({
             user_id: user.id,
@@ -218,7 +217,7 @@ export function ContactForm({
         toast.error(t('toastConflict'));
         if (!isEdit && accountId) {
           const existing = await findExistingContact(
-            supabase,
+            db,
             accountId,
             phone.trim(),
           );

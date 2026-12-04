@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
-import { supabaseAdmin } from '@/lib/automations/admin-client'
+import { adminDb } from '@/lib/automations/admin-client'
 import {
   loadStepsTree,
   replaceSteps,
@@ -48,7 +48,7 @@ export async function GET(
     return toErrorResponse(err)
   }
 
-  const admin = supabaseAdmin()
+  const admin = adminDb()
   const { data: automation, error } = await admin
     .from('automations')
     .select('*')
@@ -83,7 +83,7 @@ export async function PATCH(
   const body = await request.json().catch(() => null)
   if (!body) return NextResponse.json({ error: t('common.invalidJson') }, { status: 400 })
 
-  const admin = supabaseAdmin()
+  const admin = adminDb()
 
   // Tenancy check before we touch anything. Load the fields we need
   // to compute the post-patch "effective" state for validation.
@@ -172,7 +172,7 @@ export async function DELETE(
     return toErrorResponse(err)
   }
 
-  const { data: deleted, error } = await supabaseAdmin()
+  const { data: deleted, error } = await adminDb()
     .from('automations')
     .delete()
     .eq('id', id)

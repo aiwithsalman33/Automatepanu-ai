@@ -4,8 +4,7 @@ import { isSameOrigin } from '@/lib/api/same-origin'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
 import { applySelection, getConnectionView } from '@/lib/meta/connection'
-import { metaLoginConfig } from '@/lib/meta/config'
-import { crossOriginRefused, metaErrorResponse } from '@/lib/meta/route-helpers'
+import { crossOriginRefused, metaErrorResponse, viewFor } from '@/lib/meta/route-helpers'
 
 const t = getT('Api.meta')
 const MAX_ASSETS = 200
@@ -46,9 +45,7 @@ export async function PUT(request: Request) {
     const result = await applySelection({ accountId, adAccountIds, pageIds })
     const view = await getConnectionView(accountId)
     return NextResponse.json({
-      ...view,
-      login: metaLoginConfig(),
-      canManage: true,
+      ...viewFor(view, true),
       selection: result.pages.map((p) => ({
         ...p,
         message: p.ok ? null : t(`errors.${p.errorKey ?? 'unknown'}`),

@@ -39,7 +39,7 @@ beforeEach(() => {
     },
     { meta_ads_report: () => REPORT(currencies) },
   )
-  h.getCurrentAccount.mockImplementation(async () => ({ supabase: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: 'viewer' }))
+  h.getCurrentAccount.mockImplementation(async () => ({ db: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: 'viewer' }))
 })
 
 const get = (qs = 'tz=UTC') => GET(new Request(`http://app.test/api/leads/summary?${qs}`))

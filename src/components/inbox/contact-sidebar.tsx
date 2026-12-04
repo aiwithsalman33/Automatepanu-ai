@@ -78,21 +78,21 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
   const fetchContactData = useCallback(async () => {
     if (!contact) return;
     setStatus("loading");
-    const supabase = createClient();
+    const db = createClient();
 
     // Deals, notes and tags in parallel.
     const [dealsRes, notesRes, tagsRes] = await Promise.all([
-      supabase
+      db
         .from("deals")
         .select("*, stage:pipeline_stages(*)")
         .eq("contact_id", contact.id)
         .order("created_at", { ascending: false }),
-      supabase
+      db
         .from("contact_notes")
         .select("*")
         .eq("contact_id", contact.id)
         .order("created_at", { ascending: false }),
-      supabase
+      db
         .from("contact_tags")
         .select("id, tag_id, tags(*)")
         .eq("contact_id", contact.id),
@@ -136,12 +136,12 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
     if (!accountId) return;
     setAddingNote(true);
 
-    const supabase = createClient();
+    const db = createClient();
     const {
       data: { user },
     } = await getCurrentUser();
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("contact_notes")
       .insert({
         contact_id: contact.id,

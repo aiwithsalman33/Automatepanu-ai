@@ -37,7 +37,7 @@ beforeEach(() => {
     { meta_ads_report: () => REPORT, meta_lead_quality: () => ({ '5': { crm: 4, replied: 2, deals: 1 } }) },
   )
   h.getCurrentAccount.mockImplementation(async () => ({
-    supabase: fake.db,
+    db: fake.db,
     accountId: 'acc-1',
     userId: `u-${Math.random()}`,
     role: h.role,

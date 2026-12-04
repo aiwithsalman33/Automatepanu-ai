@@ -18,7 +18,7 @@ import type {
   CreateDealStepConfig,
   AssignConversationStepConfig,
 } from '@/types'
-import { supabaseAdmin } from './admin-client'
+import { adminDb } from './admin-client'
 import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
 import { MAX_TAG_CHAIN_DEPTH, getTagChainDepth } from '@/lib/contacts/tag-chain'
 import { engineSendText, engineSendTemplate, engineSendInteractive } from './meta-send'
@@ -95,7 +95,7 @@ export interface DispatchInput {
  */
 export async function runAutomationsForTrigger(input: DispatchInput): Promise<void> {
   try {
-    const db = supabaseAdmin()
+    const db = adminDb()
 
     // Tenant isolation. `contactId` can be caller-supplied (the manual
     // POST /api/automations/engine entrypoint reads it straight from the
@@ -194,7 +194,7 @@ export async function resumePendingExecution(pending: {
   parked_step_id?: string | null
   context: AutomationContext
 }): Promise<void> {
-  const db = supabaseAdmin()
+  const db = adminDb()
   const { data: automation, error } = await db
     .from('automations')
     .select('*')
@@ -260,7 +260,7 @@ export interface AwaitingReplyInput {
 export async function resumeAwaitingReply(input: AwaitingReplyInput): Promise<boolean> {
   let claimedId: string | null = null
   try {
-    const db = supabaseAdmin()
+    const db = adminDb()
     // Newest first; a park supersedes older waits, so normally there is
     // at most one. The deadline is checked here rather than trusted to
     // the cron sweep, so an expired wait is never resumed even when the
@@ -350,7 +350,7 @@ export async function resumeAwaitingReply(input: AwaitingReplyInput): Promise<bo
  * Returns how many runs expired.
  */
 export async function expireAwaitingReplies(now: Date = new Date()): Promise<number> {
-  const db = supabaseAdmin()
+  const db = adminDb()
   const { data, error } = await db
     .from('automation_pending_executions')
     .update({ status: 'expired' })
@@ -387,7 +387,7 @@ async function resolveResumePoint(
   automationId: string,
 ): Promise<ResumePoint | null> {
   if (pending.parked_step_id) {
-    const { data: parkedStep, error } = await supabaseAdmin()
+    const { data: parkedStep, error } = await adminDb()
       .from('automation_steps')
       .select('id, parent_step_id, branch, position')
       .eq('id', pending.parked_step_id)
@@ -413,7 +413,7 @@ async function resolveResumePoint(
 export const STALLED_CLAIM_MS = 15 * 60 * 1000
 
 export async function claimPendingExecution(id: string, now: Date = new Date()): Promise<boolean> {
-  const { data } = await supabaseAdmin()
+  const { data } = await adminDb()
     .from('automation_pending_executions')
     .update({ status: 'running', claimed_at: now.toISOString() })
     .eq('id', id)
@@ -424,7 +424,7 @@ export async function claimPendingExecution(id: string, now: Date = new Date()):
 }
 
 export async function requeueStalledExecutions(now: Date = new Date()): Promise<number> {
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await adminDb()
     .from('automation_pending_executions')
     .update({ status: 'pending', claimed_at: null })
     .eq('status', 'running')
@@ -442,7 +442,7 @@ export async function requeueStalledExecutions(now: Date = new Date()): Promise<
 // ------------------------------------------------------------
 
 async function executeAutomation(automation: Automation, input: DispatchInput) {
-  const db = supabaseAdmin()
+  const db = adminDb()
 
   const { data: log, error: logErr } = await db
     .from('automation_logs')
@@ -555,7 +555,7 @@ interface ExecuteArgs {
 type ScopeOutcome = 'completed' | 'suspended' | 'failed' | 'stopped'
 
 async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
-  const db = supabaseAdmin()
+  const db = adminDb()
 
   const baseQuery = db
     .from('automation_steps')
@@ -756,7 +756,7 @@ async function suspend(
  * it, in the condition's own scope, all the way back to the root.
  */
 async function runResumed(args: ExecuteArgs): Promise<void> {
-  const db = supabaseAdmin()
+  const db = adminDb()
   let outcome = await executeStepsFrom(args)
   let owner = args.parentStepId
 
@@ -805,7 +805,7 @@ function waitsForReply(step: AutomationStep): boolean {
  */
 async function parkForReply(step: AutomationStep, args: ExecuteArgs): Promise<void> {
   if (!args.contactId) throw new Error(tErr('needsContact', { step: step.step_type }))
-  const db = supabaseAdmin()
+  const db = adminDb()
   const { error: supErr } = await db
     .from('automation_pending_executions')
     .update({ status: 'superseded' })
@@ -832,7 +832,7 @@ async function parkForReply(step: AutomationStep, args: ExecuteArgs): Promise<vo
 }
 
 async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string> {
-  const db = supabaseAdmin()
+  const db = adminDb()
 
   switch (step.step_type) {
     case 'send_message': {
@@ -1138,7 +1138,7 @@ async function resolveConversationId(args: ExecuteArgs): Promise<string> {
     // a caller-supplied id, but a resumed run replays a context that
     // was persisted rows ago, and this is the last point before a
     // service-role write keyed on it (GHSA-m4fx-g6pr-hrw8).
-    const { data, error } = await supabaseAdmin()
+    const { data, error } = await adminDb()
       .from('conversations')
       .select('id')
       .eq('id', fromCtx)
@@ -1149,7 +1149,7 @@ async function resolveConversationId(args: ExecuteArgs): Promise<string> {
     return data.id as string
   }
   if (!args.contactId) throw new Error(tErr('noContactForConversation'))
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await adminDb()
     .from('conversations')
     .select('id')
     .eq('account_id', args.automation.account_id)
@@ -1247,7 +1247,7 @@ export function triggerMatches(automation: Automation, ctx: AutomationContext | 
 }
 
 async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): Promise<boolean> {
-  const db = supabaseAdmin()
+  const db = adminDb()
   switch (cfg.subject) {
     case 'tag_presence': {
       if (!args.contactId || !cfg.operand) return false
@@ -1310,7 +1310,7 @@ async function appendResults(
   errorMessage: string | null,
 ) {
   if (!logId) return
-  const db = supabaseAdmin()
+  const db = adminDb()
   const { data: existing } = await db
     .from('automation_logs')
     .select('steps_executed, status')
@@ -1335,7 +1335,7 @@ async function finalizeLog(
   errorMessage: string | null,
 ) {
   if (!logId) return
-  await supabaseAdmin()
+  await adminDb()
     .from('automation_logs')
     .update({ status, error_message: errorMessage })
     .eq('id', logId)
@@ -1347,20 +1347,20 @@ async function setLogStatus(
   status: 'success' | 'partial' | 'failed',
 ) {
   if (!logId) return
-  await supabaseAdmin().from('automation_logs').update({ status }).eq('id', logId)
+  await adminDb().from('automation_logs').update({ status }).eq('id', logId)
 }
 
 /** Explain why a parked run ended without touching its status. */
 async function setLogError(logId: string | null, errorMessage: string) {
   if (!logId) return
-  await supabaseAdmin()
+  await adminDb()
     .from('automation_logs')
     .update({ error_message: errorMessage })
     .eq('id', logId)
 }
 
 async function markPending(id: string, status: 'done' | 'failed' | 'expired') {
-  await supabaseAdmin()
+  await adminDb()
     .from('automation_pending_executions')
     .update({ status })
     .eq('id', id)

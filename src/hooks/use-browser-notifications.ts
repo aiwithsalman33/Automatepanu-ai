@@ -3,7 +3,8 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/data/client";
+import { changeFeed } from "@/lib/data/realtime";
 import type { Message, Notification as AppNotification } from "@/types";
 import {
   DEFAULT_NOTIFICATION_LABELS,
@@ -80,13 +81,13 @@ export function useBrowserNotifications(): void {
     if (!enabled) return;
     if (getNotificationPermission() === "unsupported") return;
 
-    const supabase = createClient();
+    const db = createClient();
     let cancelled = false;
 
     const notify = async (msg: Message) => {
       // One small select to put the contact's name in the title. A
       // failure here just means the generic fallback title.
-      const { data } = await supabase
+      const { data } = await db
         .from("conversations")
         .select("contact:contacts(name, wa_username, phone)")
         .eq("id", msg.conversation_id)
@@ -122,11 +123,9 @@ export function useBrowserNotifications(): void {
       }
     };
 
-    const channel = supabase
-      .channel("browser-notifications")
+    const channel = changeFeed("browser-notifications")
       .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages" },
+        { event: "INSERT", table: "messages" },
         (payload) => {
           // Re-check every time: the user can revoke permission in the
           // browser without the preference flipping.
@@ -148,11 +147,9 @@ export function useBrowserNotifications(): void {
 
     // New Meta lead. RLS limits notification rows to the signed-in user,
     // so this only fires for leads they were notified about.
-    const leadChannel = supabase
-      .channel("browser-notifications-leads")
+    const leadChannel = changeFeed("browser-notifications-leads")
       .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications" },
+        { event: "INSERT", table: "notifications" },
         (payload) => {
           if (getNotificationPermission() !== "granted") return;
           const n = payload.new as AppNotification;
@@ -183,8 +180,8 @@ export function useBrowserNotifications(): void {
 
     return () => {
       cancelled = true;
-      supabase.removeChannel(channel);
-      supabase.removeChannel(leadChannel);
+      channel.close();
+      leadChannel.close();
     };
   }, [enabled, router]);
 }

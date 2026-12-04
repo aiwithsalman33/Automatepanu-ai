@@ -15,7 +15,7 @@ import {
 } from '@/lib/whatsapp/phone-utils'
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity'
 import { assertConversationInAccount } from '@/lib/whatsapp/conversation-scope'
-import { supabaseAdmin } from './admin-client'
+import { adminDb } from './admin-client'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
@@ -42,7 +42,7 @@ const t = getT('LibErrors')
  * auto-reply's typing indicator) reuse it rather than growing a copy.
  */
 export async function loadAccountMetaCredentials(
-  db: ReturnType<typeof supabaseAdmin>,
+  db: ReturnType<typeof adminDb>,
   accountId: string,
 ): Promise<{ phoneNumberId: string; accessToken: string }> {
   const { data: config, error: configErr } = await db
@@ -92,7 +92,7 @@ interface SendTextEngineArgs {
 export async function engineSendText(
   args: SendTextEngineArgs,
 ): Promise<{ whatsapp_message_id: string }> {
-  const db = supabaseAdmin()
+  const db = adminDb()
 
   const { data: contact, error: contactErr } = await db
     .from('contacts')
@@ -206,7 +206,7 @@ interface SendMediaEngineArgs {
 export async function engineSendMedia(
   args: SendMediaEngineArgs,
 ): Promise<{ whatsapp_message_id: string }> {
-  const db = supabaseAdmin()
+  const db = adminDb()
 
   const { data: contact, error: contactErr } = await db
     .from('contacts')
@@ -359,7 +359,7 @@ type SendInput =
 async function sendInteractiveViaMeta(
   input: SendInput,
 ): Promise<{ whatsapp_message_id: string }> {
-  const db = supabaseAdmin()
+  const db = adminDb()
 
   // Scope the contact + whatsapp_config lookups by account_id —
   // same defense-in-depth rationale as automations/meta-send.ts.

@@ -64,7 +64,7 @@ export function DealForm({
   onSaved,
 }: DealFormProps) {
   const t = useTranslations("Pipelines.form");
-  const supabase = createClient();
+  const db = createClient();
   const { accountId, defaultCurrency } = useAuth();
 
   const [title, setTitle] = useState("");
@@ -127,20 +127,20 @@ export function DealForm({
     if (!open) return;
     let cancelled = false;
     (async () => {
-      const p = await supabase.from("profiles").select("*").order("full_name");
+      const p = await db.from("profiles").select("*").order("full_name");
       if (cancelled) return;
       setProfiles((p.data ?? []) as Profile[]);
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, supabase]);
+  }, [open, db]);
 
   useEffect(() => {
     if (!open || !accountId) return;
     const seq = ++contactSearchSeq.current;
     const timer = setTimeout(async () => {
-      let query = supabase
+      let query = db
         .from("contacts")
         .select("*")
         .eq("account_id", accountId)
@@ -152,7 +152,7 @@ export function DealForm({
       setContacts((data ?? []) as Contact[]);
     }, contactSearch ? 250 : 0);
     return () => clearTimeout(timer);
-  }, [open, accountId, contactSearch, supabase]);
+  }, [open, accountId, contactSearch, db]);
 
   const contactOptions = withSelectedContact(
     contacts,
@@ -171,7 +171,7 @@ export function DealForm({
     }
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
+      const { data } = await db
         .from("conversations")
         .select("*")
         .eq("contact_id", contactId)
@@ -184,7 +184,7 @@ export function DealForm({
     return () => {
       cancelled = true;
     };
-  }, [open, contactId, supabase]);
+  }, [open, contactId, db]);
 
   async function handleSave() {
     if (!title.trim() || !contactId || !stageId) {
@@ -206,7 +206,7 @@ export function DealForm({
     };
 
     if (deal) {
-      const { error } = await supabase
+      const { error } = await db
         .from("deals")
         .update(payload)
         .eq("id", deal.id);
@@ -229,7 +229,7 @@ export function DealForm({
         setSaving(false);
         return;
       }
-      const { error } = await supabase
+      const { error } = await db
         .from("deals")
         .insert({ ...payload, user_id: user.id, account_id: accountId, status: "open" });
       if (error) {
@@ -248,7 +248,7 @@ export function DealForm({
   async function handleStatusChange(status: DealStatus) {
     if (!deal) return;
     setStatusAction(status);
-    const { error } = await supabase
+    const { error } = await db
       .from("deals")
       .update({ status })
       .eq("id", deal.id);
@@ -267,7 +267,7 @@ export function DealForm({
   async function handleDelete() {
     if (!deal) return;
     setDeleting(true);
-    const { error } = await supabase.from("deals").delete().eq("id", deal.id);
+    const { error } = await db.from("deals").delete().eq("id", deal.id);
     setDeleting(false);
     if (error) {
       toast.error(t("toastFailedDelete"));

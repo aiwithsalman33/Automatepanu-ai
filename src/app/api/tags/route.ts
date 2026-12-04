@@ -22,7 +22,7 @@ const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 export async function GET() {
   try {
     const ctx = await getCurrentAccount();
-    const { data, error } = await ctx.supabase
+    const { data, error } = await ctx.db
       .from('tags')
       .select('*')
       .eq('account_id', ctx.accountId)
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const { data, error } = await ctx.supabase
+    const { data, error } = await ctx.db
       .from('tags')
       .insert({ name, color, account_id: ctx.accountId, user_id: ctx.userId })
       .select('*')

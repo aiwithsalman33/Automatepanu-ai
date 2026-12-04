@@ -13,7 +13,6 @@
 
 import { serviceDb, type DbClient } from '@/lib/db/server'
 import { getConnectionToken } from './connection'
-import { metaAppCredentials } from './config'
 import { explainMetaAdsError } from './errors'
 import type { GraphUsage } from './graph'
 import {
@@ -202,7 +201,7 @@ export async function syncAdAccount(
     const fetched = await fetchInsights(
       acct.ad_account_id,
       range,
-      { accessToken: auth.accessToken, appSecret: metaAppCredentials()?.appSecret },
+      { accessToken: auth.accessToken, appSecret: auth.appSecret },
       opts.report,
     )
     const rows = fetched.rows

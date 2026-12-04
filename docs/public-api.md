@@ -213,7 +213,7 @@ List leads captured from Meta Lead Ads forms, newest first. Scope:
 
 `phone` is E.164 when it could be parsed (numbers without a country
 code get the workspace's default country code, set in Settings → Meta
-Ads & Leads, else `META_LEADS_DEFAULT_COUNTRY_CODE`, else `91`); otherwise
+Ads & Leads, else `91`); otherwise
 it is `null` and the typed value is in `phone_raw`. `answers` holds form
 questions that aren't mapped to a contact field. `whatsapp_consent` is
 `true` / `false` from the form's consent checkbox, or `null` when the form

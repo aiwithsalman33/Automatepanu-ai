@@ -52,7 +52,7 @@ export function SettingsOverview({
   useEffect(() => {
     if (!user || !accountId) return;
     let cancelled = false;
-    const supabase = createClient();
+    const db = createClient();
     const acctId = accountId;
 
     // Cheap counts — resolve fast, render immediately.
@@ -66,20 +66,20 @@ export function SettingsOverview({
                 r.json(),
               )
             : Promise.resolve(null),
-          supabase
+          db
             .from('message_templates')
             .select('id', { count: 'exact', head: true })
             .eq('account_id', acctId),
-          supabase
+          db
             .from('message_templates')
             .select('id', { count: 'exact', head: true })
             .eq('account_id', acctId)
             .eq('status', 'PENDING'),
-          supabase
+          db
             .from('tags')
             .select('id', { count: 'exact', head: true })
             .eq('account_id', acctId),
-          supabase.from('custom_fields').select('id', { count: 'exact', head: true }),
+          db.from('custom_fields').select('id', { count: 'exact', head: true }),
         ]);
 
       if (cancelled) return;
@@ -117,7 +117,7 @@ export function SettingsOverview({
     (async () => {
       setWhatsappLoading(true);
       const [row, health] = await Promise.allSettled([
-        supabase
+        db
           .from('whatsapp_config')
           .select('phone_number_id')
           .eq('account_id', acctId)

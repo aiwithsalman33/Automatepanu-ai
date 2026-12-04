@@ -150,12 +150,12 @@ export async function POST() {
     // settings-class data: `canEditSettings` and the message_templates
     // insert/update RLS policies (migration 017) both require 'admin'.
     // Resolving account_id off the profile only proved membership.
-    const { supabase, accountId, userId } = await requireRole('admin')
+    const { db, accountId, userId } = await requireRole('admin')
 
     const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
 
-    const { data: config, error: configError } = await supabase
+    const { data: config, error: configError } = await db
       .from('whatsapp_config')
       .select('*')
       .eq('account_id', accountId)
@@ -261,7 +261,7 @@ export async function POST() {
         updated_at: new Date().toISOString(),
       }
 
-      const { data: matches, error: lookupErr } = await supabase
+      const { data: matches, error: lookupErr } = await db
         .from('message_templates')
         .select('id')
         .eq('account_id', accountId)
@@ -282,7 +282,7 @@ export async function POST() {
       }
 
       if (existing?.id) {
-        const { error: updErr } = await supabase
+        const { error: updErr } = await db
           .from('message_templates')
           .update(row)
           .eq('id', existing.id)
@@ -296,7 +296,7 @@ export async function POST() {
           updated++
         }
       } else {
-        const { error: insErr } = await supabase
+        const { error: insErr } = await db
           .from('message_templates')
           .insert({ ...row, user_id: userId })
         if (insErr) {
@@ -312,7 +312,7 @@ export async function POST() {
     }
 
     if (!truncated) {
-      const { data: synced, error: listErr } = await supabase
+      const { data: synced, error: listErr } = await db
         .from('message_templates')
         .select('id, meta_template_id')
         .eq('account_id', accountId)
@@ -324,7 +324,7 @@ export async function POST() {
           (synced ?? []) as { id: string; meta_template_id?: string | null }[]
         ).filter((r) => r.meta_template_id && !liveMetaIds.has(r.meta_template_id))
         if (stale.length) {
-          const { error: delErr } = await supabase
+          const { error: delErr } = await db
             .from('message_templates')
             .delete()
             .eq('account_id', accountId)

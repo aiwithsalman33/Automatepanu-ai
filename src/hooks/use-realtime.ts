@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { changeFeed, type ChangeFeed } from "@/lib/data/realtime";
 import type { Message, Conversation } from "@/types";
-import type { RealtimeChannel } from "@/lib/supabase/client";
 
 interface RealtimeEvent<T> {
   eventType: "INSERT" | "UPDATE" | "DELETE";
@@ -24,7 +23,7 @@ export function useRealtime({
   onConversationEvent,
   enabled = true,
 }: UseRealtimeOptions) {
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const channelRef = useRef<ChangeFeed | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
   // Store latest callbacks in refs to avoid re-subscribing when the
@@ -42,13 +41,9 @@ export function useRealtime({
   useEffect(() => {
     if (!enabled) return;
 
-    const supabase = createClient();
-
-    const channel = supabase
-      .channel(channelName)
+    const channel = changeFeed(channelName)
       .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "messages" },
+        { event: "*", table: "messages" },
         (payload) => {
           onMessageRef.current?.({
             eventType: payload.eventType as RealtimeEvent<Message>["eventType"],
@@ -58,8 +53,7 @@ export function useRealtime({
         }
       )
       .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "conversations" },
+        { event: "*", table: "conversations" },
         (payload) => {
           onConversationRef.current?.({
             eventType: payload.eventType as RealtimeEvent<Conversation>["eventType"],
@@ -69,13 +63,13 @@ export function useRealtime({
         }
       )
       .subscribe((status) => {
-        setIsConnected(status === "SUBSCRIBED");
+        setIsConnected(status === "connected");
       });
 
     channelRef.current = channel;
 
     return () => {
-      supabase.removeChannel(channel);
+      channel.close();
       channelRef.current = null;
       setIsConnected(false);
     };
@@ -83,8 +77,7 @@ export function useRealtime({
 
   const unsubscribe = useCallback(() => {
     if (channelRef.current) {
-      const supabase = createClient();
-      supabase.removeChannel(channelRef.current);
+      channelRef.current.close();
       channelRef.current = null;
       setIsConnected(false);
     }

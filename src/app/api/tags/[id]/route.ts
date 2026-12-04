@@ -57,7 +57,7 @@ export async function PATCH(request: Request, { params }: Params) {
     if (!Object.keys(patch).length) {
       return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
     }
-    const { data, error } = await ctx.supabase
+    const { data, error } = await ctx.db
       .from('tags')
       .update(patch)
       .eq('id', id)
@@ -90,7 +90,7 @@ export async function DELETE(request: Request, { params }: Params) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   try {
     const ctx = await getCurrentAccount();
-    const { data, error } = await ctx.supabase
+    const { data, error } = await ctx.db
       .from('tags')
       .delete()
       .eq('id', id)

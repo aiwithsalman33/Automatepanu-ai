@@ -60,8 +60,8 @@ beforeEach(() => {
     meta_connections: [{ account_id: 'A', status: 'connected' }],
     meta_pages: [{ account_id: 'A', page_id: '111', name: 'Page', is_selected: true }],
   })
-  h.getCurrentAccount.mockImplementation(async () => ({ supabase: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: h.role }))
-  h.requireRole.mockImplementation(async () => ({ supabase: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: h.role }))
+  h.getCurrentAccount.mockImplementation(async () => ({ db: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: h.role }))
+  h.requireRole.mockImplementation(async () => ({ db: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: h.role }))
 })
 
 const get = (qs = '') => GET(new Request(`http://app.test/api/leads?${qs}`))

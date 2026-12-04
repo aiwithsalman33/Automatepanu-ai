@@ -100,7 +100,7 @@ describe('reconcilePage', () => {
     const out = await reconcilePage(tables.meta_pages[0] as unknown as DuePage, { now: NOW })
 
     expect(out).toMatchObject({ ok: true, checked: 3, created: 1 })
-    expect(h.listFormLeads).toHaveBeenCalledWith('700', 'tok-A', expect.any(Number), 5)
+    expect(h.listFormLeads).toHaveBeenCalledWith('700', 'tok-A', expect.any(Number), 5, null)
     // 100 is ours already; 101 belongs to B, so A still needs it; 'x' is not a lead id.
     expect(h.ingestLead).toHaveBeenCalledTimes(1)
     expect(h.ingestLead.mock.calls[0][0]).toMatchObject({ accountId: 'A', pageId: '1', leadgenId: '101', source: 'reconcile', lead: { id: '101' } })

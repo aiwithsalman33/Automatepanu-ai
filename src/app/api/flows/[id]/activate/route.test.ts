@@ -12,7 +12,7 @@ vi.mock('@/lib/auth/account', () => ({
 
 vi.mock('@/lib/flows/admin-client', async () => {
   const { createFakeDb } = await import('@/lib/flows/fake-db.test-helper')
-  return { supabaseAdmin: () => createFakeDb(h.tables as FakeTables) }
+  return { adminDb: () => createFakeDb(h.tables as FakeTables) }
 })
 
 vi.mock('@/lib/db/server', async () => {

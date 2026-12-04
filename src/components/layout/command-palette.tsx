@@ -6,7 +6,7 @@ import { Handshake, MessageSquare, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Command, CommandDialog, type CommandGroup } from "@/components/ui/command";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/data/client";
 import { ALL_NAV } from "./nav-config";
 
 const MIN_QUERY = 2;
@@ -68,14 +68,14 @@ export function CommandPalette({
       setLoading(true);
       setFailed(false);
       try {
-        const supabase = createClient();
+        const db = createClient();
         const [contactsRes, dealsRes] = await Promise.all([
-          supabase
+          db
             .from("contacts")
             .select("id,name,phone")
             .search(term, { includeEmail: true })
             .limit(LIMIT),
-          supabase
+          db
             .from("deals")
             .select("id,title,pipeline_id")
             .ilike("title", `%${likeLiteral(term)}%`)
@@ -86,7 +86,7 @@ export function CommandPalette({
         const contacts = (contactsRes.data ?? []) as Results["contacts"];
         let chats: Results["chats"] = [];
         if (contacts.length) {
-          const convRes = await supabase
+          const convRes = await db
             .from("conversations")
             .select("id,contact_id,last_message_text")
             .in("contact_id", contacts.map((c) => c.id))

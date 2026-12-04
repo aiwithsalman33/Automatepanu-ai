@@ -6,7 +6,7 @@ import {
 
 const PROXY_URL = "/api/whatsapp/media/123456";
 const BUCKET_URL =
-  "https://x.supabase.co/storage/v1/object/public/chat-media/a/1700000000000-report.pdf";
+  "https://storage.example.test/storage/v1/object/public/chat-media/a/1700000000000-report.pdf";
 
 const plainClick: DocumentClickInput = {
   button: 0,

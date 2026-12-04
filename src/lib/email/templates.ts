@@ -1,6 +1,6 @@
 /**
- * Auth email templates (plain text + minimal HTML). English, matching the
- * Supabase default templates these replace; localisation follows the UI
+ * Auth email templates (plain text + minimal HTML). English;
+ * localisation follows the UI
  * catalogue work in a later checkpoint.
  */
 import { brand } from '@/config/brand';

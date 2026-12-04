@@ -12,7 +12,7 @@ vi.mock('@/lib/auth/account', async () => {
       accountId: 'acct-1',
       role: 'viewer',
       account: { id: 'acct-1', name: 'Acme' },
-      supabase: {
+      db: {
         from: () => {
           const b: Record<string, unknown> = {}
           b.select = () => b

@@ -10,7 +10,7 @@ vi.mock('@/lib/whatsapp/encryption', () => ({
 }))
 
 vi.mock('./admin-client', () => ({
-  supabaseAdmin: () => ({
+  adminDb: () => ({
     from(table: string) {
       const builder: Record<string, unknown> = {
         select: () => builder,
