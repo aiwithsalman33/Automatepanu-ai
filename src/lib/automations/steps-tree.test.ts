@@ -23,7 +23,7 @@ vi.mock("./admin-client", () => {
     };
     return b;
   }
-  return { supabaseAdmin: () => ({ from: () => builder() }) };
+  return { adminDb: () => ({ from: () => builder() }) };
 });
 
 import { flattenSteps, replaceSteps } from "./steps-tree";

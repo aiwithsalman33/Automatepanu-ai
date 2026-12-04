@@ -8,6 +8,7 @@
  */
 
 import { MetaApiError, graphFetch, graphPaginate } from './graph'
+import { tokenAuth } from './token'
 
 export interface MetaBusiness {
   id: string
@@ -36,11 +37,11 @@ export interface MetaPage {
 
 const AD_ACCOUNT_FIELDS = 'id,account_id,name,currency,timezone_name,account_status,business{id,name}'
 
-function opts(accessToken: string, appSecret?: string) {
-  return { accessToken, appSecretProof: appSecret ?? (true as const) }
+function opts(accessToken: string, appSecret?: string | null) {
+  return tokenAuth(accessToken, appSecret)
 }
 
-export async function listBusinesses(accessToken: string, appSecret?: string): Promise<MetaBusiness[]> {
+export async function listBusinesses(accessToken: string, appSecret?: string | null): Promise<MetaBusiness[]> {
   const { items } = await graphPaginate<MetaBusiness>('me/businesses', {
     ...opts(accessToken, appSecret),
     query: { fields: 'id,name', limit: 100 },
@@ -49,7 +50,7 @@ export async function listBusinesses(accessToken: string, appSecret?: string): P
   return items
 }
 
-export async function getBusiness(businessId: string, accessToken: string, appSecret?: string): Promise<MetaBusiness> {
+export async function getBusiness(businessId: string, accessToken: string, appSecret?: string | null): Promise<MetaBusiness> {
   return graphFetch<MetaBusiness>(businessId, { ...opts(accessToken, appSecret), query: { fields: 'id,name' } })
 }
 
@@ -61,7 +62,7 @@ export async function getBusiness(businessId: string, accessToken: string, appSe
  */
 export async function listAdAccounts(args: {
   accessToken: string
-  appSecret?: string
+  appSecret?: string | null
   businessIds?: string[]
 }): Promise<MetaAdAccount[]> {
   const sources: string[] = ['me/adaccounts']
@@ -87,7 +88,7 @@ export async function listAdAccounts(args: {
 }
 
 /** Pages the token can manage, each with its Page access token and tasks. */
-export async function listPages(accessToken: string, appSecret?: string): Promise<MetaPage[]> {
+export async function listPages(accessToken: string, appSecret?: string | null): Promise<MetaPage[]> {
   const { items } = await graphPaginate<MetaPage>('me/accounts', {
     ...opts(accessToken, appSecret),
     query: { fields: 'id,name,access_token,tasks', limit: 100 },
@@ -106,12 +107,12 @@ export function pageCanReadLeads(tasks: readonly string[] | undefined): boolean 
 export async function subscribePageToLeadgen(args: {
   pageId: string
   pageAccessToken: string
-  appSecret?: string
+  appSecret?: string | null
 }): Promise<void> {
   const data = await graphFetch<{ success?: boolean }>(`${args.pageId}/subscribed_apps`, {
     method: 'POST',
     accessToken: args.pageAccessToken,
-    appSecretProof: args.appSecret ?? true,
+    ...(args.appSecret ? { appSecretProof: args.appSecret } : {}),
     query: { subscribed_fields: 'leadgen' },
     retryServerErrors: true,
   })
@@ -122,13 +123,13 @@ export async function subscribePageToLeadgen(args: {
 export async function unsubscribePage(args: {
   pageId: string
   pageAccessToken: string
-  appSecret?: string
+  appSecret?: string | null
 }): Promise<void> {
   try {
     await graphFetch(`${args.pageId}/subscribed_apps`, {
       method: 'DELETE',
       accessToken: args.pageAccessToken,
-      appSecretProof: args.appSecret ?? true,
+      ...(args.appSecret ? { appSecretProof: args.appSecret } : {}),
     })
   } catch (err) {
     if (err instanceof MetaApiError && (err.httpStatus === 404 || err.isAuthError)) return
@@ -144,12 +145,12 @@ export async function pageLeadgenSubscribed(args: {
   pageId: string
   pageAccessToken: string
   appId: string
-  appSecret?: string
+  appSecret?: string | null
 }): Promise<boolean | null> {
   try {
     const data = await graphFetch<{ data?: { id?: string; subscribed_fields?: string[] }[] }>(
       `${args.pageId}/subscribed_apps`,
-      { accessToken: args.pageAccessToken, appSecretProof: args.appSecret ?? true },
+      { accessToken: args.pageAccessToken, ...(args.appSecret ? { appSecretProof: args.appSecret } : {}) },
     )
     const ours = (data.data ?? []).find((a) => a.id === args.appId)
     return Boolean(ours?.subscribed_fields?.includes('leadgen'))

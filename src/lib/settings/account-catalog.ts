@@ -1,5 +1,5 @@
 import type { SharedDb } from '@/lib/db/types';
-import { fetchAllPages } from '@/lib/supabase/paged-query';
+import { fetchAllPages } from '@/lib/data/paged-query';
 import type { MessageTemplate, Tag } from '@/types';
 
 export function fetchAccountTemplates(

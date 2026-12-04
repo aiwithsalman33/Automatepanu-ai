@@ -1,7 +1,7 @@
 import { NextResponse, after } from 'next/server'
 import { serviceDb, serviceStorage } from '@/lib/db/server'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
-import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
+import { getMediaUrl } from '@/lib/whatsapp/meta-api'
 import { mirrorInboundMedia } from '@/lib/whatsapp/mirror-inbound-media'
 import { normalizePhone } from '@/lib/whatsapp/phone-utils'
 import {
@@ -43,7 +43,7 @@ export const maxDuration = 60
 // Service-role client (private PostgREST as wacrm_service). Lazy:
 // nothing connects at build time. No user session
 // exists here, so every query filters by account_id.
-const supabaseAdmin = serviceDb
+const adminDb = serviceDb
 
 interface WhatsAppMessage {
   id: string
@@ -153,7 +153,7 @@ export async function GET(request: Request) {
     }
 
     // Fetch all whatsapp configs to check verify tokens
-    const { data: configs, error: configError } = await supabaseAdmin()
+    const { data: configs, error: configError } = await adminDb()
       .from('whatsapp_config')
       .select('id, verify_token')
 
@@ -186,7 +186,7 @@ export async function GET(request: Request) {
       // Fire-and-forget GCM upgrade. Safe to run on every subscribe
       // since it's a no-op once the column is already GCM.
       if (isLegacyFormat(matchedConfig.verify_token)) {
-        void supabaseAdmin()
+        void adminDb()
           .from('whatsapp_config')
           .update({ verify_token: encrypt(verifyToken) })
           .eq('id', matchedConfig.id)
@@ -274,7 +274,7 @@ async function resolveAccountForPhoneNumber(
   phoneNumberId: string | undefined
 ): Promise<string | null> {
   if (!phoneNumberId) return null
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await adminDb()
     .from('whatsapp_config')
     .select('account_id')
     .eq('phone_number_id', phoneNumberId)
@@ -317,7 +317,7 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
             value: change.value as unknown,
             wabaId: entry.id,
           },
-          supabaseAdmin(),
+          adminDb(),
         )
         continue
       }
@@ -344,7 +344,7 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
       // operators see the real cause in logs. ≥2 rows shouldn't happen
       // post-migration 013 (UNIQUE constraint), but a row created
       // before the constraint, or a race, would still surface here.
-      const { data: configRows, error: configError } = await supabaseAdmin()
+      const { data: configRows, error: configError } = await adminDb()
         .from('whatsapp_config')
         .select('*')
         .eq('phone_number_id', phoneNumberId)
@@ -433,7 +433,7 @@ async function handleStatusUpdate(
   }
 
   const advancedMessages = accountId
-    ? await applyMessageStatus(supabaseAdmin(), accountId, {
+    ? await applyMessageStatus(adminDb(), accountId, {
         wamid: status.id,
         status: status.status,
         failure,
@@ -449,7 +449,7 @@ async function handleStatusUpdate(
   //    (added in migration 003). The aggregate trigger on
   //    broadcast_recipients re-derives the parent broadcast's
   //    sent/delivered/read/failed counts automatically.
-  await applyBroadcastRecipientStatus(supabaseAdmin(), {
+  await applyBroadcastRecipientStatus(adminDb(), {
     whatsappMessageId: status.id,
     status: status.status,
     occurredAt: new Date(parseInt(status.timestamp) * 1000).toISOString(),
@@ -461,7 +461,7 @@ async function handleStatusUpdate(
   if (!accountId) return
   for (const advanced of advancedMessages) {
     await dispatchWebhookEvent(
-      supabaseAdmin(),
+      adminDb(),
       accountId,
       'message.status_updated',
       {
@@ -482,7 +482,7 @@ async function handleStatusUpdate(
  */
 async function flagBroadcastReplyIfAny(accountId: string, contactId: string) {
   try {
-    await flagBroadcastReply(supabaseAdmin(), accountId, contactId)
+    await flagBroadcastReply(adminDb(), accountId, contactId)
   } catch (err) {
     console.error('flagBroadcastReplyIfAny failed:', err)
   }
@@ -497,7 +497,7 @@ async function lookupInternalIdByMetaId(
   metaId: string,
   conversationId: string
 ): Promise<string | null> {
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await adminDb()
     .from('messages')
     .select('id')
     .eq('message_id', metaId)
@@ -540,7 +540,7 @@ async function handleReaction(
 
   // Empty emoji = removal (per Meta's Cloud API spec).
   if (!reaction.emoji) {
-    const { error: delError } = await supabaseAdmin()
+    const { error: delError } = await adminDb()
       .from('message_reactions')
       .delete()
       .eq('message_id', targetInternalId)
@@ -552,7 +552,7 @@ async function handleReaction(
     return
   }
 
-  const { error: upsertError } = await supabaseAdmin()
+  const { error: upsertError } = await adminDb()
     .from('message_reactions')
     .upsert(
       {
@@ -622,7 +622,7 @@ async function processMessage(
   // a reaction still fires the event, and a subscriber always sees the
   // thread open before its first message.received.
   if (convResult.created) {
-    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'conversation.created', {
+    await dispatchWebhookEvent(adminDb(), accountId, 'conversation.created', {
       conversation_id: conversation.id,
       contact_id: contactRecord.id,
     })
@@ -661,7 +661,7 @@ async function processMessage(
   }
 
   // Insert message — field names MUST match the messages table schema
-  // (see supabase/migrations/001_initial_schema.sql):
+  // (see db/migrations/001_initial_schema.sql):
   //   conversation_id, sender_type, content_type, content_text,
   //   media_url, media_type, template_name, message_id, status,
   //   created_at
@@ -693,7 +693,7 @@ async function processMessage(
   // ONLY on a genuine first insert — an empty result means this delivery
   // was a replay. This is the single idempotency boundary that must sit
   // BEFORE the unread bump and all downstream fan-out below (issue #367).
-  const { data: insertedRows, error: msgError } = await supabaseAdmin()
+  const { data: insertedRows, error: msgError } = await adminDb()
     .from('messages')
     .upsert(
       {
@@ -738,7 +738,7 @@ async function processMessage(
   }
 
   const isFirstInboundMessage = await claimFirstInboundMessage(
-    supabaseAdmin(),
+    adminDb(),
     conversation,
     receivedAt
   )
@@ -750,7 +750,7 @@ async function processMessage(
   // both reads see the same value and write the same increment, losing one
   // (issue #369). The RPC increments in a single UPDATE and refreshes the
   // last-message summary in the same statement.
-  const { error: convError } = await supabaseAdmin().rpc(
+  const { error: convError } = await adminDb().rpc(
     'bump_conversation_on_inbound',
     {
       p_conversation_id: conversation.id,
@@ -766,7 +766,7 @@ async function processMessage(
   // separate conditional statement rather than a `status` field on the
   // update above so the write can be gated on the row's CURRENT status in
   // SQL — see the helper for why that matters.
-  await reopenClosedConversation(supabaseAdmin(), conversation)
+  await reopenClosedConversation(adminDb(), conversation)
 
   // If this contact was a recent broadcast recipient, flag the reply
   // so the broadcast's `replied_count` advances (via the aggregate
@@ -774,7 +774,7 @@ async function processMessage(
   await flagBroadcastReplyIfAny(accountId, contactRecord.id)
 
   // A Meta lead writing back: mark it replied and move New → Contacted.
-  await markLeadReplied(supabaseAdmin(), accountId, contactRecord.id, receivedAt)
+  await markLeadReplied(adminDb(), accountId, contactRecord.id, receivedAt)
 
   // ============================================================
   // Flow runner dispatch.
@@ -919,7 +919,7 @@ async function processMessage(
   // when the account has no matching endpoint and never throws.
   // (conversation.created is emitted earlier, right after the thread is
   // opened.)
-  await dispatchWebhookEvent(supabaseAdmin(), accountId, 'message.received', {
+  await dispatchWebhookEvent(adminDb(), accountId, 'message.received', {
     conversation_id: conversation.id,
     contact_id: contactRecord.id,
     whatsapp_message_id: message.id,
@@ -1156,7 +1156,7 @@ async function findContactByWaUserId(
   accountId: string,
   waUserId: string
 ): Promise<ContactRow | null> {
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await adminDb()
     .from('contacts')
     .select('*')
     .eq('account_id', accountId)
@@ -1236,7 +1236,7 @@ async function findOrCreateContact(
   // means (issue #212).
   if (!existingContact && identity.phone) {
     existingContact = await findExistingContact(
-      supabaseAdmin(),
+      adminDb(),
       accountId,
       identity.phone,
     )
@@ -1245,7 +1245,7 @@ async function findOrCreateContact(
   if (existingContact) {
     const patch = contactIdentityPatch(existingContact, identity)
     if (patch) {
-      const { data: updated, error: updateError } = await supabaseAdmin()
+      const { data: updated, error: updateError } = await adminDb()
         .from('contacts')
         .update({ ...patch, updated_at: new Date().toISOString() })
         .eq('id', existingContact.id)
@@ -1276,7 +1276,7 @@ async function findOrCreateContact(
   // stored with '' — which migration 022's partial unique index
   // tolerates, and migration 040's BSUID index is what keeps them
   // unique instead.
-  const { data: newContact, error: createError } = await supabaseAdmin()
+  const { data: newContact, error: createError } = await adminDb()
     .from('contacts')
     .insert({
       account_id: accountId,
@@ -1302,7 +1302,7 @@ async function findOrCreateContact(
       if (raced) return { contact: raced, wasCreated: false }
       if (identity.phone) {
         const racedByPhone = await findExistingContact(
-          supabaseAdmin(),
+          adminDb(),
           accountId,
           identity.phone
         )
@@ -1334,7 +1334,7 @@ async function findOrCreateConversation(
   // Ordering oldest-first and taking one row makes the lookup resolve to
   // the same canonical survivor the dedup migration (036) keeps, so any
   // pre-existing duplicates converge instead of compounding.
-  const { data: existingRows, error: findError } = await supabaseAdmin()
+  const { data: existingRows, error: findError } = await adminDb()
     .from('conversations')
     .select('*')
     .eq('account_id', accountId)
@@ -1353,7 +1353,7 @@ async function findOrCreateConversation(
 
   // Create new conversation. Same tenancy + audit split as
   // findOrCreateContact above.
-  const { data: newConv, error: createError } = await supabaseAdmin()
+  const { data: newConv, error: createError } = await adminDb()
     .from('conversations')
     .insert({
       account_id: accountId,
@@ -1369,7 +1369,7 @@ async function findOrCreateConversation(
     // (migration 036) rejected the duplicate. Re-resolve the winning
     // row instead of dropping the message — mirrors findOrCreateContact.
     if (isUniqueViolation(createError)) {
-      const { data: raced } = await supabaseAdmin()
+      const { data: raced } = await adminDb()
         .from('conversations')
         .select('*')
         .eq('account_id', accountId)

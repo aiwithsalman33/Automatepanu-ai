@@ -7,7 +7,7 @@ import { addContactTag, deleteContactTag } from '@/lib/contacts/tag-api';
 import { useAuth } from '@/hooks/use-auth';
 import { formatCurrency } from '@/lib/currency';
 import { toast } from 'sonner';
-import type { Contact, Tag, ContactTag, ContactNote, CustomField, ContactCustomValue, Deal, MessageTemplate } from '@/types';
+import type { Contact, Tag, ContactNote, CustomField, Deal, MessageTemplate } from '@/types';
 import {
   TemplatePicker,
   type TemplateSendValues,
@@ -25,8 +25,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Phone,
   Mail,
@@ -37,7 +35,6 @@ import {
   Plus,
   Trash2,
   Save,
-  X,
   DollarSign,
   LayoutTemplate,
 } from 'lucide-react';
@@ -60,7 +57,7 @@ export function ContactDetailView({
   onUpdated,
 }: ContactDetailViewProps) {
   const t = useTranslations('Contacts.detailView');
-  const supabase = createClient();
+  const db = createClient();
   const { accountId, defaultCurrency } = useAuth();
 
   const [contact, setContact] = useState<Contact | null>(null);
@@ -105,7 +102,7 @@ export function ContactDetailView({
     if (!contactId) return;
     setLoading(true);
 
-    const { data } = await supabase
+    const { data } = await db
       .from('contacts')
       .select('*')
       .eq('id', contactId)
@@ -119,27 +116,27 @@ export function ContactDetailView({
       setEditCompany(data.company ?? '');
     }
     setLoading(false);
-  }, [contactId, supabase]);
+  }, [contactId, db]);
 
   const fetchTags = useCallback(async () => {
     if (!contactId) return;
 
     const [tagsRes, contactTagsRes] = await Promise.all([
-      supabase.from('tags').select('*').order('name'),
-      supabase.from('contact_tags').select('tag_id').eq('contact_id', contactId),
+      db.from('tags').select('*').order('name'),
+      db.from('contact_tags').select('tag_id').eq('contact_id', contactId),
     ]);
 
     if (tagsRes.data) setAllTags(tagsRes.data);
     if (contactTagsRes.data) {
       setContactTagIds(contactTagsRes.data.map((ct) => ct.tag_id));
     }
-  }, [contactId, supabase]);
+  }, [contactId, db]);
 
   const fetchNotes = useCallback(async () => {
     if (!contactId) return;
     setLoadingNotes(true);
 
-    const { data } = await supabase
+    const { data } = await db
       .from('contact_notes')
       .select('*')
       .eq('contact_id', contactId)
@@ -147,15 +144,15 @@ export function ContactDetailView({
 
     if (data) setNotes(data);
     setLoadingNotes(false);
-  }, [contactId, supabase]);
+  }, [contactId, db]);
 
   const fetchCustomFields = useCallback(async () => {
     if (!contactId) return;
     setLoadingCustom(true);
 
     const [fieldsRes, valuesRes] = await Promise.all([
-      supabase.from('custom_fields').select('*').order('field_name'),
-      supabase
+      db.from('custom_fields').select('*').order('field_name'),
+      db
         .from('contact_custom_values')
         .select('*')
         .eq('contact_id', contactId),
@@ -170,19 +167,19 @@ export function ContactDetailView({
       setCustomValues(map);
     }
     setLoadingCustom(false);
-  }, [contactId, supabase]);
+  }, [contactId, db]);
 
   const fetchDeals = useCallback(async () => {
     if (!contactId) return;
     setLoadingDeals(true);
-    const { data } = await supabase
+    const { data } = await db
       .from('deals')
       .select('*, stage:pipeline_stages(*)')
       .eq('contact_id', contactId)
       .order('created_at', { ascending: false });
     setDeals((data ?? []) as Deal[]);
     setLoadingDeals(false);
-  }, [contactId, supabase]);
+  }, [contactId, db]);
 
   useEffect(() => {
     if (open && contactId) {
@@ -218,7 +215,7 @@ export function ContactDetailView({
     }
 
     setSavingDetails(true);
-    const { error } = await supabase
+    const { error } = await db
       .from('contacts')
       .update({
         name: editName.trim() || null,
@@ -273,7 +270,7 @@ export function ContactDetailView({
       return;
     }
 
-    const { error } = await supabase.from('contact_notes').insert({
+    const { error } = await db.from('contact_notes').insert({
       contact_id: contactId,
       account_id: accountId,
       user_id: user.id,
@@ -291,7 +288,7 @@ export function ContactDetailView({
   }
 
   async function deleteNote(noteId: string) {
-    const { error } = await supabase
+    const { error } = await db
       .from('contact_notes')
       .delete()
       .eq('id', noteId);
@@ -315,14 +312,14 @@ export function ContactDetailView({
       );
 
       if (upserts.length > 0) {
-        const { error } = await supabase
+        const { error } = await db
           .from('contact_custom_values')
           .upsert(upserts, { onConflict: 'contact_id,custom_field_id' });
         if (error) throw error;
       }
 
       if (clearedFieldIds.length > 0) {
-        const { error } = await supabase
+        const { error } = await db
           .from('contact_custom_values')
           .delete()
           .eq('contact_id', contactId)

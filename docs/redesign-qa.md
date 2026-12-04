@@ -23,7 +23,7 @@ Manual, signed in as a member with the Viewer role:
 
 ## 3. New messages reach the open inbox
 
-Live push is not wired up yet: `.channel()` in `src/lib/supabase/client.ts` is a no-op until realtime moves to SSE. This is the same on `main` and is not a redesign change. Until then, the Inbox catches up by refetching when the tab becomes visible again, and when the agent presses Refresh in the thread header.
+Live push is not wired up yet: the change feeds in `src/lib/data/realtime.ts` deliver nothing until a realtime transport (SSE) is added. This is the same on `main` and is not a redesign change. Until then, the Inbox catches up by refetching when the tab becomes visible again, and when the agent presses Refresh in the thread header.
 
 Manual (local stack):
 1. Open a conversation in the Inbox.

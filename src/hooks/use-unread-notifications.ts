@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/data/client";
+import { changeFeed } from "@/lib/data/realtime";
 import { useAuth } from "@/hooks/use-auth";
 import {
   notificationsAccountFilter,
@@ -19,13 +20,13 @@ export function useUnreadNotifications(): number {
 
   useEffect(() => {
     if (!accountId) return;
-    const supabase = createClient();
+    const db = createClient();
     let cancelled = false;
 
     const loadCount = async () => {
       // head:true skips fetching rows — we only need the `count`
-      // supabase-js returns alongside the (empty) response body.
-      const { count: unreadCount, error } = await supabase
+      // the data client returns alongside the (empty) response body.
+      const { count: unreadCount, error } = await db
         .from("notifications")
         .select("*", { count: "exact", head: true })
         .eq("account_id", accountId)
@@ -36,13 +37,10 @@ export function useUnreadNotifications(): number {
 
     void loadCount();
 
-    const channel = supabase
-      .channel(`notifications-unread-count:${accountId}`)
+    const channel = changeFeed(`notifications-unread-count:${accountId}`)
       .on(
-        "postgres_changes",
         {
           event: "*",
-          schema: "public",
           table: "notifications",
           filter: notificationsAccountFilter(accountId),
         },
@@ -66,7 +64,7 @@ export function useUnreadNotifications(): number {
 
     return () => {
       cancelled = true;
-      supabase.removeChannel(channel);
+      channel.close();
     };
   }, [accountId]);
 

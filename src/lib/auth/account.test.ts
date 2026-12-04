@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // two plain point queries.
 
 // ------------------------------------------------------------
-// Chainable Supabase query-builder mock. Each `.from(table)` hands back
+// Chainable query-builder mock. Each `.from(table)` hands back
 // a thenable builder pre-loaded with the result queued for that table,
 // so we can assert which tables were queried and with what filters.
 // ------------------------------------------------------------

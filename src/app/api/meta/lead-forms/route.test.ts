@@ -38,8 +38,8 @@ beforeEach(() => {
       { id: 'B', lead_phone_country_code: '1' },
     ],
   })
-  h.getCurrentAccount.mockResolvedValue({ supabase: fake.db, accountId: 'A', userId: 'u', role: 'viewer' })
-  h.requireRole.mockImplementation(async () => ({ supabase: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: 'admin' }))
+  h.getCurrentAccount.mockResolvedValue({ db: fake.db, accountId: 'A', userId: 'u', role: 'viewer' })
+  h.requireRole.mockImplementation(async () => ({ db: fake.db, accountId: 'A', userId: `u-${Math.random()}`, role: 'admin' }))
 })
 
 const send = (method: 'PUT' | 'PATCH', body: unknown, origin = 'http://app.test') =>

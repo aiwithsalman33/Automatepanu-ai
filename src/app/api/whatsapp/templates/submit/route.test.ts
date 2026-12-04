@@ -9,7 +9,7 @@ type Write = {
 const writes: Write[] = []
 let existingTemplate: Record<string, unknown> | null = null
 
-function makeSupabaseMock() {
+function makeDbMock() {
   function builder(table: string) {
     let write: Write | null = null
     const result = () => {
@@ -56,10 +56,10 @@ function makeSupabaseMock() {
   }
 }
 
-let supabaseMock = makeSupabaseMock()
+let dbMock = makeDbMock()
 
 vi.mock('@/lib/db/server', async () => (await import('@/lib/db/testing')).requestDbMock({
-  createClient: vi.fn(async () => supabaseMock),
+  createClient: vi.fn(async () => dbMock),
 }))
 
 const submitMessageTemplate = vi.fn()
@@ -95,7 +95,7 @@ beforeEach(() => {
   writes.length = 0
   existingTemplate = null
   submitMessageTemplate.mockReset()
-  supabaseMock = makeSupabaseMock()
+  dbMock = makeDbMock()
   vi.stubEnv('WHATSAPP_TEMPLATES_DRY_RUN', 'true')
 })
 

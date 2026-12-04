@@ -1,6 +1,6 @@
 import type { SharedDb } from '@/lib/db/types';
 
-import { fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query';
+import { fetchAllInChunks, fetchAllPages } from '@/lib/data/paged-query';
 import type { Contact } from '@/types';
 
 export type CustomFieldOperator = 'is' | 'is_not' | 'contains';

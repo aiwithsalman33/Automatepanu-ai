@@ -10,13 +10,33 @@ const assetMocks = vi.hoisted(() => ({
   subscribePageToLeadgen: vi.fn(async () => {}),
   unsubscribePage: vi.fn(async () => {}),
   pageLeadgenSubscribed: vi.fn<(args: { pageId: string }) => Promise<boolean | null>>(async () => true),
+  listBusinesses: vi.fn(async () => [{ id: 'biz-1', name: 'Sharma Interiors' }]),
+  getBusiness: vi.fn(async () => ({ id: 'biz-1', name: 'Sharma Interiors' })),
+  listAdAccounts: vi.fn(async () => [{ id: 'act_1', name: 'Main' }]),
+  listPages: vi.fn(async () => [{ id: '10', name: 'Page 10', access_token: 'page-token-10', tasks: ['ADVERTISE'] }]),
 }))
 vi.mock('./assets', async (importActual) => ({ ...(await importActual<typeof import('./assets')>()), ...assetMocks }))
 
-const oauthMocks = vi.hoisted(() => ({ debugToken: vi.fn() }))
-vi.mock('./oauth', () => oauthMocks)
+const tokenMocks = vi.hoisted(() => ({
+  debugToken: vi.fn(),
+  getMe: vi.fn(async () => ({ id: 'su-1', name: 'CRM integration' })),
+  getGrantedScopes: vi.fn(async () => [] as string[]),
+  inspectToken: vi.fn(),
+}))
+vi.mock('./token', () => tokenMocks)
 
-import { applySelection, checkHealth, disconnect, getConnectionView, saveConnection, toView } from './connection'
+import {
+  applySelection,
+  checkHealth,
+  connectWithToken,
+  disconnect,
+  getAccountAppSecret,
+  getConnectionView,
+  saveConnection,
+  toView,
+} from './connection'
+
+const APP_SECRET = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6'
 
 let tables: Tables
 let fakeDb: DbClient
@@ -41,6 +61,9 @@ function connectionRow(accountId: string, extra: Row = {}): Row {
     connected_at: '2026-12-01T00:00:00Z',
     last_checked_at: null,
     last_error: null,
+    app_id: '111',
+    app_secret: encrypt(APP_SECRET),
+    webhook_verify_token: 'f'.repeat(48),
     ...extra,
   }
 }
@@ -64,7 +87,6 @@ beforeEach(() => {
   const fake = makeFakeDb({ meta_connections: [], meta_ad_accounts: [], meta_pages: [] })
   tables = fake.tables
   fakeDb = fake.db
-  vi.stubEnv('META_APP_ID', '111')
   assetMocks.subscribePageToLeadgen.mockImplementation(async () => {})
   assetMocks.unsubscribePage.mockImplementation(async () => {})
   assetMocks.pageLeadgenSubscribed.mockImplementation(async () => true)
@@ -205,7 +227,7 @@ describe('disconnect', () => {
     expect(tables.meta_pages.map((p) => p.account_id)).toEqual([B])
     expect(tables.meta_ad_accounts.map((p) => p.account_id)).toEqual([B])
     const a = tables.meta_connections.find((c) => c.account_id === A)!
-    expect(a).toMatchObject({ status: 'disconnected', access_token: 'revoked', scopes: [] })
+    expect(a).toMatchObject({ status: 'disconnected', access_token: 'revoked', app_secret: null, webhook_verify_token: null, scopes: [] })
     expect(tables.meta_connections.find((c) => c.account_id === B)!.status).toBe('connected')
     expect((await getConnectionView(A)).status).toBe('not_connected')
   })
@@ -214,22 +236,22 @@ describe('disconnect', () => {
 describe('checkHealth', () => {
   it('is not_connected without a connection', async () => {
     expect((await checkHealth(A)).state).toBe('not_connected')
-    expect(oauthMocks.debugToken).not.toHaveBeenCalled()
+    expect(tokenMocks.debugToken).not.toHaveBeenCalled()
   })
 
   it('is healthy when the token, scopes and subscriptions check out', async () => {
     tables.meta_connections.push(connectionRow(A))
     tables.meta_pages.push(pageRow(A, '10', { is_selected: true }))
-    oauthMocks.debugToken.mockResolvedValue({ is_valid: true, scopes: connectionRow(A).scopes })
+    tokenMocks.debugToken.mockResolvedValue({ is_valid: true, scopes: connectionRow(A).scopes })
     const h = await checkHealth(A)
     expect(h).toMatchObject({ state: 'healthy', tokenValid: true, pagesSubscribed: 1, problems: [] })
-    expect(oauthMocks.debugToken).toHaveBeenCalledWith(expect.objectContaining({ inputToken: `token-${A}` }))
+    expect(tokenMocks.debugToken).toHaveBeenCalledWith(expect.objectContaining({ inputToken: `token-${A}` }))
   })
 
   it('flags a Page Meta says is unsubscribed, but not one Meta would not report on', async () => {
     tables.meta_connections.push(connectionRow(A))
     tables.meta_pages.push(pageRow(A, '10', { is_selected: true }), pageRow(A, '11', { is_selected: true }))
-    oauthMocks.debugToken.mockResolvedValue({ is_valid: true, scopes: connectionRow(A).scopes })
+    tokenMocks.debugToken.mockResolvedValue({ is_valid: true, scopes: connectionRow(A).scopes })
     assetMocks.pageLeadgenSubscribed.mockImplementation(async (args) => (args.pageId === '10' ? false : null))
     const h = await checkHealth(A)
     expect(h.state).toBe('needs_attention')
@@ -239,7 +261,7 @@ describe('checkHealth', () => {
 
   it('is broken when Meta rejects the token, and records it', async () => {
     tables.meta_connections.push(connectionRow(A))
-    oauthMocks.debugToken.mockResolvedValue({ is_valid: false })
+    tokenMocks.debugToken.mockResolvedValue({ is_valid: false })
     const h = await checkHealth(A)
     expect(h.state).toBe('broken')
     expect(h.problems).toContain('token_invalid')
@@ -248,17 +270,83 @@ describe('checkHealth', () => {
 
   it('is unavailable when Meta cannot be reached', async () => {
     tables.meta_connections.push(connectionRow(A))
-    oauthMocks.debugToken.mockRejectedValue(new MetaApiError('down', { code: 2, httpStatus: 503 }))
+    tokenMocks.debugToken.mockRejectedValue(new MetaApiError('down', { code: 2, httpStatus: 503 }))
     expect(await checkHealth(A)).toMatchObject({ state: 'unavailable', problems: ['meta_unavailable'] })
   })
 
   it('warns when a user token expires within a week', async () => {
     tables.meta_connections.push(connectionRow(A, { token_type: 'user' }))
-    oauthMocks.debugToken.mockResolvedValue({
+    tokenMocks.debugToken.mockResolvedValue({
       is_valid: true,
       scopes: connectionRow(A).scopes,
       expires_at: Math.floor(Date.now() / 1000) + 2 * 24 * 3600,
     })
     expect((await checkHealth(A)).problems).toEqual(['token_expiring'])
+  })
+})
+
+describe('connectWithToken', () => {
+  beforeEach(() => {
+    tokenMocks.inspectToken.mockResolvedValue({
+      me: { id: 'su-1', name: 'CRM integration' },
+      appId: '111',
+      tokenType: 'system_user',
+      expiresAt: null,
+      scopes: ['ads_read', 'leads_retrieval'],
+    })
+  })
+
+  it('checks the token, stores it and the app secret encrypted, and lists assets', async () => {
+    await connectWithToken({ accountId: A, userId: 'u1', accessToken: 'EAAtoken-123', appSecret: APP_SECRET })
+    expect(tokenMocks.inspectToken).toHaveBeenCalledWith('EAAtoken-123', APP_SECRET)
+    const row = tables.meta_connections[0]
+    expect(row).toMatchObject({ account_id: A, app_id: '111', status: 'pending', business_name: 'Sharma Interiors' })
+    expect(row.access_token).not.toContain('EAAtoken')
+    expect(decrypt(row.access_token as string)).toBe('EAAtoken-123')
+    expect(decrypt(row.app_secret as string)).toBe(APP_SECRET)
+    expect(row.webhook_verify_token).toMatch(/^[a-f0-9]{48}$/)
+    expect(tables.meta_ad_accounts.map((a) => a.ad_account_id)).toEqual(['act_1'])
+    expect(tables.meta_pages.map((p) => p.page_id)).toEqual(['10'])
+    expect(await getAccountAppSecret(A)).toBe(APP_SECRET)
+    expect(await getAccountAppSecret(B)).toBeNull()
+  })
+
+  it('works without an app secret and keeps the verify token across reconnects', async () => {
+    await connectWithToken({ accountId: A, userId: 'u1', accessToken: 'EAAtoken-1', appSecret: APP_SECRET })
+    const verify = tables.meta_connections[0].webhook_verify_token
+    await connectWithToken({ accountId: A, userId: 'u1', accessToken: 'EAAtoken-2', appSecret: null })
+    expect(tables.meta_connections).toHaveLength(1)
+    expect(tables.meta_connections[0]).toMatchObject({ app_secret: null, webhook_verify_token: verify })
+    expect(decrypt(tables.meta_connections[0].access_token as string)).toBe('EAAtoken-2')
+  })
+
+  it('stores nothing when Meta rejects the token', async () => {
+    tokenMocks.inspectToken.mockRejectedValue(new MetaApiError('bad token', { code: 190, httpStatus: 400 }))
+    await expect(connectWithToken({ accountId: A, userId: 'u1', accessToken: 'EAAbad-token', appSecret: null })).rejects.toThrow()
+    expect(tables.meta_connections).toHaveLength(0)
+  })
+
+  it('the view says whether a secret is saved but never carries it', async () => {
+    tables.meta_connections.push(connectionRow(A))
+    const view = await getConnectionView(A)
+    expect(view).toMatchObject({ hasAppSecret: true, appId: '111', webhookVerifyToken: 'f'.repeat(48) })
+    expect(JSON.stringify(view)).not.toContain(APP_SECRET)
+  })
+})
+
+describe('checkHealth without an app secret', () => {
+  it('checks the token with /me and skips the subscription check', async () => {
+    tables.meta_connections.push(connectionRow(A, { app_secret: null, app_id: null }))
+    tables.meta_pages.push(pageRow(A, '10', { is_selected: true }))
+    const h = await checkHealth(A)
+    expect(tokenMocks.debugToken).not.toHaveBeenCalled()
+    expect(tokenMocks.getMe).toHaveBeenCalledWith(`token-${A}`)
+    expect(h).toMatchObject({ state: 'healthy', tokenValid: true, pagesSubscribed: 0, pagesUnsubscribed: [] })
+  })
+
+  it('is broken when Meta rejects the token', async () => {
+    tables.meta_connections.push(connectionRow(A, { app_secret: null }))
+    tokenMocks.getMe.mockRejectedValueOnce(new MetaApiError('expired', { code: 190, httpStatus: 400 }))
+    expect((await checkHealth(A)).state).toBe('broken')
   })
 })

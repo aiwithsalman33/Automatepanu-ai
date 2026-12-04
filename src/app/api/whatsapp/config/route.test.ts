@@ -21,7 +21,7 @@ let storedConfig: Omit<typeof STORED_CONFIG, 'registered_at'> & {
   registered_at: string | null
 } | null = null
 
-function makeSupabaseMock() {
+function makeDbMock() {
   function builder(table: string) {
     const result = () => {
       switch (table) {
@@ -72,16 +72,16 @@ function makeSupabaseMock() {
   }
 }
 
-let supabaseMock = makeSupabaseMock()
+let dbMock = makeDbMock()
 
 vi.mock('@/lib/db/server', async () => (await import('@/lib/db/testing')).requestDbMock({
-  createClient: vi.fn(async () => supabaseMock),
+  createClient: vi.fn(async () => dbMock),
+  serviceClient: serviceRole.client,
 }))
 
-const serviceRole = vi.hoisted(() => ({ lookups: 0 }))
-
-vi.mock('@supabase/supabase-js', () => ({
-  createClient: vi.fn(() => ({
+const serviceRole = vi.hoisted(() => ({
+  lookups: 0,
+  client: () => ({
     from: vi.fn(() => {
       serviceRole.lookups += 1
       const b: Record<string, unknown> = {}
@@ -89,7 +89,7 @@ vi.mock('@supabase/supabase-js', () => ({
       b.maybeSingle = vi.fn(async () => ({ data: null, error: null }))
       return b
     }),
-  })),
+  }),
 }))
 
 vi.mock('@/lib/whatsapp/encryption', () => ({
@@ -144,7 +144,7 @@ beforeEach(() => {
   configUpdates.length = 0
   configDeletes = 0
   serviceRole.lookups = 0
-  supabaseMock = makeSupabaseMock()
+  dbMock = makeDbMock()
   for (const fn of Object.values(meta)) fn.mockClear()
 })
 

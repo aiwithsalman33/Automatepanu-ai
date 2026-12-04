@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       return fail('bad_request', "'contact_id' must be a contact id (UUID)", 400);
     }
 
-    let query = ctx.supabase
+    let query = ctx.db
       .from('conversations')
       .select(CONVERSATION_SELECT)
       .eq('account_id', ctx.accountId);

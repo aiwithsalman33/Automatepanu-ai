@@ -79,6 +79,15 @@ export function verifyMetaWebhookSignature(
   return ok
 }
 
+/**
+ * Does `x-hub-signature-256` match the raw body for this one app secret?
+ * For webhooks whose app secret is stored per account (Meta Lead Ads).
+ */
+export function signatureMatchesSecret(rawBody: string, signatureHeader: string | null, secret: string): boolean {
+  if (!signatureHeader?.startsWith('sha256=') || !secret) return false
+  return signatureMatches(rawBody, signatureHeader, secret)
+}
+
 export function verifyTokenMatches(stored: string, presented: string): boolean {
   const a = crypto.createHash('sha256').update(stored).digest()
   const b = crypto.createHash('sha256').update(presented).digest()

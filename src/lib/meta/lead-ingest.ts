@@ -17,6 +17,7 @@ import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
 import { runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { getAccountAppSecret } from './connection'
 import { explainMetaAdsError } from './errors'
 import { cleanMapping, mapLeadFields, parseConsent, type LeadQuestion, type MappedLead } from './lead-fields'
 import { fetchForm, fetchLead, type MetaLead, type MetaLeadForm } from './leads-graph'
@@ -62,13 +63,10 @@ interface FormRow {
 
 const COUNTRY_CODE = /^[1-9]\d{0,3}$/
 
-/** Default country for numbers typed without a code (env, else 91 = India). */
-export function defaultCountryCode(env: Record<string, string | undefined> = process.env): string {
-  const v = (env.META_LEADS_DEFAULT_COUNTRY_CODE ?? '').replace(/^\+/, '')
-  return COUNTRY_CODE.test(v) ? v : '91'
-}
+/** Country code for numbers typed without one, until a workspace sets its own (91 = India). */
+export const DEFAULT_COUNTRY_CODE = '91'
 
-/** The workspace's own setting (Settings → Meta Ads & Leads) wins over the env default. */
+/** The workspace's own setting (Settings → Meta Ads & Leads), else DEFAULT_COUNTRY_CODE. */
 async function accountCountryCode(db: DbClient, accountId: string): Promise<string> {
   const { data } = await db
     .from('accounts')
@@ -76,7 +74,7 @@ async function accountCountryCode(db: DbClient, accountId: string): Promise<stri
     .eq('id', accountId)
     .maybeSingle<{ lead_phone_country_code: string | null }>()
   const v = data?.lead_phone_country_code ?? ''
-  return COUNTRY_CODE.test(v) ? v : defaultCountryCode()
+  return COUNTRY_CODE.test(v) ? v : DEFAULT_COUNTRY_CODE
 }
 
 export async function ingestLead(input: IngestInput): Promise<IngestResult> {
@@ -110,11 +108,12 @@ export async function ingestLead(input: IngestInput): Promise<IngestResult> {
       .maybeSingle<PageRow>()
     if (!page?.page_access_token) throw new IngestError('page_not_selected')
     const pageToken = decrypt(page.page_access_token)
+    const appSecret = await getAccountAppSecret(accountId, db)
 
     // 3. Read the lead (unless the reconciler already has it) and its form.
-    const lead = input.lead ?? (await fetchLead(leadgenId, pageToken))
+    const lead = input.lead ?? (await fetchLead(leadgenId, pageToken, appSecret))
     const formId = lead.form_id ?? input.formId ?? null
-    const form = formId ? await ensureForm(db, accountId, pageId, formId, pageToken) : null
+    const form = formId ? await ensureForm(db, accountId, pageId, formId, pageToken, appSecret) : null
     const mapped = mapLeadFields(
       lead.field_data,
       form?.questions ?? [],
@@ -253,6 +252,7 @@ async function ensureForm(
   pageId: string,
   formId: string,
   pageToken: string,
+  appSecret: string | null,
 ): Promise<FormRow | null> {
   const { data: cached } = await db
     .from('meta_lead_forms')
@@ -262,7 +262,7 @@ async function ensureForm(
     .maybeSingle<FormRow>()
   if (cached && Array.isArray(cached.questions) && cached.questions.length > 0) return cached
   try {
-    const form = await fetchForm(formId, pageToken)
+    const form = await fetchForm(formId, pageToken, appSecret)
     return await upsertForm(db, accountId, pageId, form)
   } catch (err) {
     // A form we can't read still lets the lead through with default mapping.

@@ -136,7 +136,7 @@ export function TemplateManager() {
   // Meta's category ids (stored as-is) → display label in the UI language.
   const categoryLabel = (category: string) =>
     t.has(`categoryLabels.${category}`) ? t(`categoryLabels.${category}`) : category;
-  const supabase = createClient();
+  const db = createClient();
   const { user, accountId, loading: authLoading } = useAuth();
 
   const [loading, setLoading] = useState(true);
@@ -204,7 +204,7 @@ export function TemplateManager() {
   async function fetchTemplates(acctId: string) {
     try {
       setLoading(true);
-      setTemplates(await fetchAccountTemplates(supabase, acctId));
+      setTemplates(await fetchAccountTemplates(db, acctId));
     } catch (err) {
       console.error('Failed to fetch templates:', err);
       toast.error(t('toastLoadFailed'));

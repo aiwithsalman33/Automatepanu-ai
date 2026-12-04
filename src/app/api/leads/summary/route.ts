@@ -29,7 +29,7 @@ function ymd(date: Date, tz: string): string {
  */
 export async function GET(request: Request) {
   try {
-    const { supabase, accountId, userId } = await getCurrentAccount()
+    const { db, accountId, userId } = await getCurrentAccount()
     const limit = checkRateLimit(`leads-read:${userId}`, RATE_LIMITS.metaRead)
     if (!limit.success) return rateLimitResponse(limit)
 
@@ -41,23 +41,23 @@ export async function GET(request: Request) {
     const today = ymd(nowDate, tz)
     const todayStart = dayStartIso(today, tz)
     const weekFrom = ymd(new Date(now - 6 * 86400_000), tz)
-    const count = () => supabase.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
+    const count = () => db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
 
     const [conn, last7, prev7, fresh, todayCount, replied7, latest, report] = await Promise.all([
-      supabase.from('meta_connections').select('status').eq('account_id', accountId).neq('status', 'disconnected').maybeSingle(),
+      db.from('meta_connections').select('status').eq('account_id', accountId).neq('status', 'disconnected').maybeSingle(),
       count().gte('created_time', d7),
       count().gte('created_time', d14).lt('created_time', d7),
       count().eq('status', 'new'),
       count().gte('created_time', todayStart),
       count().gte('created_time', d7).not('replied_at', 'is', null),
-      supabase
+      db
         .from('meta_leads')
         .select('id, full_name, phone, email, created_time, status')
         .eq('account_id', accountId)
         .order('created_time', { ascending: false })
         .limit(3),
       // Spend and Meta-reported leads for the same week, all selected ad accounts.
-      supabase.rpc('meta_ads_report', {
+      db.rpc('meta_ads_report', {
         p_account: accountId,
         p_from: weekFrom,
         p_to: today,

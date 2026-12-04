@@ -19,12 +19,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
-    const { supabase, accountId, userId, role } = await getCurrentAccount()
+    const { db, accountId, userId, role } = await getCurrentAccount()
     const limit = checkRateLimit(`leads-read:${userId}`, RATE_LIMITS.metaRead)
     if (!limit.success) return rateLimitResponse(limit)
     if (!UUID.test(id)) return NextResponse.json({ error: t('notFound') }, { status: 404 })
 
-    const { data: lead, error } = await supabase
+    const { data: lead, error } = await db
       .from('meta_leads')
       .select(`${LEAD_COLUMNS}, field_data, auto_message_id, consent_responses`)
       .eq('account_id', accountId)
@@ -36,13 +36,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
     const [form, contact, conversation, event, autoMessage, pipeline] = await Promise.all([
       row.form_id
-        ? supabase.from('meta_lead_forms').select('form_id, name, questions').eq('account_id', accountId).eq('form_id', row.form_id).maybeSingle()
+        ? db.from('meta_lead_forms').select('form_id, name, questions').eq('account_id', accountId).eq('form_id', row.form_id).maybeSingle()
         : Promise.resolve({ data: null }),
       row.contact_id
-        ? supabase.from('contacts').select('id, name, phone, email, company').eq('account_id', accountId).eq('id', row.contact_id).maybeSingle()
+        ? db.from('contacts').select('id, name, phone, email, company').eq('account_id', accountId).eq('id', row.contact_id).maybeSingle()
         : Promise.resolve({ data: null }),
       row.contact_id
-        ? supabase
+        ? db
             .from('conversations')
             .select('id')
             .eq('account_id', accountId)
@@ -51,7 +51,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             .limit(1)
         : Promise.resolve({ data: [] }),
       canEditSettings(role)
-        ? supabase
+        ? db
             .from('meta_lead_events')
             .select('status, attempts, last_error, received_at, processed_at, source')
             .eq('account_id', accountId)
@@ -61,7 +61,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       // messages has no account_id: scope through the lead's own contact's
       // conversations (RLS applies too).
       row.auto_message_id && row.contact_id
-        ? supabase
+        ? db
             .from('messages')
             .select('id, status, created_at, conversation_id, conversations!inner(account_id, contact_id)')
             .eq('id', row.auto_message_id)
@@ -70,7 +70,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             .maybeSingle()
         : Promise.resolve({ data: null }),
       hasMinRole(role, 'agent')
-        ? supabase
+        ? db
             .from('pipelines')
             .select('id, name, pipeline_stages(id, pipeline_id, name, position, color, created_at)')
             .eq('account_id', accountId)

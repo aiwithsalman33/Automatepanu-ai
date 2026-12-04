@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { fetchAllPages } from "@/lib/supabase/paged-query";
+import { createClient } from "@/lib/data/client";
+import { changeFeed } from "@/lib/data/realtime";
+import { fetchAllPages } from "@/lib/data/paged-query";
 import { applyUnreadChange, type UnreadChange } from "@/lib/inbox/unread-set";
 
 /**
@@ -19,7 +20,7 @@ export function useTotalUnread(): number {
   const unreadIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    const supabase = createClient();
+    const db = createClient();
     let cancelled = false;
 
     // Initial load. RLS scopes this to the signed-in user automatically —
@@ -28,7 +29,7 @@ export function useTotalUnread(): number {
       let rows: { id: string }[];
       try {
         rows = await fetchAllPages<{ id: string }>((from, to) =>
-          supabase
+          db
             .from("conversations")
             .select("id")
             .gt("unread_count", 0)
@@ -44,11 +45,9 @@ export function useTotalUnread(): number {
       setTotal(unreadIds.size);
     })();
 
-    const channel = supabase
-      .channel("total-unread-realtime")
+    const channel = changeFeed("total-unread-realtime")
       .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "conversations" },
+        { event: "*", table: "conversations" },
         (payload) => {
           const unreadIds = unreadIdsRef.current;
           applyUnreadChange(unreadIds, payload as unknown as UnreadChange);
@@ -59,7 +58,7 @@ export function useTotalUnread(): number {
 
     return () => {
       cancelled = true;
-      supabase.removeChannel(channel);
+      channel.close();
     };
   }, []);
 

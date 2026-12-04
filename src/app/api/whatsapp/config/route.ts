@@ -43,10 +43,10 @@ const t = getT('Api')
  * should treat that the same as "not connected".
  */
 async function resolveAccountId(
-  supabase: DbClient,
+  db: DbClient,
   userId: string,
 ): Promise<string | null> {
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('profiles')
     .select('account_id')
     .eq('user_id', userId)
@@ -59,7 +59,7 @@ async function resolveAccountId(
 // phone_number_id already claimed by a *different* user — under RLS,
 // the user's own session can't see other users' rows, so the conflict
 // would be invisible without the service role.
-const supabaseAdmin = serviceDb
+const adminDb = serviceDb
 
 /**
  * Shape every failed Meta call into `{ error, meta }` — the actionable
@@ -97,13 +97,13 @@ function metaFailure(err: unknown, step: MetaConnectStep, ctx: MetaErrorContext)
  */
 export async function GET() {
   try {
-    const { db: supabase, user } = await getRequestDb()
+    const { db, user } = await getRequestDb()
 
     if (!user) {
       return NextResponse.json({ error: t('common.unauthorized') }, { status: 401 })
     }
 
-    const accountId = await resolveAccountId(supabase, user.id)
+    const accountId = await resolveAccountId(db, user.id)
     if (!accountId) {
       return NextResponse.json(
         {
@@ -115,7 +115,7 @@ export async function GET() {
       )
     }
 
-    const { data: config, error: configError } = await supabase
+    const { data: config, error: configError } = await db
       .from('whatsapp_config')
       .select('phone_number_id, waba_id, access_token, status')
       .eq('account_id', accountId)
@@ -241,7 +241,7 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    const { supabase, accountId, userId } = await requireRole('admin')
+    const { db, accountId, userId } = await requireRole('admin')
 
     const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
@@ -298,7 +298,7 @@ export async function POST(request: Request) {
     // inbound message. See issue #136. Post-multi-user we key on
     // account_id (not user_id) since teammates inside the same account
     // all share one config; the conflict is between accounts.
-    const { data: claimed, error: claimedError } = await supabaseAdmin()
+    const { data: claimed, error: claimedError } = await adminDb()
       .from('whatsapp_config')
       .select('account_id')
       .eq('phone_number_id', phone_number_id)
@@ -373,7 +373,7 @@ export async function POST(request: Request) {
     // around), and we need the stored verify_token — the settings form
     // never shows it, so a save that leaves the field blank must keep it
     // rather than null it out.
-    const { data: existing } = await supabase
+    const { data: existing } = await db
       .from('whatsapp_config')
       .select('id, registered_at, phone_number_id, verify_token')
       .eq('account_id', accountId)
@@ -494,7 +494,7 @@ export async function POST(request: Request) {
     }
 
     if (existing) {
-      const { error: updateError } = await supabase
+      const { error: updateError } = await db
         .from('whatsapp_config')
         .update(baseRow)
         .eq('account_id', accountId)
@@ -511,7 +511,7 @@ export async function POST(request: Request) {
       // (NOT NULL post-017, UNIQUE so duplicates trip the constraint
       // up-front), `user_id` is the audit column identifying which
       // member of the account saved the config.
-      const { error: insertError } = await supabase
+      const { error: insertError } = await db
         .from('whatsapp_config')
         .insert({
           account_id: accountId,
@@ -572,9 +572,9 @@ export async function POST(request: Request) {
  */
 export async function DELETE() {
   try {
-    const { supabase, accountId } = await requireRole('admin')
+    const { db, accountId } = await requireRole('admin')
 
-    const { error: deleteError } = await supabase
+    const { error: deleteError } = await db
       .from('whatsapp_config')
       .delete()
       .eq('account_id', accountId)

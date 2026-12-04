@@ -39,7 +39,7 @@ function validTz(tz: string | null): string {
  */
 export async function GET(request: Request) {
   try {
-    const { supabase, accountId, userId, role } = await getCurrentAccount()
+    const { db, accountId, userId, role } = await getCurrentAccount()
     const limit = checkRateLimit(`leads-read:${userId}`, RATE_LIMITS.metaRead)
     if (!limit.success) return rateLimitResponse(limit)
 
@@ -49,23 +49,23 @@ export async function GET(request: Request) {
     const tz = validTz(params.get('tz'))
 
     const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes] = await Promise.all([
-      applyLeadFilters(supabase.from('meta_leads').select(LEAD_COLUMNS), accountId, query, tz).limit(query.limit + 1),
-      supabase.from('meta_lead_forms').select('form_id, name, page_id').eq('account_id', accountId).order('name'),
-      supabase
+      applyLeadFilters(db.from('meta_leads').select(LEAD_COLUMNS), accountId, query, tz).limit(query.limit + 1),
+      db.from('meta_lead_forms').select('form_id, name, page_id').eq('account_id', accountId).order('name'),
+      db
         .from('meta_leads')
         .select('campaign_id, campaign_name')
         .eq('account_id', accountId)
         .not('campaign_id', 'is', null)
         .order('created_time', { ascending: false })
         .limit(1000),
-      supabase.from('account_members').select('user_id, full_name, account_role').eq('account_id', accountId),
-      supabase.from('meta_connections').select('status').eq('account_id', accountId).neq('status', 'disconnected').maybeSingle(),
-      supabase
+      db.from('account_members').select('user_id, full_name, account_role').eq('account_id', accountId),
+      db.from('meta_connections').select('status').eq('account_id', accountId).neq('status', 'disconnected').maybeSingle(),
+      db
         .from('meta_pages')
         .select('page_id, name, leads_synced_at, leads_backfill_requested_at, leads_backfilled_at, leads_sync_error')
         .eq('account_id', accountId)
         .eq('is_selected', true),
-      supabase.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
+      db.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
     ])
     if (leadsRes.error) throw new Error(leadsRes.error.message)
 

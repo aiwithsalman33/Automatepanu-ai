@@ -39,6 +39,8 @@ afterAll(async () => {
 describe('Meta token columns', () => {
   const probes = [
     ['meta_connections', 'access_token'],
+    ['meta_connections', 'app_secret'],
+    ['meta_connections', 'webhook_verify_token'],
     ['meta_pages', 'page_access_token'],
   ] as const;
 

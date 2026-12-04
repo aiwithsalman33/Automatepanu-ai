@@ -33,7 +33,7 @@ export function PresenceHeartbeat() {
     // and log a spurious error. The effect re-runs once accountId lands.
     if (!accountId) return;
 
-    const supabase = createClient();
+    const db = createClient();
     let cancelled = false;
     let lastBeatAt = 0;
     lastActivityRef.current = Date.now();
@@ -56,7 +56,7 @@ export function PresenceHeartbeat() {
       const t = Date.now();
       if (t - lastBeatAt < 1_000) return;
       lastBeatAt = t;
-      const { error } = await supabase.rpc("touch_presence", {
+      const { error } = await db.rpc("touch_presence", {
         p_status: currentStatus(),
       });
       if (error && !cancelled) {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getRequestDb } from '@/lib/db/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
-import { supabaseAdmin } from '@/lib/automations/admin-client'
+import { adminDb } from '@/lib/automations/admin-client'
 import { getTemplate } from '@/lib/automations/templates'
 import { insertSteps, type BuilderStepInput } from '@/lib/automations/steps-tree'
 import {
@@ -14,10 +14,10 @@ import { getT } from '@/lib/i18n/translate'
 const t = getT('Api')
 
 export async function GET() {
-  const { db: supabase, user } = await getRequestDb()
+  const { db, user } = await getRequestDb()
   if (!user) return NextResponse.json({ error: t('common.unauthorized') }, { status: 401 })
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('automations')
     .select('*')
     .order('created_at', { ascending: false })
@@ -35,13 +35,13 @@ export async function POST(request: Request) {
     return toErrorResponse(err)
   }
 
-  const { db: supabase, user } = await getRequestDb()
+  const { db, user } = await getRequestDb()
   if (!user) return NextResponse.json({ error: t('common.unauthorized') }, { status: 401 })
 
   // Resolve the caller's account_id — `automations.account_id` is NOT
   // NULL post-017, so an INSERT without it trips the not-null constraint
   // even though the admin client bypasses RLS.
-  const { data: profile } = await supabase
+  const { data: profile } = await db
     .from('profiles')
     .select('account_id')
     .eq('user_id', user.id)
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
     ]
     // Lead rules: WhatsApp connected, every template APPROVED.
     if (issues.length === 0) {
-      issues.push(...(await leadRuleActivationIssues(supabaseAdmin(), accountId, effectiveTriggerType, stepsForCheck)))
+      issues.push(...(await leadRuleActivationIssues(adminDb(), accountId, effectiveTriggerType, stepsForCheck)))
     }
     if (issues.length > 0) {
       return NextResponse.json(
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const admin = supabaseAdmin()
+  const admin = adminDb()
   const { data: automation, error: insertErr } = await admin
     .from('automations')
     .insert({

@@ -18,7 +18,7 @@
 // ============================================================
 
 import { NextResponse } from "next/server";
-import type { PostgrestError } from "@supabase/supabase-js";
+import type { PostgrestError } from "@supabase/postgrest-js";
 
 import { hashInviteToken } from "@/lib/auth/invitations";
 import {
@@ -66,12 +66,12 @@ export async function POST(
   }
 
     // common "user clicked the link before logging in" path.
-  const { db: supabase, user } = await getRequestDb();
+  const { db, user } = await getRequestDb();
   if (!user) {
     return NextResponse.json({ error: t('common.unauthorized') }, { status: 401 });
   }
 
-  const { data: accountId, error } = await supabase.rpc("redeem_invitation", {
+  const { data: accountId, error } = await db.rpc("redeem_invitation", {
     p_token_hash: hashInviteToken(token),
   });
 

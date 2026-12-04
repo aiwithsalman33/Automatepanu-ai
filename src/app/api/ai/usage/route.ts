@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { resolveTimeZone, zonedDayKey, zonedDayStart, zonedLastNDayKeys } from '@/lib/ai/usage-days'
-import { fetchPagesUpTo } from '@/lib/supabase/paged-query'
+import { fetchPagesUpTo } from '@/lib/data/paged-query'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -34,7 +34,7 @@ interface UsageRow {
  */
 export async function GET(request: Request) {
   try {
-    const { supabase, accountId } = await requireRole('admin')
+    const { db, accountId } = await requireRole('admin')
 
     const url = new URL(request.url)
     const rawDays = Number(url.searchParams.get('days'))
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
     try {
       all = await fetchPagesUpTo<UsageRow>(
         (from, to) =>
-          supabase
+          db
             .from('ai_usage_log')
             .select(
               'created_at, mode, provider, model, prompt_tokens, completion_tokens, total_tokens',

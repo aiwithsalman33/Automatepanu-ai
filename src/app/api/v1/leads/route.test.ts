@@ -16,7 +16,7 @@ beforeEach(() => {
     ],
     meta_lead_forms: [{ account_id: 'A', form_id: '700', name: 'Kitchen enquiry' }],
   })
-  h.requireApiKey.mockReset().mockResolvedValue({ supabase: fake.db, accountId: 'A' })
+  h.requireApiKey.mockReset().mockResolvedValue({ db: fake.db, accountId: 'A' })
 })
 
 const get = (qs = '') => GET(new Request(`http://app.test/api/v1/leads?${qs}`, { headers: { authorization: 'Bearer k' } }))

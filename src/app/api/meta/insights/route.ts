@@ -18,7 +18,7 @@ const t = getT('Api.meta')
  */
 export async function GET(request: Request) {
   try {
-    const { supabase, accountId, userId, role } = await getCurrentAccount()
+    const { db, accountId, userId, role } = await getCurrentAccount()
     const limit = checkRateLimit(`meta-read:${userId}`, RATE_LIMITS.metaRead)
     if (!limit.success) return rateLimitResponse(limit)
 
@@ -26,13 +26,13 @@ export async function GET(request: Request) {
     if (!query) return NextResponse.json({ error: t('invalidReportQuery') }, { status: 400 })
 
     const [{ data: conn, error: connErr }, { data: accts, error: acctErr }] = await Promise.all([
-      supabase
+      db
         .from('meta_connections')
         .select('status')
         .eq('account_id', accountId)
         .neq('status', 'disconnected')
         .maybeSingle(),
-      supabase
+      db
         .from('meta_ad_accounts')
         .select('ad_account_id, name, currency, timezone_name, insights_synced_at, insights_backfilled_at, insights_sync_error')
         .eq('account_id', accountId)
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
 
     let report: AdsResponse['report'] = null
     if (conn && adAccounts.length) {
-      const { data, error } = await supabase.rpc('meta_ads_report', {
+      const { data, error } = await db.rpc('meta_ads_report', {
         p_account: accountId,
         p_from: query.from,
         p_to: query.to,
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       // Lead quality from the CRM, bucketed by the same ad-account days.
       const tz =
         adAccounts.find((a) => a.adAccountId === query.adAccount)?.timezoneName ?? adAccounts[0]?.timezoneName ?? 'UTC'
-      const { data: quality, error: qErr } = await supabase.rpc('meta_lead_quality', {
+      const { data: quality, error: qErr } = await db.rpc('meta_lead_quality', {
         p_account: accountId,
         p_from: query.from,
         p_to: query.to,

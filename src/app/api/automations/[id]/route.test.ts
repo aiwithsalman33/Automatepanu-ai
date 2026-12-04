@@ -122,7 +122,7 @@ function chain(table: string, op: string) {
 }
 
 vi.mock('@/lib/automations/admin-client', () => ({
-  supabaseAdmin: () => ({
+  adminDb: () => ({
     from: (table: string) => ({
       select: () => chain(table, 'select'),
       update: () => chain(table, 'update'),

@@ -16,7 +16,7 @@ const t = getT('Api')
  * Available to any signed-in user. Flows is in soft-GA.
  */
 export async function GET() {
-  const { db: supabase, user } = await getRequestDb()
+  const { user } = await getRequestDb()
   if (!user) {
     return NextResponse.json({ error: t('common.unauthorized') }, { status: 401 })
   }

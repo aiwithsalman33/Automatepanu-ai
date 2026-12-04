@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { ForbiddenError, UnauthorizedError, toErrorResponse } from '@/lib/auth/account'
 import { getT } from '@/lib/i18n/translate'
-import { MetaConnectionMissingError } from './connection'
+import { MetaConnectionMissingError, type ConnectionView } from './connection'
 import { explainMetaAdsError } from './errors'
 import { MetaApiError } from './graph'
 
@@ -33,4 +33,31 @@ export function metaErrorResponse(err: unknown, logLabel: string): NextResponse 
 
 export function crossOriginRefused(): NextResponse {
   return NextResponse.json({ error: 'Cross-origin request refused' }, { status: 403 })
+}
+
+/**
+ * The connection view as a route returns it: the webhook verify token
+ * only for people who manage the connection.
+ */
+export function viewFor(view: ConnectionView, canManage: boolean): ConnectionView & { canManage: boolean } {
+  return { ...view, webhookVerifyToken: canManage ? view.webhookVerifyToken : null, canManage }
+}
+
+/** Meta access tokens: long, no whitespace (EAA… for user/system user tokens). */
+const TOKEN_RE = /^[A-Za-z0-9_\-.|]{20,1024}$/
+/** A Meta app secret: 32 hex characters. */
+const APP_SECRET_RE = /^[a-f0-9]{32}$/i
+
+export type ConnectBody =
+  | { accessToken: string; appSecret: string | null }
+  | { error: 'tokenInvalidFormat' | 'appSecretInvalidFormat' }
+
+/** Validate POST /api/meta/connection's body. Error values are keys under Api.meta. */
+export function parseConnectBody(body: unknown): ConnectBody {
+  const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+  const accessToken = typeof b.accessToken === 'string' ? b.accessToken.trim() : ''
+  if (!TOKEN_RE.test(accessToken)) return { error: 'tokenInvalidFormat' }
+  const rawSecret = typeof b.appSecret === 'string' ? b.appSecret.trim() : ''
+  if (rawSecret && !APP_SECRET_RE.test(rawSecret)) return { error: 'appSecretInvalidFormat' }
+  return { accessToken, appSecret: rawSecret || null }
 }

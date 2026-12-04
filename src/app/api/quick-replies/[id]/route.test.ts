@@ -11,7 +11,7 @@ vi.mock('@/lib/auth/account', () => ({
 }))
 
 vi.mock('@/lib/automations/admin-client', () => ({
-  supabaseAdmin: () => ({
+  adminDb: () => ({
     from: () => {
       let op = 'select'
       const builder: Record<string, unknown> = {

@@ -5,7 +5,7 @@ const templateInserts: Record<string, unknown>[] = []
 const templateDeletes: unknown[][] = []
 let localTemplates: { id: string; meta_template_id?: string | null }[] = []
 
-function makeSupabaseMock() {
+function makeDbMock() {
   function builder(table: string) {
     const filters: [string, unknown][] = []
     let pendingUpdate: Record<string, unknown> | null = null
@@ -81,10 +81,10 @@ function makeSupabaseMock() {
   }
 }
 
-let supabaseMock = makeSupabaseMock()
+let dbMock = makeDbMock()
 
 vi.mock('@/lib/db/server', async () => (await import('@/lib/db/testing')).requestDbMock({
-  createClient: vi.fn(async () => supabaseMock),
+  createClient: vi.fn(async () => dbMock),
 }))
 
 vi.mock('@/lib/whatsapp/encryption', () => ({
@@ -111,7 +111,7 @@ beforeEach(() => {
   templateInserts.length = 0
   templateDeletes.length = 0
   localTemplates = []
-  supabaseMock = makeSupabaseMock()
+  dbMock = makeDbMock()
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(JSON.stringify({ data: [META_TEMPLATE] }), { status: 200 })),

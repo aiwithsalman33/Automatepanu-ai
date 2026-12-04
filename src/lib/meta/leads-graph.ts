@@ -3,8 +3,8 @@ import type { LeadQuestion, MetaFieldData } from './lead-fields'
 
 /**
  * Lead Ads reads, all with the Page access token (needs `leads_retrieval`
- * and the ADVERTISE task on the Page). The Page token was issued to this
- * app through Facebook Login for Business, so appsecret_proof is on.
+ * and the ADVERTISE task on the Page). `appSecret` is the account's own
+ * Meta app secret when it saved one (adds appsecret_proof).
  */
 
 export const LEAD_FIELDS = [
@@ -50,28 +50,30 @@ export interface MetaLeadForm {
   questions?: (LeadQuestion & { id?: string })[]
 }
 
-export async function fetchLead(leadgenId: string, pageToken: string): Promise<MetaLead> {
+const proof = (appSecret?: string | null) => (appSecret ? { appSecretProof: appSecret } : {})
+
+export async function fetchLead(leadgenId: string, pageToken: string, appSecret?: string | null): Promise<MetaLead> {
   return graphFetch<MetaLead>(`/${leadgenId}`, {
     accessToken: pageToken,
-    appSecretProof: true,
+    ...proof(appSecret),
     query: { fields: LEAD_FIELDS },
     errorMessage: 'Failed to read lead',
   })
 }
 
-export async function fetchForm(formId: string, pageToken: string): Promise<MetaLeadForm> {
+export async function fetchForm(formId: string, pageToken: string, appSecret?: string | null): Promise<MetaLeadForm> {
   return graphFetch<MetaLeadForm>(`/${formId}`, {
     accessToken: pageToken,
-    appSecretProof: true,
+    ...proof(appSecret),
     query: { fields: FORM_FIELDS },
     errorMessage: 'Failed to read lead form',
   })
 }
 
-export async function listPageForms(pageId: string, pageToken: string): Promise<MetaLeadForm[]> {
+export async function listPageForms(pageId: string, pageToken: string, appSecret?: string | null): Promise<MetaLeadForm[]> {
   const { items } = await graphPaginate<MetaLeadForm>(`/${pageId}/leadgen_forms`, {
     accessToken: pageToken,
-    appSecretProof: true,
+    ...proof(appSecret),
     query: { fields: FORM_FIELDS, limit: 100 },
     maxPages: 10,
     errorMessage: 'Failed to list lead forms',
@@ -85,10 +87,11 @@ export async function listFormLeads(
   pageToken: string,
   sinceUnix: number,
   maxPages = 20,
+  appSecret?: string | null,
 ): Promise<{ items: MetaLead[]; truncated: boolean }> {
   return graphPaginate<MetaLead>(`/${formId}/leads`, {
     accessToken: pageToken,
-    appSecretProof: true,
+    ...proof(appSecret),
     query: {
       fields: LEAD_FIELDS,
       limit: 100,

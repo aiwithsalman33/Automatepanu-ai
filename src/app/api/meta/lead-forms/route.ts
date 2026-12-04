@@ -29,15 +29,15 @@ interface FormRow {
  */
 export async function GET() {
   try {
-    const { supabase, accountId, role } = await getCurrentAccount()
+    const { db, accountId, role } = await getCurrentAccount()
     const [{ data, error }, fieldsRes, accountRes] = await Promise.all([
-      supabase
+      db
         .from('meta_lead_forms')
         .select('form_id, page_id, name, status, questions, field_mapping')
         .eq('account_id', accountId)
         .order('name'),
-      supabase.from('custom_fields').select('id, field_name').eq('account_id', accountId).order('field_name'),
-      supabase.from('accounts').select('lead_phone_country_code').eq('id', accountId).maybeSingle(),
+      db.from('custom_fields').select('id, field_name').eq('account_id', accountId).order('field_name'),
+      db.from('accounts').select('lead_phone_country_code').eq('id', accountId).maybeSingle(),
     ])
     if (error) throw new Error(error.message)
     const forms = ((data ?? []) as FormRow[]).map((f) => {
@@ -131,7 +131,7 @@ export async function PUT(request: Request) {
 /**
  * PATCH /api/meta/lead-forms  { countryCode: "91" | null }
  * Owner/admin. The country code for lead phone numbers typed without one;
- * null falls back to META_LEADS_DEFAULT_COUNTRY_CODE, else 91.
+ * null falls back to 91 (India).
  */
 export async function PATCH(request: Request) {
   if (!isSameOrigin(request)) return crossOriginRefused()

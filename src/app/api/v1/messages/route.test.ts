@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   resolveConversationByPhone: vi.fn(),
   sendMessageToConversation: vi.fn(),
   dispatchWebhookEvent: vi.fn(),
-  supabase: { __client: true },
+  db: { __client: true },
 }));
 
 vi.mock('next/server', async (importOriginal) => ({
@@ -17,7 +17,7 @@ vi.mock('next/server', async (importOriginal) => ({
 
 vi.mock('@/lib/auth/api-context', () => ({
   requireApiKey: vi.fn(async () => ({
-    supabase: mocks.supabase,
+    db: mocks.db,
     accountId: 'account-1',
   })),
 }));
@@ -70,7 +70,7 @@ describe('POST /api/v1/messages', () => {
     expect(mocks.afterCallbacks).toHaveLength(1);
     await mocks.afterCallbacks[0]();
     expect(mocks.dispatchWebhookEvent).toHaveBeenCalledWith(
-      mocks.supabase,
+      mocks.db,
       'account-1',
       'conversation.created',
       { conversation_id: 'cv1', contact_id: 'c1' }

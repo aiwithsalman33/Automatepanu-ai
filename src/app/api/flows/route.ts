@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getRequestDb, type DbClient } from '@/lib/db/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
-import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { adminDb } from '@/lib/flows/admin-client'
 import { getFlowTemplate } from '@/lib/flows/templates'
 import { getT } from '@/lib/i18n/translate'
 
@@ -18,14 +18,14 @@ const t = getT('Api')
  */
 
 async function requireUser(): Promise<
-  | { ok: true; userId: string; supabase: DbClient }
+  | { ok: true; userId: string; db: DbClient }
   | { ok: false; status: number; body: { error: string } }
 > {
-  const { db: supabase, user } = await getRequestDb()
+  const { db, user } = await getRequestDb()
   if (!user) {
     return { ok: false, status: 401, body: { error: t('common.unauthorized') } }
   }
-  return { ok: true, userId: user.id, supabase }
+  return { ok: true, userId: user.id, db }
 }
 
 export async function GET() {
@@ -33,9 +33,9 @@ export async function GET() {
   if (!guard.ok) {
     return NextResponse.json(guard.body, { status: guard.status })
   }
-  const { supabase } = guard
+  const { db } = guard
 
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('flows')
     .select('*')
     .order('created_at', { ascending: false })
@@ -59,12 +59,12 @@ export async function POST(request: Request) {
   if (!guard.ok) {
     return NextResponse.json(guard.body, { status: guard.status })
   }
-  const { userId, supabase } = guard
+  const { userId, db } = guard
 
   // Resolve the caller's account_id — `flows.account_id` is NOT NULL
   // post-017, so an INSERT without it trips the not-null constraint
   // even though the admin client below bypasses RLS.
-  const { data: profile } = await supabase
+  const { data: profile } = await db
     .from('profiles')
     .select('account_id')
     .eq('user_id', userId)
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: t('common.invalidJson') }, { status: 400 })
   }
 
-  const admin = supabaseAdmin()
+  const admin = adminDb()
 
   // -------- Template clone path --------
   if (body.template_slug) {

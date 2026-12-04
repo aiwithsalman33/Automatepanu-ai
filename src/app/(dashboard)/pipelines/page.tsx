@@ -54,7 +54,7 @@ export default function PipelinesPage() {
   const t = useTranslations("Pipelines.page");
   const tForm = useTranslations("Pipelines.form");
   const tGate = useTranslations("GatedButton");
-  const supabase = createClient();
+  const db = createClient();
   const canEditSettings = useCan("edit-settings");
   const canCreateDeals = useCan("send-messages");
   const { accountId } = useAuth();
@@ -84,7 +84,7 @@ export default function PipelinesPage() {
   const seedAttempted = useRef(false);
 
   const loadPipelines = useCallback(async () => {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from("pipelines")
       .select("*")
       .order("created_at");
@@ -93,30 +93,30 @@ export default function PipelinesPage() {
       return [];
     }
     return data ?? [];
-  }, [supabase]);
+  }, [db]);
 
   const loadStages = useCallback(
     async (pipelineId: string) => {
-      const { data } = await supabase
+      const { data } = await db
         .from("pipeline_stages")
         .select("*")
         .eq("pipeline_id", pipelineId)
         .order("position");
       return data ?? [];
     },
-    [supabase],
+    [db],
   );
 
   const loadDeals = useCallback(
     async (pipelineId: string) => {
-      const { data } = await supabase
+      const { data } = await db
         .from("deals")
         .select("*, contact:contacts(*), assignee:profiles!deals_assigned_to_fkey(*)")
         .eq("pipeline_id", pipelineId)
         .order("created_at", { ascending: false });
       return (data ?? []) as Deal[];
     },
-    [supabase],
+    [db],
   );
 
   const seedDefaultPipeline = useCallback(async (): Promise<Pipeline | null> => {
@@ -127,7 +127,7 @@ export default function PipelinesPage() {
     // pipelines.account_id is NOT NULL post-017 with no DB default.
     if (!accountId) return null;
 
-    const { data: pipeline, error } = await supabase
+    const { data: pipeline, error } = await db
       .from("pipelines")
       .insert({ user_id: user.id, account_id: accountId, name: t("defaultPipelineName") })
       .select()
@@ -144,10 +144,10 @@ export default function PipelinesPage() {
       color: s.color,
       position: s.position,
     }));
-    await supabase.from("pipeline_stages").insert(stagesPayload);
+    await db.from("pipeline_stages").insert(stagesPayload);
 
     return pipeline as Pipeline;
-  }, [supabase, accountId, t]);
+  }, [db, accountId, t]);
 
   // Initial load + seed-if-empty
   useEffect(() => {
@@ -186,7 +186,6 @@ export default function PipelinesPage() {
     if (!selectedPipelineId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setStages([]);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDeals([]);
       return;
     }
@@ -230,7 +229,7 @@ export default function PipelinesPage() {
   const handleDrop = useCallback(
     async (action: DropAction) => {
       setDeals((prev) => prev.map((d) => (d.id === action.dealId ? optimisticDeal(d, action) : d)));
-      const ok = await applyDrop(supabase as unknown as DealsDb, action);
+      const ok = await applyDrop(db as unknown as DealsDb, action);
       if (!ok) {
         toast.error(action.kind === "move" ? t("toastFailedMoveDeal") : tForm("toastFailedStatus"));
         refreshDeals();
@@ -244,7 +243,7 @@ export default function PipelinesPage() {
       // Pick up closed_at from the deals trigger.
       if (action.kind !== "move") refreshDeals();
     },
-    [supabase, refreshDeals, t, tForm],
+    [db, refreshDeals, t, tForm],
   );
 
   const handleAddDeal = useCallback(
@@ -290,7 +289,7 @@ export default function PipelinesPage() {
       return;
     }
 
-    const { data: pipeline, error } = await supabase
+    const { data: pipeline, error } = await db
       .from("pipelines")
       .insert({ user_id: user.id, account_id: accountId, name })
       .select()
@@ -308,7 +307,7 @@ export default function PipelinesPage() {
       color: s.color,
       position: s.position,
     }));
-    await supabase.from("pipeline_stages").insert(stagesPayload);
+    await db.from("pipeline_stages").insert(stagesPayload);
 
     setNewPipelineName("");
     setNewPipelineOpen(false);

@@ -1,16 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { PostgrestClient } from '@supabase/postgrest-js';
 
 /**
  * The query surface server code may use: PostgREST tables, RPCs and
- * schema switching. Deliberately excludes `.auth`, `.storage` and
- * `.channel`: those move to Better Auth (1d), MinIO (1f) and
- * LISTEN/NOTIFY (1e). Both a Supabase client and the private-PostgREST
- * client satisfy it, so engine code is backend-agnostic.
- *
- * (Typed off SupabaseClient only while it is installed; 1g re-points
- * this at the PostgREST client type.)
+ * schema switching on the private PostgREST (src/lib/db/postgrest.ts).
+ * Auth lives in Better Auth; there is no storage or realtime here.
  */
-export type DbClient = Pick<SupabaseClient, 'from' | 'rpc' | 'schema'>;
+export type DbClient = Pick<PostgrestClient, 'from' | 'rpc' | 'schema'>;
 
 /**
  * For helpers shared by server code and the browser (dashboard queries,

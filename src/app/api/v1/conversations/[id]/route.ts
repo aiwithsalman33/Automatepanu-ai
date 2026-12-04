@@ -22,7 +22,7 @@ export async function GET(
     const { id } = await params;
     if (!isUuid(id)) return fail('not_found', 'Conversation not found', 404);
 
-    const { data, error } = await ctx.supabase
+    const { data, error } = await ctx.db
       .from('conversations')
       .select(CONVERSATION_SELECT)
       .eq('id', id)

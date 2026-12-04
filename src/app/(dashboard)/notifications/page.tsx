@@ -8,7 +8,8 @@ import { ErrorState } from "@/components/ui/error-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SkeletonRow } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/data/client";
+import { changeFeed } from "@/lib/data/realtime";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
 import { notificationHref } from "@/lib/notifications/display";
@@ -39,8 +40,8 @@ export default function NotificationsPage() {
 
   const load = useCallback(async () => {
     if (!accountId) return;
-    const supabase = createClient();
-    const { data, error: fetchErr } = await supabase
+    const db = createClient();
+    const { data, error: fetchErr } = await db
       .from("notifications")
       .select("*")
       .eq("account_id", accountId)
@@ -62,14 +63,10 @@ export default function NotificationsPage() {
   // "mark all read" fired from another tab/device stays in sync here.
   useEffect(() => {
     if (!accountId) return;
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`notifications-page:${accountId}`)
+    const channel = changeFeed(`notifications-page:${accountId}`)
       .on(
-        "postgres_changes",
         {
           event: "*",
-          schema: "public",
           table: "notifications",
           filter: notificationsAccountFilter(accountId),
         },
@@ -98,7 +95,7 @@ export default function NotificationsPage() {
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      channel.close();
     };
   }, [accountId]);
 
@@ -114,8 +111,8 @@ export default function NotificationsPage() {
               : n,
           ) ?? prev,
       );
-      const supabase = createClient();
-      const { error: updateErr } = await supabase
+      const db = createClient();
+      const { error: updateErr } = await db
         .from("notifications")
         .update({ read_at: new Date().toISOString() })
         .eq("id", id)
@@ -146,8 +143,8 @@ export default function NotificationsPage() {
     setNotifications(
       (prev) => prev?.map((n) => (n.read_at ? n : { ...n, read_at: now })) ?? prev,
     );
-    const supabase = createClient();
-    const { error: updateErr } = await supabase
+    const db = createClient();
+    const { error: updateErr } = await db
       .from("notifications")
       .update({ read_at: now })
       .eq("account_id", accountId)

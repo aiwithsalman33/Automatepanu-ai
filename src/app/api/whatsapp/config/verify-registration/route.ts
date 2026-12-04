@@ -33,7 +33,7 @@ const t = getT('Api')
  * what the UI badges on.
  */
 export async function GET() {
-  const { db: supabase, user } = await getRequestDb()
+  const { db, user } = await getRequestDb()
   if (!user) {
     return NextResponse.json({ error: t('common.unauthorized') }, { status: 401 })
   }
@@ -44,7 +44,7 @@ export async function GET() {
   // whatsapp_config is one-row-per-account post-017. Resolve the
   // caller's account_id so a teammate who joined an existing account
   // sees the same registration state as the admin who set it up.
-  const { data: profile } = await supabase
+  const { data: profile } = await db
     .from('profiles')
     .select('account_id')
     .eq('user_id', user.id)
@@ -58,7 +58,7 @@ export async function GET() {
     })
   }
 
-  const { data: config } = await supabase
+  const { data: config } = await db
     .from('whatsapp_config')
     .select('*')
     .eq('account_id', accountId)

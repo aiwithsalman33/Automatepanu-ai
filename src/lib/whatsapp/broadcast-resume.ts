@@ -20,7 +20,7 @@ import type { DbClient } from '@/lib/db/types';
 
 import { BroadcastError, type BroadcastPlan } from '@/lib/whatsapp/broadcast-core';
 import { DELIVERY_LOCK_STALE_MS } from '@/lib/whatsapp/broadcast-delivery-lease';
-import { chunk } from '@/lib/supabase/paged-query';
+import { chunk } from '@/lib/data/paged-query';
 import { decrypt } from '@/lib/whatsapp/encryption';
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
 import { sanitizePhoneForMeta, isValidE164 } from '@/lib/whatsapp/phone-utils';
@@ -119,7 +119,7 @@ interface RecipientRow {
   contact: { phone?: string | null } | { phone?: string | null }[] | null;
 }
 
-/** Supabase renders an embedded to-one join as an object or a 1-array. */
+/** PostgREST renders an embedded to-one join as an object or a 1-array. */
 function contactPhone(row: RecipientRow): string | null {
   const c = Array.isArray(row.contact) ? row.contact[0] : row.contact;
   return c?.phone ?? null;

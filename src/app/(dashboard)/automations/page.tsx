@@ -76,8 +76,8 @@ export default function AutomationsPage() {
 
   async function load() {
     try {
-      const supabase = createClient()
-      const { data, error: fetchErr } = await supabase
+      const db = createClient()
+      const { data, error: fetchErr } = await db
         .from("automations")
         .select("*")
         .order("created_at", { ascending: false })

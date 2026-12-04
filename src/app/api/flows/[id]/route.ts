@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getRequestDb, type DbClient } from '@/lib/db/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
-import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { adminDb } from '@/lib/flows/admin-client'
 import { validateFlowForActivation } from '@/lib/flows/validate'
 import { MAX_FLOW_TIMEOUT_HOURS } from '@/lib/flows/types'
 import { getT } from '@/lib/i18n/translate'
@@ -26,17 +26,17 @@ async function requireOwnership(
   | {
       ok: true
       userId: string
-      supabase: DbClient
+      db: DbClient
     }
   | { ok: false; status: number; body: { error: string } }
 > {
-  const { db: supabase, user } = await getRequestDb()
+  const { db, user } = await getRequestDb()
   if (!user) {
     return { ok: false, status: 401, body: { error: t('common.unauthorized') } }
   }
   // RLS scopes this to the caller — a flow owned by another user
   // returns null (404 below).
-  const { data: flow } = await supabase
+  const { data: flow } = await db
     .from('flows')
     .select('id')
     .eq('id', flowId)
@@ -44,7 +44,7 @@ async function requireOwnership(
   if (!flow) {
     return { ok: false, status: 404, body: { error: t('common.notFound') } }
   }
-  return { ok: true, userId: user.id, supabase }
+  return { ok: true, userId: user.id, db }
 }
 
 export async function GET(
@@ -54,11 +54,11 @@ export async function GET(
   const { id } = await context.params
   const guard = await requireOwnership(id)
   if (!guard.ok) return NextResponse.json(guard.body, { status: guard.status })
-  const { supabase } = guard
+  const { db } = guard
 
   const [{ data: flow }, { data: nodes }] = await Promise.all([
-    supabase.from('flows').select('*').eq('id', id).maybeSingle(),
-    supabase
+    db.from('flows').select('*').eq('id', id).maybeSingle(),
+    db
       .from('flow_nodes')
       .select('*')
       .eq('flow_id', id)
@@ -122,7 +122,7 @@ export async function PUT(
     )
   }
 
-  const admin = supabaseAdmin()
+  const admin = adminDb()
 
   const activeBlockers = await validateIfActive(admin, id, body)
   if (activeBlockers) {
@@ -145,7 +145,7 @@ export async function PUT(
     flowPatch.fallback_policy = body.fallback_policy
 
   if (body.nodes !== undefined) {
-    const { error: graphErr } = await guard.supabase.rpc('replace_flow_graph', {
+    const { error: graphErr } = await guard.db.rpc('replace_flow_graph', {
       p_flow_id: id,
       p_nodes: body.nodes.map((n) => ({
         node_key: n.node_key,
@@ -196,7 +196,7 @@ function isValidFallbackPolicy(policy: unknown): boolean {
 }
 
 async function validateIfActive(
-  admin: ReturnType<typeof supabaseAdmin>,
+  admin: ReturnType<typeof adminDb>,
   flowId: string,
   body: PutBody,
 ): Promise<ReturnType<typeof validateFlowForActivation> | null> {
@@ -253,7 +253,7 @@ export async function DELETE(
   // mechanism in v1, but that's intentional: deleting a flow is a
   // deliberate destructive action and the partial unique index will
   // free up the contact for new triggers immediately.
-  const { error } = await supabaseAdmin().from('flows').delete().eq('id', id)
+  const { error } = await adminDb().from('flows').delete().eq('id', id)
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }

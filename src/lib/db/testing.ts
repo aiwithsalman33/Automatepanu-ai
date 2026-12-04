@@ -8,14 +8,11 @@
  *       createClient: async () => fakeClient,
  *     }))
  *
- * serviceDb() returns `serviceClient()` when given, else the result of
- * `@supabase/supabase-js`'s createClient, so tests that mocked that module
- * for the service role keep working unchanged.
+ * serviceDb() returns `serviceClient()`; a test that reaches serviceDb()
+ * without one fails loudly instead of talking to a real database.
  *
  * Only imported by tests.
  */
-import { createClient as createSupabaseJs } from '@supabase/supabase-js';
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface FakeUserClient {
   auth?: { getUser: () => Promise<{ data: { user: any }; error?: any }> };
@@ -39,8 +36,7 @@ export function requestDbMock(opts: {
   };
   const serviceDb = () => {
     if (opts.serviceClient) return opts.serviceClient();
-    // A test's own vi.mock of supabase-js applies to this import too.
-    return createSupabaseJs('http://test.invalid', 'test');
+    throw new Error('requestDbMock: pass serviceClient to use serviceDb()');
   };
   return {
     getRequestDb,

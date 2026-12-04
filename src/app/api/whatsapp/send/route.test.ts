@@ -29,10 +29,10 @@ const CONTACT = {
   phone: '+15551234567',
 }
 
-// Chainable Supabase mock. A fresh builder per `.from()` call tracks whether
+// Chainable db mock. A fresh builder per `.from()` call tracks whether
 // `.insert()` ran so the terminal resolves to the inserted row for creates
 // and the canned select row otherwise.
-function makeSupabaseMock() {
+function makeDbMock() {
   function builder(table: string) {
     let didInsert = false
 
@@ -137,14 +137,14 @@ function makeSupabaseMock() {
   }
 }
 
-let supabaseMock = makeSupabaseMock()
+let dbMock = makeDbMock()
 
 vi.mock('@/lib/db/server', async () => (await import('@/lib/db/testing')).requestDbMock({
-  createClient: vi.fn(async () => supabaseMock),
+  createClient: vi.fn(async () => dbMock),
 }))
 
 vi.mock('@/lib/flows/admin-client', () => ({
-  supabaseAdmin: () => ({
+  adminDb: () => ({
     from: () => {
       const b: Record<string, unknown> = {}
       const chain = () => b
@@ -200,7 +200,7 @@ describe('POST /api/whatsapp/send — contact_id template path', () => {
     conversationCreatedConcurrently = null
     contactRow = CONTACT
     callerRole = 'admin'
-    supabaseMock = makeSupabaseMock()
+    dbMock = makeDbMock()
     sendTemplateMessage.mockClear()
   })
 
@@ -310,7 +310,7 @@ describe('POST /api/whatsapp/send — role enforcement', () => {
     createdConversation = null
     contactRow = CONTACT
     callerRole = 'admin'
-    supabaseMock = makeSupabaseMock()
+    dbMock = makeDbMock()
     sendTemplateMessage.mockClear()
   })
 

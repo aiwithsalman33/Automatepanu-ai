@@ -45,7 +45,7 @@ const PRESET_COLORS = [
  */
 export function TagManager() {
   const t = useTranslations('Settings.tagsAndFields');
-  const supabase = createClient();
+  const db = createClient();
   const { user, accountId, loading: authLoading } = useAuth();
 
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,7 @@ export function TagManager() {
   async function fetchTags(acctId: string) {
     try {
       setLoading(true);
-      setTags(await fetchAccountTags(supabase, acctId));
+      setTags(await fetchAccountTags(db, acctId));
     } catch (err) {
       console.error('Failed to fetch tags:', err);
       toast.error(t('failedToLoadTags'));

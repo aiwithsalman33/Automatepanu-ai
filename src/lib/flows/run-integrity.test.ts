@@ -10,7 +10,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("./admin-client", async () => {
   const { createFakeDb } = await import("./fake-db.test-helper");
-  return { supabaseAdmin: () => createFakeDb(h.tables as FakeTables, h.failingTables) };
+  return { adminDb: () => createFakeDb(h.tables as FakeTables, h.failingTables) };
 });
 
 vi.mock("./meta-send", () => ({

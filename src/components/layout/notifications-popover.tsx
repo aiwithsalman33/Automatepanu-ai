@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/use-auth";
-import { createClient } from "@/lib/supabase/client";
+import { createClient } from "@/lib/data/client";
 import { notificationHref } from "@/lib/notifications/display";
 import type { Notification } from "@/types";
 import { Button, buttonVariants } from "@/components/ui/button";

@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { supabaseAdmin } from '@/lib/automations/admin-client'
+import { adminDb } from '@/lib/automations/admin-client'
 import {
   claimPendingExecution,
   expireAwaitingReplies,
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
   const expired = await expireAwaitingReplies()
   const requeued = await requeueStalledExecutions()
 
-  const admin = supabaseAdmin()
+  const admin = adminDb()
   const { data: due, error } = await admin
     .from('automation_pending_executions')
     .select('*')

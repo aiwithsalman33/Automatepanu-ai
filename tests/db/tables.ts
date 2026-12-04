@@ -2,7 +2,7 @@
  * Per-table isolation spec for every table in `public`.
  *
  * The tiers below are the *current* enforced behaviour, read from
- * pg_policies on a database built from supabase/migrations 001–059
+ * pg_policies on a database built from db/migrations 001–059
  * (see tests/db/README.md). They are the baseline the Supabase → own
  * Postgres migration must preserve. If a migration intentionally changes
  * a tier, change it here in the same PR and say why.

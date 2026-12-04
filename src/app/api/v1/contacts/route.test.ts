@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   queried: false,
 }));
 
-function fakeSupabase() {
+function fakeDb() {
   const builder: Record<string, unknown> = {
     select: () => {
       mocks.queried = true;
@@ -26,7 +26,7 @@ function fakeSupabase() {
 
 vi.mock('@/lib/auth/api-context', () => ({
   requireApiKey: vi.fn(async () => ({
-    supabase: fakeSupabase(),
+    db: fakeDb(),
     accountId: 'account-1',
   })),
 }));

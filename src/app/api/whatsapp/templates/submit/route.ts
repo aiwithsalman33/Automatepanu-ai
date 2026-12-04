@@ -66,11 +66,11 @@ function isUnsubmittedDraft(existing: ExistingTemplate) {
 }
 
 async function findExistingTemplate(
-  supabase: DbClient,
+  db: DbClient,
   accountId: string,
   payload: TemplatePayload,
 ) {
-  return supabase
+  return db
     .from('message_templates')
     .select('id, status, meta_template_id')
     .eq('account_id', accountId)
@@ -80,13 +80,13 @@ async function findExistingTemplate(
 }
 
 async function saveTemplateRow(
-  supabase: DbClient,
+  db: DbClient,
   existingDraftId: string | null,
   userId: string,
   row: ReturnType<typeof buildTemplateRow>,
 ) {
   if (existingDraftId) {
-    return supabase
+    return db
       .from('message_templates')
       .update(row)
       .eq('id', existingDraftId)
@@ -95,7 +95,7 @@ async function saveTemplateRow(
       .select()
       .single()
   }
-  return supabase
+  return db
     .from('message_templates')
     .insert({ ...row, user_id: userId })
     .select()
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
     // membership, so a viewer or agent could push a template to Meta for
     // approval — an external side effect RLS can't roll back — before the
     // local upsert was refused.
-    const { supabase, accountId, userId } = await requireRole('admin')
+    const { db, accountId, userId } = await requireRole('admin')
 
     const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
@@ -157,7 +157,7 @@ export async function POST(request: Request) {
     }
 
     const { data: existing, error: existingErr } = await findExistingTemplate(
-      supabase,
+      db,
       accountId,
       payload,
     )
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
       metaTemplateId = `dry-run-${crypto.randomUUID()}`
       metaStatus = 'PENDING'
     } else {
-      const { data: config, error: configError } = await supabase
+      const { data: config, error: configError } = await db
         .from('whatsapp_config')
         .select('*')
         .eq('account_id', accountId)
@@ -242,7 +242,7 @@ export async function POST(request: Request) {
         // Persist the failure so the user can retry; row stays DRAFT
         // until they fix and re-submit.
         await saveTemplateRow(
-          supabase,
+          db,
           existingDraftId,
           userId,
           buildTemplateRow(accountId, payload, {
@@ -264,7 +264,7 @@ export async function POST(request: Request) {
     }
 
     const { data: row, error: saveErr } = await saveTemplateRow(
-      supabase,
+      db,
       existingDraftId,
       userId,
       buildTemplateRow(accountId, payload, {

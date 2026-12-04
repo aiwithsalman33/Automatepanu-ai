@@ -18,7 +18,7 @@ import {
   renewWizardDeliveryLease,
   type DeliveryLeaseResult,
 } from '@/lib/whatsapp/broadcast-delivery-lease';
-import { fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query';
+import { fetchAllInChunks, fetchAllPages } from '@/lib/data/paged-query';
 import { BroadcastRecipient, Contact, MessageTemplate } from '@/types';
 import { getT } from '@/lib/i18n/translate';
 
@@ -156,7 +156,7 @@ export function resolveVariables(
  * index keyed by contact_id → field_id → value.
  */
 async function fetchCustomValueIndex(
-  supabase: ReturnType<typeof createClient>,
+  db: ReturnType<typeof createClient>,
   contactIds: string[],
 ): Promise<CustomValueIndex> {
   const index: CustomValueIndex = new Map();
@@ -164,7 +164,7 @@ async function fetchCustomValueIndex(
     { contact_id: string; custom_field_id: string; value: string | null },
     string
   >(contactIds, (slice, from, to) =>
-    supabase
+    db
       .from('contact_custom_values')
       .select('contact_id, custom_field_id, value')
       .in('contact_id', slice)
@@ -187,9 +187,9 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
   const [progress, setProgress] = useState(0);
 
   async function resolveAudience(audience: AudienceConfig): Promise<Contact[]> {
-    const supabase = createClient();
-    return resolveAudienceContacts(supabase, audience, (rows) =>
-      upsertCsvContacts(supabase, rows),
+    const db = createClient();
+    return resolveAudienceContacts(db, audience, (rows) =>
+      upsertCsvContacts(db, rows),
     );
   }
 
@@ -208,7 +208,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
    * the account-wide unique index rather than colliding with it.
    */
   async function upsertCsvContacts(
-    supabase: ReturnType<typeof createClient>,
+    db: ReturnType<typeof createClient>,
     csvRows: { phone: string; name?: string }[],
   ): Promise<Contact[]> {
     if (csvRows.length === 0) return [];
@@ -244,7 +244,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       existing = await fetchAllInChunks<Contact, string>(
         keys,
         (slice, from, to) =>
-          supabase
+          db
             .from('contacts')
             .select('*')
             .eq('account_id', accountId)
@@ -278,7 +278,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
     const INSERT_CHUNK = 200;
     for (let i = 0; i < missing.length; i += INSERT_CHUNK) {
       const chunk = missing.slice(i, i + INSERT_CHUNK);
-      const { data: inserted, error: insertErr } = await supabase
+      const { data: inserted, error: insertErr } = await db
         .from('contacts')
         .insert(chunk)
         .select();
@@ -301,7 +301,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
     setIsProcessing(true);
     setProgress(0);
 
-    const supabase = createClient();
+    const db = createClient();
 
     try {
       // ── Step 0: Resolve current user ──────────────────────────────
@@ -329,7 +329,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
       // ── Step 2: Create broadcast row ──────────────────────────────
       setProgress(10);
-      const { data: broadcast, error: broadcastError } = await supabase
+      const { data: broadcast, error: broadcastError } = await db
         .from('broadcasts')
         .insert({
           user_id: user.id,
@@ -373,7 +373,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       // what this pass would have.
       setProgress(20);
       const customValueIndex = await fetchCustomValueIndex(
-        supabase,
+        db,
         contacts.map((c) => c.id),
       );
       const paramsByContact = new Map(
@@ -395,7 +395,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
       for (let i = 0; i < recipientRows.length; i += INSERT_BATCH_SIZE) {
         const batch = recipientRows.slice(i, i + INSERT_BATCH_SIZE);
-        const { error: recipientError } = await supabase
+        const { error: recipientError } = await db
           .from('broadcast_recipients')
           .insert(batch);
         if (recipientError) {
@@ -404,7 +404,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
           // couldn't find some rows and the aggregate counts drifted.
           // Flip the broadcast to failed so the user sees the problem
           // immediately, then throw to abort the send loop.
-          await supabase
+          await db
             .from('broadcasts')
             .update({
               status: 'failed',
@@ -427,7 +427,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       try {
         recipients = await fetchAllPages<BroadcastRecipient>(
           (from, to) =>
-            supabase
+            db
               .from('broadcast_recipients')
               .select('*, contact:contacts(*)')
               .eq('broadcast_id', broadcast.id)
@@ -458,8 +458,8 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       const keepDeliveryLease = async () => {
         heldLease = heldLeaseOrThrow(
           heldLease === null
-            ? await acquireWizardDeliveryLease(supabase, broadcast.id)
-            : await renewWizardDeliveryLease(supabase, broadcast.id, heldLease),
+            ? await acquireWizardDeliveryLease(db, broadcast.id)
+            : await renewWizardDeliveryLease(db, broadcast.id, heldLease),
         );
       };
       let interruption: BroadcastSendInterruption | null = null;
@@ -528,7 +528,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
             if (!result) {
               failedCount++;
-              await supabase
+              await db
                 .from('broadcast_recipients')
                 .update({
                   status: 'failed',
@@ -539,7 +539,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             }
 
             if (result.status === 'sent') {
-              await supabase
+              await db
                 .from('broadcast_recipients')
                 .update({
                   status: 'sent',
@@ -550,7 +550,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
                 .eq('id', recipient.id);
             } else {
               failedCount++;
-              await supabase
+              await db
                 .from('broadcast_recipients')
                 .update({
                   status: 'failed',
@@ -566,7 +566,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
           }
           for (const recipient of batch) {
             failedCount++;
-            await supabase
+            await db
               .from('broadcast_recipients')
               .update({
                 status: 'failed',
@@ -591,7 +591,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       setProgress(95);
       if (!interruption) {
         const finalStatus = failedCount === totalRecipients ? 'failed' : 'sent';
-        const finalize = supabase
+        const finalize = db
           .from('broadcasts')
           .update({ status: finalStatus, delivery_lease_until: null })
           .eq('id', broadcast.id);

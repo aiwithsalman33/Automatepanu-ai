@@ -17,7 +17,7 @@ vi.mock('@/lib/automations/engine', () => ({ runAutomationsForTrigger: h.runAuto
 vi.mock('@/lib/webhooks/deliver', () => ({ dispatchWebhookEvent: h.dispatch }))
 vi.mock('@/lib/contacts/tag-write', () => ({ addContactTagIfAbsent: h.addTag }))
 
-import { defaultCountryCode, escapeLike, ingestLead } from './lead-ingest'
+import { escapeLike, ingestLead } from './lead-ingest'
 
 let tables: Tables
 let fakeDb: DbClient
@@ -82,12 +82,19 @@ const ingest = (extra: Partial<Parameters<typeof ingestLead>[0]> = {}) =>
   ingestLead({ accountId: 'A', pageId: '111', leadgenId: '9001', source: 'webhook', now: NOW, ...extra })
 
 describe('ingestLead', () => {
+  it('signs the Graph read with the workspace’s own app secret when it saved one', async () => {
+    tables.meta_connections[0].app_secret = encrypt('c'.repeat(32))
+    h.fetchLead.mockResolvedValue(metaLead())
+    await ingest()
+    expect(h.fetchLead).toHaveBeenCalledWith('9001', 'page-token-A', 'c'.repeat(32))
+  })
+
   it('stores the lead, creates the contact and tells everyone', async () => {
     h.fetchLead.mockResolvedValue(metaLead())
     const out = await ingest()
 
     expect(out).toMatchObject({ status: 'created', contactCreated: true })
-    expect(h.fetchLead).toHaveBeenCalledWith('9001', 'page-token-A')
+    expect(h.fetchLead).toHaveBeenCalledWith('9001', 'page-token-A', null)
 
     const [lead] = tables.meta_leads
     expect(lead).toMatchObject({
@@ -260,11 +267,5 @@ describe('ingestLead', () => {
 describe('helpers', () => {
   it('escapes LIKE wildcards', () => {
     expect(escapeLike('a_b%c\\d@x.com')).toBe('a\\_b\\%c\\\\d@x.com')
-  })
-
-  it('reads the default country code from env', () => {
-    expect(defaultCountryCode({})).toBe('91')
-    expect(defaultCountryCode({ META_LEADS_DEFAULT_COUNTRY_CODE: '+1' })).toBe('1')
-    expect(defaultCountryCode({ META_LEADS_DEFAULT_COUNTRY_CODE: 'abc' })).toBe('91')
   })
 })

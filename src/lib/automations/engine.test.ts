@@ -153,7 +153,7 @@ vi.mock("./admin-client", () => {
   }
 
   return {
-    supabaseAdmin: () => ({
+    adminDb: () => ({
       from: (t: string) => {
         state.fromCalls.push(t);
         return builder(t);

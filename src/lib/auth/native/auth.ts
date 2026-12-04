@@ -9,8 +9,7 @@
  * profile, exactly as on Supabase.
  *
  * Wiring: GET/POST /api/auth/* (src/app/api/auth/[...all]/route.ts).
- * The UI still signs in through Supabase until the checkpoint 1d
- * cut-over; this module is inert unless isNativeAuthConfigured().
+ * Inert unless isNativeAuthConfigured().
  */
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';

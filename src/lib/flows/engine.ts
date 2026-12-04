@@ -32,7 +32,7 @@
  *     INSERT raises 23505 and the runner catches & exits.
  */
 
-import { supabaseAdmin } from "./admin-client";
+import { adminDb } from "./admin-client";
 import {
   engineSendInteractiveButtons,
   engineSendInteractiveList,
@@ -65,7 +65,7 @@ import {
 
 // ============================================================
 // Pure helpers — extracted so engine.test.ts can exercise them
-// without a Supabase / Meta mock.
+// without a db / Meta mock.
 // ============================================================
 
 /**
@@ -219,7 +219,7 @@ export function evaluateConditionPredicate(args: {
 // readable. Errors surface as thrown — the entry point catches.
 // ============================================================
 
-type AdminClient = ReturnType<typeof supabaseAdmin>;
+type AdminClient = ReturnType<typeof adminDb>;
 
 async function loadActiveRunForContact(
   db: AdminClient,
@@ -519,7 +519,7 @@ async function executeHandoff(
 /**
  * Resolve a condition node's subject value from DB / run state, then
  * call the pure `evaluateConditionPredicate`. Splits out so the
- * predicate itself stays unit-testable without a Supabase mock.
+ * predicate itself stays unit-testable without a db mock.
  *
  * Subject sources:
  *   - `var` → `flow_runs.vars[subject_key]` (captured by collect_input
@@ -988,7 +988,7 @@ async function closeActiveRun(
 export async function dispatchInboundToFlows(
   input: DispatchInboundInput & { isFirstInboundMessage: boolean },
 ): Promise<DispatchInboundResult> {
-  const db = supabaseAdmin();
+  const db = adminDb();
   let ownedRunId: string | null = null;
   try {
     const activeRun = await loadActiveRunForContact(
