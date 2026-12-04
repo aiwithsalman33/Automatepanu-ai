@@ -106,18 +106,24 @@ export async function findDueAdAccounts(
   return rows.filter((r) => live.has(r.account_id)).slice(0, limit)
 }
 
-/** Take the row for this tick; false if another tick got there first. */
+/**
+ * Take the row for this tick; false if another tick got there first.
+ *
+ * Counts the updated rows instead of asking for them back: PostgREST 12
+ * re-applies an `or` filter to the returned rows, which carry only the
+ * selected columns, so `update().or().select()` fails with "column …
+ * does not exist".
+ */
 export async function claimAdAccount(acct: DueAdAccount, now = new Date(), db: DbClient = serviceDb()): Promise<boolean> {
   const claimStale = new Date(now.getTime() - CLAIM_STALE_MS).toISOString()
-  const { data, error } = await db
+  const { count, error } = await db
     .from('meta_ad_accounts')
-    .update({ insights_sync_started_at: now.toISOString() })
+    .update({ insights_sync_started_at: now.toISOString() }, { count: 'exact' })
     .eq('id', acct.id)
     .eq('account_id', acct.account_id)
     .or(`insights_sync_started_at.is.null,insights_sync_started_at.lt.${claimStale}`)
-    .select('id')
   if (error) throw new Error(`claim failed: ${error.message}`)
-  return Array.isArray(data) && data.length === 1
+  return count === 1
 }
 
 export interface SyncOutcome {

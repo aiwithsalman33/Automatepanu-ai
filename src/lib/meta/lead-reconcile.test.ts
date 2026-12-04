@@ -13,6 +13,7 @@ vi.mock('./lead-ingest', async (importActual) => ({
 
 import {
   BACKFILL_DAYS,
+  claimPage,
   findDuePages,
   reconcilePage,
   reconcileSince,
@@ -137,6 +138,27 @@ describe('retryFailedEvents', () => {
     )
     expect(await retryFailedEvents({ now: NOW })).toBe(1)
     expect(h.ingestLead.mock.calls.map((c) => c[0].leadgenId)).toEqual(['1'])
+  })
+})
+
+describe('claimPage', () => {
+  it('takes a free or abandoned Page once, never one another tick holds', async () => {
+    tables.meta_pages.push(
+      page('A', '1'),
+      page('A', '2', { leads_sync_started_at: minsAgo(60) }),
+      page('A', '3', { leads_sync_started_at: minsAgo(1) }),
+    )
+    const [free, abandoned, held] = tables.meta_pages as unknown as DuePage[]
+    expect(await claimPage(free, NOW, fakeDb)).toBe(true)
+    expect(await claimPage(free, NOW, fakeDb)).toBe(false) // a second tick loses
+    expect(await claimPage(abandoned, NOW, fakeDb)).toBe(true)
+    expect(await claimPage(held, NOW, fakeDb)).toBe(false)
+  })
+
+  it("never claims another workspace's Page", async () => {
+    tables.meta_pages.push(page('A', '1'))
+    const other = { ...(tables.meta_pages[0] as unknown as DuePage), account_id: 'B' }
+    expect(await claimPage(other, NOW, fakeDb)).toBe(false)
   })
 })
 

@@ -81,17 +81,21 @@ export async function findDuePages(
   return pages.filter((p) => connected.has(p.account_id)).slice(0, limit)
 }
 
-/** Atomically mark a Page as being reconciled; false if someone else got it. */
+/**
+ * Atomically mark a Page as being reconciled; false if someone else got it.
+ * Counts the updated rows rather than returning them: PostgREST 12 rejects
+ * `update().or().select()` with "column … does not exist".
+ */
 export async function claimPage(page: DuePage, now: Date, db: DbClient = serviceDb()): Promise<boolean> {
   const staleBefore = new Date(now.getTime() - CLAIM_STALE_MS).toISOString()
-  const { data } = await db
+  const { count, error } = await db
     .from('meta_pages')
-    .update({ leads_sync_started_at: now.toISOString() })
+    .update({ leads_sync_started_at: now.toISOString() }, { count: 'exact' })
     .eq('id', page.id)
     .eq('account_id', page.account_id)
     .or(`leads_sync_started_at.is.null,leads_sync_started_at.lt.${staleBefore}`)
-    .select('id')
-  return Array.isArray(data) && data.length > 0
+  if (error) console.warn(`[meta-leads] claim page ${page.page_id} failed: ${error.message}`)
+  return (count ?? 0) > 0
 }
 
 /** Where this run starts reading, in unix seconds. */

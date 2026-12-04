@@ -70,21 +70,26 @@ export async function claimBroadcastDelivery(
     now.getTime() - DELIVERY_LOCK_STALE_MS
   ).toISOString();
 
-  const { data, error } = await db
+  // Count the updated rows instead of returning them: PostgREST 12
+  // re-applies an `or` filter to the returned rows, so
+  // `update().or().select()` fails with "column … does not exist".
+  const { count, error } = await db
     .from('broadcasts')
-    .update({ delivery_locked_at: now.toISOString(), delivery_lease_until: null })
+    .update(
+      { delivery_locked_at: now.toISOString(), delivery_lease_until: null },
+      { count: 'exact' }
+    )
     .eq('id', broadcastId)
     .eq('account_id', accountId)
     .or(
       `and(or(delivery_locked_at.is.null,delivery_locked_at.lt.${staleCutoff}),or(delivery_lease_until.is.null,delivery_lease_until.lt.${now.toISOString()}))`
-    )
-    .select('id');
+    );
 
   if (error) {
     console.error('[broadcast-resume] claim failed:', error.message);
     return false;
   }
-  return Array.isArray(data) && data.length > 0;
+  return (count ?? 0) > 0;
 }
 
 /** Release the delivery lock. Best-effort; a stale lock self-expires. */

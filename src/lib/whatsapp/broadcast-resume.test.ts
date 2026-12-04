@@ -20,17 +20,25 @@ vi.mock('@/lib/whatsapp/encryption', () => ({
 
 interface ClaimCall {
   update: Record<string, unknown>;
+  options?: { count?: string };
   filters: Record<string, unknown>;
   or?: string;
 }
 
-function claimDb(returnedRows: unknown[], calls: ClaimCall[]): DbClient {
+/**
+ * `matched` is how many rows the conditional UPDATE hit. Like PostgREST 12,
+ * an update that combines or() with select() fails with 42703, so the
+ * claim must count rows rather than ask for them back.
+ */
+function claimDb(matched: unknown[], calls: ClaimCall[]): DbClient {
   return {
     from() {
       const call: ClaimCall = { update: {}, filters: {} };
+      let selected = false;
       const b: Record<string, unknown> = {
-        update: (row: Record<string, unknown>) => {
+        update: (row: Record<string, unknown>, options?: { count?: string }) => {
           call.update = row;
+          call.options = options;
           calls.push(call);
           return b;
         },
@@ -42,9 +50,16 @@ function claimDb(returnedRows: unknown[], calls: ClaimCall[]): DbClient {
           call.or = expr;
           return b;
         },
-        select: async () => ({ data: returnedRows, error: null }),
-        then: (resolve: (r: { error: null }) => unknown) =>
-          resolve({ error: null }),
+        select: () => {
+          selected = true;
+          return b;
+        },
+        then: (resolve: (r: unknown) => unknown) =>
+          resolve(
+            selected && call.or
+              ? { data: null, count: null, error: { code: '42703', message: 'column broadcasts.delivery_locked_at does not exist' } }
+              : { data: null, count: call.options?.count ? matched.length : null, error: null },
+          ),
       };
       return b;
     },
@@ -103,6 +118,13 @@ describe('claimBroadcastDelivery', () => {
     );
     expect(calls[0].or).toContain('delivery_lease_until.lt.2026-08-11T12:00:00.000Z');
     expect(calls[0].update.delivery_lease_until).toBeNull();
+  });
+
+  it('counts the updated rows instead of returning them (PostgREST 12 rejects update + or + select)', async () => {
+    const calls: ClaimCall[] = [];
+    const ok = await claimBroadcastDelivery(claimDb([{ id: 'bc-1' }], calls), 'acct-1', 'bc-1');
+    expect(ok).toBe(true);
+    expect(calls[0].options).toEqual({ count: 'exact' });
   });
 
   it('is scoped to the account, so another tenant cannot claim it', async () => {
