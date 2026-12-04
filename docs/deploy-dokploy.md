@@ -233,6 +233,7 @@ Environment, then redeploy.
 | Certificate errors                          | DNS not on the VPS yet, or Cloudflare proxy on                                  |
 | `[bootstrap] … skipped (password shorter…)` | Bootstrap passwords need 6+ characters                                          |
 | Saving fails with `HTTP 404 · keys (none)` or “Could not find the … column … in the schema cache” | PostgREST is using a schema from before the last migration. Restart the **postgrest** service. Deploys from this version on reload it automatically (the `migrate` log shows `asked PostgREST to reload its schema`) |
+| App log shows `column meta_… does not exist` (for example `insights_sync_started_at`) | The Meta tables were changed outside the migrations. Deploy again: migration `0014_meta_schema_repair` puts back every missing Meta column, table, policy and grant, and changes nothing on a database that is already correct |
 | No verification email                       | `SMTP_*` wrong (the app log shows the SMTP error); check spam, SPF/DKIM         |
 | Meta webhook verification fails             | Verify token must match Settings → WhatsApp; URL must be HTTPS                  |
 | `/admin` shows 404                          | You're not signed in as the `PLATFORM_ADMIN_EMAIL` account                      |
