@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { History, Loader2, Magnet, Megaphone, Plug, Search, X } from 'lucide-react'
+import { CircleAlert, History, Loader2, Magnet, Megaphone, Plug, Search, X } from 'lucide-react'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -70,6 +70,7 @@ function rangeFrom(range: Range): string | null {
  */
 export function LeadsView() {
   const t = useTranslations('Leads')
+  const tErr = useTranslations('Api.meta.errors')
   const format = useFormatter()
   const now = useNow({ updateInterval: 60_000 })
   const router = useRouter()
@@ -151,12 +152,23 @@ export function LeadsView() {
     void load()
   }, [load])
 
-  // While a backfill is running, check every 15 s.
-  const backfilling = data?.pages.some((p) => p.backfillRequestedAt) ?? false
+  // A Page whose last read from Meta failed: say why instead of spinning.
+  const syncFailure = data?.pages.find((p) => p.syncError) ?? null
+  const backfilling = data?.pages.some((p) => p.backfillRequestedAt && !p.syncError) ?? false
+
+  // Keep the list current without a reload: every 5 s during a backfill,
+  // otherwise every 20 s while the tab is visible (the server asks Meta
+  // for new leads every minute; webhooks land within seconds).
   useEffect(() => {
-    if (!backfilling) return
-    const id = setInterval(() => void load(), 15_000)
-    return () => clearInterval(id)
+    const tick = () => {
+      if (document.visibilityState === 'visible') void load()
+    }
+    const id = setInterval(tick, backfilling ? 5_000 : 20_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [backfilling, load])
 
   const loadMore = async () => {
@@ -433,6 +445,28 @@ export function LeadsView() {
           ) : null}
         </div>
       </div>
+
+      {syncFailure ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+        >
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span className="flex-1">
+            {t('syncError', {
+              page: syncFailure.name ?? syncFailure.pageId,
+              reason: tErr.has(syncFailure.syncError as never)
+                ? tErr(syncFailure.syncError as never)
+                : tErr('unknown'),
+            })}
+          </span>
+          {data?.canManage ? (
+            <Link href="/settings?tab=meta" className="font-medium underline underline-offset-2">
+              {t('syncErrorFix')}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Bulk actions */}
       {someChecked && data?.canEdit ? (

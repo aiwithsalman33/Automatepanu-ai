@@ -2485,7 +2485,7 @@
       "leadFields": {
         "title": "Lead form fields",
         "description": "Choose where each question of your lead forms is saved in the CRM.",
-        "empty": "Your forms appear here after their first lead, or within 15 minutes of picking a Page.",
+        "empty": "Your forms appear here after their first lead, or within a minute of picking a Page.",
         "questions": "{count, plural, one {# question} other {# questions}}",
         "noQuestions": "Meta didn’t return any questions for this form.",
         "targetFor": "Where to save “{question}”",
@@ -2514,7 +2514,7 @@
       "tokenLabel": "Access token",
       "tokenHint": "Best: a System User token from Meta Business Settings → Users → System users → Generate token (it doesn’t expire). A user token from Graph API Explorer works too, but expires.",
       "appSecretLabel": "App secret (optional)",
-      "appSecretHint": "From your Meta app → App settings → Basic. Needed for instant lead webhooks and when the app requires an app secret. Without it, new leads arrive within 15 minutes.",
+      "appSecretHint": "From your Meta app → App settings → Basic. Needed for instant lead webhooks and when the app requires an app secret. Without it, new leads arrive within about a minute.",
       "appSecretSaved": "Saved. Leave empty to remove it, or paste a new one.",
       "updateToken": "Save token",
       "updateTitle": "Update the access token",
@@ -2523,7 +2523,7 @@
       "copied": "Copied.",
       "webhookTitle": "Instant leads (webhook)",
       "webhookBody": "In your Meta app → Webhooks → Page, use this callback URL and verify token, then subscribe to the leadgen field. Leads then arrive in seconds.",
-      "webhookNeedsSecret": "New leads are checked every 15 minutes. For instant leads, update the token and add your app secret: a callback URL and verify token appear here.",
+      "webhookNeedsSecret": "New leads are checked every minute. For instant leads, update the token and add your app secret: a callback URL and verify token appear here.",
       "webhookUrl": "Callback URL",
       "webhookVerifyToken": "Verify token",
       "webhookSteps": "Use the same Meta app that issued the token. Meta checks the URL once when you save; leads from your selected Pages then come straight here."
@@ -3881,6 +3881,8 @@
       "allAutoMessages": "Any auto-message"
     },
     "lastChecked": "Checked with Meta {time}",
+    "syncError": "Couldn’t read leads from {page}: {reason}",
+    "syncErrorFix": "Open Meta settings",
     "backfill": {
       "action": "Backfill last 90 days",
       "started": "Backfill started. Older leads appear over the next few minutes.",
