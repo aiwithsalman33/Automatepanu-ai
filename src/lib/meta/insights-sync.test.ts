@@ -14,6 +14,7 @@ vi.mock('./insights', async (importActual) => ({
 
 import {
   addDays,
+  claimAdAccount,
   dateIn,
   findDueAdAccounts,
   markAccountDue,
@@ -213,6 +214,28 @@ describe('storeInsights', () => {
     tables.meta_insights_daily.push(cached('A', 'old', '2026-12-02'))
     await storeInsights({ accountId: 'A', adAccountId: 'act_1', range, complete: false, rows: [] })
     expect(tables.meta_insights_daily).toHaveLength(1)
+  })
+})
+
+describe('claimAdAccount', () => {
+  it('takes a free or abandoned row once, never one another tick holds', async () => {
+    tables.meta_ad_accounts.push(
+      adAccount('A', 'act_1'),
+      adAccount('A', 'act_2', { insights_sync_started_at: hoursAgo(1) }),
+      adAccount('A', 'act_3', { insights_sync_started_at: hoursAgo(0.05) }),
+    )
+    const [free, abandoned, held] = tables.meta_ad_accounts as unknown as DueAdAccount[]
+    expect(await claimAdAccount(free, NOW, fakeDb)).toBe(true)
+    expect(await claimAdAccount(free, NOW, fakeDb)).toBe(false) // a second tick loses
+    expect(await claimAdAccount(abandoned, NOW, fakeDb)).toBe(true)
+    expect(await claimAdAccount(held, NOW, fakeDb)).toBe(false)
+    expect(tables.meta_ad_accounts[0].insights_sync_started_at).toBe(NOW.toISOString())
+  })
+
+  it("never claims another workspace's row", async () => {
+    tables.meta_ad_accounts.push(adAccount('A', 'act_1'))
+    const row = { ...(tables.meta_ad_accounts[0] as unknown as DueAdAccount), account_id: 'B' }
+    expect(await claimAdAccount(row, NOW, fakeDb)).toBe(false)
   })
 })
 

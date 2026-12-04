@@ -108,6 +108,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
     let returning = false
     let ignoreDuplicates = false
     let counting: { head: boolean } | null = null
+    let usedOr = false
 
     const rows = () => (tables[table] ??= [])
     const matching = () => rows().filter((r) => filters.every((f) => f(r)))
@@ -144,6 +145,12 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
         return { data: null, error: null }
       }
       if (op === 'update') {
+        // PostgREST 12 re-applies an or() filter to the rows an update
+        // returns, which carry only the selected columns, so the real
+        // server answers 42703. Fail the same way here.
+        if (usedOr && returning) {
+          return { data: null, error: { code: '42703', message: `column ${table}.<or filter> does not exist (update + or + select)` } }
+        }
         const targets = matching()
         const before = targets.map((r) => ({ ...r }))
         targets.forEach((r) => Object.assign(r, patch))
@@ -152,6 +159,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
           targets.forEach((r, i) => Object.assign(r, before[i]))
           return { data: null, error: err }
         }
+        if (counting) return { data: returning ? targets : null, count: targets.length, error: null } as { data: unknown; error: unknown }
         return { data: returning ? targets : null, error: null }
       }
       if (op === 'insert') {
@@ -192,8 +200,8 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
       ilike: (k: string, pattern: string) => (filters.push((r) => r[k] != null && likeToRegex(pattern).test(String(r[k]))), b),
       is: (k: string, v: unknown) => (filters.push((r) => (v === null ? r[k] == null : r[k] === v)), b),
       not: (k: string, o: string, v: unknown) => (filters.push((r) => (o === 'is' && v === null ? r[k] != null : r[k] !== v)), b),
-      or: (expr: string) => (filters.push(parseOr(expr)), b),
-      update: (p: Row) => ((op = 'update'), (patch = p), b),
+      or: (expr: string) => ((usedOr = true), filters.push(parseOr(expr)), b),
+      update: (p: Row, o?: { count?: string }) => ((op = 'update'), (patch = p), o?.count ? (counting = { head: false }) : null, b),
       delete: () => ((op = 'delete'), b),
       insert: (r: Row | Row[]) => ((op = 'insert'), (inserted = Array.isArray(r) ? r : [r]), b),
       upsert: (r: Row | Row[], o: { onConflict: string; ignoreDuplicates?: boolean }) => (
