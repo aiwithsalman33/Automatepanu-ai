@@ -121,6 +121,12 @@ export function describeDbError(error: unknown, status?: number): string {
   if (parts.length <= 1 && typeof error === 'object' && error !== null) {
     parts.push(`keys ${Object.keys(error).join(',') || '(none)'}`)
   }
+  // PostgREST answers a write to a table missing from its schema cache with
+  // a bare `404 {}`: the table exists (reads work) but PostgREST was never
+  // reloaded after the migration that created it.
+  if (status === 404 && typeof error === 'object' && error !== null && Object.keys(error).length === 0) {
+    parts.push('PostgREST does not know this table yet: restart the postgrest service (or run the migrations again) so it reloads its schema')
+  }
   return parts.join(' · ') || 'unknown error'
 }
 
