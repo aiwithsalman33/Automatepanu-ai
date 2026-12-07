@@ -434,8 +434,11 @@ html[data-theme="violet"],
   }
 }
 /* =====================================================================
-   Marketing site (src/app/(marketing)) — dark: near-black surfaces, zinc
-   greys, the indigo accent and one brand gradient for display type.
+   Marketing site (src/app/(marketing)) — dark by default (near-black
+   surfaces, zinc greys, the indigo accent, one brand gradient for display
+   type), with a light theme the visitor can switch to. The choice is
+   data-mk-theme="light" on <html>, set by the boot script in layout.tsx
+   from localStorage before first paint (see <ThemeToggle> in the navbar).
    Scoped to .mk so the CRM app's themes are untouched.
    ===================================================================== */
 @theme inline {
@@ -454,6 +457,11 @@ html[data-theme="violet"],
   --color-mk-surface: var(--mk-surface);
   --color-mk-surface-2: var(--mk-surface-2);
   --color-mk-link: var(--mk-link);
+  --color-mk-chat-bg: var(--mk-chat-bg);
+  --color-mk-chat-in: var(--mk-chat-in);
+  --color-mk-chat-out: var(--mk-chat-out);
+  --color-mk-chat-text: var(--mk-chat-text);
+  --color-mk-chat-tick: var(--mk-chat-tick);
   --color-mk-wa: var(--mk-wa);
   --color-mk-success: var(--mk-success);
   --color-mk-warn: var(--mk-warn);
@@ -487,6 +495,12 @@ html[data-theme="violet"],
   --mk-success: #4ade80;
   --mk-warn: #fbbf24;
   --mk-error: #f87171;
+  /* WhatsApp-style chat mock-ups (dark chat colours). */
+  --mk-chat-bg: #0b141a;
+  --mk-chat-in: #202c33;
+  --mk-chat-out: #005c4b;
+  --mk-chat-text: #e9edef;
+  --mk-chat-tick: #53bdeb;
   --mk-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   --mk-shadow-lg: 0 24px 64px -24px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.04);
 
@@ -497,11 +511,72 @@ html[data-theme="violet"],
   line-height: 1.6;
 }
 
+/* ---- Marketing light theme ---- */
+html[data-mk-theme="light"] .mk {
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-2: #fafafa;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #b91c1c;
+  --border: #e4e4e7;
+  --input: #84848d;
+  --status-good: #15803d;
+  --status-warning: #b45309;
+  --status-serious: #c2410c;
+  --status-critical: #b91c1c;
+  --surface-ring: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --elev-pop: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+
+  --mk-bg: #ffffff;
+  --mk-bg-alt: #fafafa;
+  --mk-bg-alt2: #f4f4f5;
+  --mk-surface: #ffffff;
+  --mk-surface-2: #f4f4f5;
+  --mk-primary: #4f46e5;
+  --mk-primary-hover: #4338ca;
+  /* #4f46e5 on white = 6.3:1 */
+  --mk-link: #4f46e5;
+  --mk-soft: #eef2ff;
+  --mk-soft2: #e0e7ff;
+  --mk-heading: #09090b;
+  /* #3f3f46 on white = 10.4:1; #52525b = 7.7:1 */
+  --mk-body: #3f3f46;
+  --mk-muted: #52525b;
+  --mk-border: #e4e4e7;
+  --mk-border-strong: #d4d4d8;
+  --mk-success: #15803d;
+  --mk-warn: #b45309;
+  --mk-error: #b91c1c;
+  --mk-chat-bg: #efeae2;
+  --mk-chat-in: #ffffff;
+  --mk-chat-out: #d9fdd3;
+  --mk-chat-text: #111b21;
+  --mk-chat-tick: #027eb5;
+  --mk-shadow: 0 1px 2px rgb(9 9 11 / 0.04), 0 4px 16px -8px rgb(9 9 11 / 0.08);
+  --mk-shadow-lg: 0 1px 3px rgb(9 9 11 / 0.06), 0 16px 40px -16px rgb(9 9 11 / 0.16);
+
+  color-scheme: light;
+}
+
 /* Page background behind the marketing wrapper (overscroll etc.). */
 html:has(.mk),
 body:has(.mk) {
   background: #09090b;
   color-scheme: dark;
+}
+html[data-mk-theme="light"]:has(.mk),
+html[data-mk-theme="light"]:has(.mk) body {
+  background: #ffffff;
+  color-scheme: light;
 }
 
 .mk :focus-visible {
@@ -531,6 +606,10 @@ body:has(.mk) {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+/* Deeper stops on white, so the phrase keeps its contrast. */
+html[data-mk-theme="light"] .mk-gradient-text {
+  background-image: linear-gradient(90deg, #4f46e5 0%, #9333ea 55%, #2563eb 100%);
 }
 
 /* Mono label above section titles ("eyebrow"). */
@@ -563,6 +642,17 @@ body:has(.mk) {
     radial-gradient(45% 45% at 5% 95%, rgb(37 211 102 / 0.08), transparent 70%),
     var(--mk-bg);
 }
+html[data-mk-theme="light"] .mk-hero-wash {
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgb(99 102 241 / 0.1), transparent 70%),
+    radial-gradient(45% 45% at 5% 95%, rgb(37 211 102 / 0.06), transparent 70%),
+    var(--mk-bg);
+}
+
+/* The marketing logo renders both inks; the theme picks one. */
+.mk-ink-dark { display: none; }
+html[data-mk-theme="light"] .mk-ink-light { display: none; }
+html[data-mk-theme="light"] .mk-ink-dark { display: block; }
 
 /* Scroll reveal (progressive enhancement, see <Reveal>): visible by
    default; JS hides only below-the-fold elements, then shows them. */

@@ -12,6 +12,7 @@ import {
 } from '@/content/marketing/nav';
 import { TOOLS, toolHref } from '@/content/marketing/tools';
 import { Logo } from './logo';
+import { ThemeToggle } from './theme-toggle';
 import { appUrl, mkButtonClass } from './primitives';
 
 type MenuId = 'product' | 'solutions' | 'resources' | 'tools';
@@ -194,6 +195,7 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           <a href={appUrl('/login')} className={mkButtonClass('ghost', 'sm')}>
             {t('nav.signIn')}
           </a>
@@ -206,9 +208,10 @@ export function Navbar() {
         </div>
 
         {/* Mobile */}
+        <ThemeToggle className="ml-auto lg:hidden" />
         <button
           type="button"
-          className="text-mk-heading hover:bg-mk-soft ml-auto inline-flex h-10 w-10 items-center justify-center rounded-full lg:hidden"
+          className="text-mk-heading hover:bg-mk-soft inline-flex h-10 w-10 items-center justify-center rounded-full lg:hidden"
           aria-expanded={drawer}
           aria-controls="mk-drawer"
           aria-label={drawer ? t('nav.closeMenu') : t('nav.openMenu')}

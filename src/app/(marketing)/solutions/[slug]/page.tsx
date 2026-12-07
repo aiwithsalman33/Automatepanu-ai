@@ -94,7 +94,7 @@ export default async function SolutionPage({
               key={p.title}
               className="border-mk-border rounded-xl border bg-mk-surface p-6"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-red-500/10 text-red-400">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-mk-error/10 text-mk-error">
                 <X aria-hidden className="h-4 w-4" />
               </span>
               <h3 className="mt-4 font-semibold">{p.title}</h3>

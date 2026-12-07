@@ -3685,6 +3685,10 @@
       "rights": "All rights reserved.",
       "status": "Status",
       "disclaimer": "WhatsApp is a trademark of WhatsApp LLC. Ax Chat is not affiliated with or endorsed by Meta."
+    },
+    "theme": {
+      "toLight": "Mudar para o tema claro",
+      "toDark": "Mudar para o tema escuro"
     }
   },
   "Shell": {
