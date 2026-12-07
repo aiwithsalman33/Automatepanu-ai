@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { BrandMark } from "@/components/brand-logo";
+import { brand } from "@/config/brand";
 import { cn } from "@/lib/utils";
-import { PRIMARY_NAV, SETTINGS_NAV, isActive, type NavEntry } from "./nav-config";
+import { NAV_GROUPS, PRIMARY_NAV, SETTINGS_NAV, isActive, type NavEntry } from "./nav-config";
 import { ProfileMenu } from "./profile-menu";
 
-function RailLink({ entry, pathname, badge }: { entry: NavEntry; pathname: string; badge?: number }) {
+function SidebarLink({ entry, pathname, badge }: { entry: NavEntry; pathname: string; badge?: number }) {
   const t = useTranslations("Shell");
   const active = isActive(entry.href, pathname);
   const Icon = entry.icon;
@@ -18,84 +19,85 @@ function RailLink({ entry, pathname, badge }: { entry: NavEntry; pathname: strin
       href={entry.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex w-full flex-col items-center gap-1 rounded-2xl py-2 text-center transition-colors [@media(max-height:800px)]:gap-0.5 [@media(max-height:800px)]:py-1",
-        active ? "bg-primary-soft" : "hover:bg-muted"
+        "group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm transition-colors",
+        active
+          ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+          : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground"
       )}
     >
-      <span
-        className={cn(
-          "relative flex h-7 w-10 items-center justify-center [@media(max-height:800px)]:h-6",
-          active ? "text-primary-soft-foreground" : "text-muted-foreground group-hover:text-foreground"
-        )}
-      >
-        <Icon className="size-5" aria-hidden />
-        {badge ? (
+      <Icon
+        className={cn("size-4 shrink-0", active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}
+        aria-hidden
+      />
+      <span className="min-w-0 flex-1 truncate">{t(`title.${entry.title}`)}</span>
+      {badge ? (
+        <>
           <span
             aria-hidden
-            className="absolute -top-1 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground ring-2 ring-background"
+            className="min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] leading-5 font-semibold text-primary-foreground tabular-nums"
           >
             {badge > 99 ? "99+" : badge}
           </span>
-        ) : null}
-      </span>
-      <span
-        className={cn(
-          // px-0.5 (not px-1): leaves 67px for the label, enough for the
-          // longest translations in Google Sans ("Automatizar" 64px,
-          // Korean "브로드캐스트" 66px at 11px semibold).
-          "max-w-full truncate px-0.5 text-[11px] leading-tight",
-          active ? "font-semibold text-primary-soft-foreground" : "font-medium text-muted-foreground group-hover:text-foreground"
-        )}
-      >
-        {t(`nav.${entry.nav}`)}
-      </span>
-      {badge ? <span className="sr-only">{t("unreadChats", { count: badge })}</span> : null}
+          <span className="sr-only">{t("unreadChats", { count: badge })}</span>
+        </>
+      ) : null}
     </Link>
   );
 }
 
 /**
- * Desktop navigation (lg+): a slim 88px rail. Logo mark, the nine
- * sections with their labels under the icons, then Settings and the
- * profile menu at the bottom. The active section is a soft purple
- * tile around icon and label (docs/design/inbox.png). Hidden below lg, where the bottom tab bar takes over.
- * On short screens (≤800px tall, e.g. a 1366×768 laptop) the items
- * tighten so all nine still fit without scrolling.
+ * Desktop navigation (lg+): a 240px sidebar. Product name, the sections
+ * grouped (CRM, Marketing, Automation) under small labels, then Settings
+ * and the account menu at the bottom. The active section is a neutral
+ * fill, not a colour. Hidden below lg, where the bottom tab bar takes
+ * over. The list scrolls on very short screens.
  * `unread` (chats) comes from the shell, which subscribes once.
  */
 export function Rail({ unread }: { unread: number }) {
   const t = useTranslations("Shell");
   const pathname = usePathname();
+  const top = PRIMARY_NAV.filter((e) => !e.group);
+
+  const renderEntry = (entry: NavEntry) => (
+    <li key={entry.href}>
+      <SidebarLink entry={entry} pathname={pathname} badge={entry.href === "/inbox" ? unread : undefined} />
+    </li>
+  );
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-(--rail-w) flex-col items-center border-r border-sidebar-border bg-sidebar py-3 lg:flex [@media(max-height:800px)]:py-2">
-      <Link
-        href="/dashboard"
-        aria-label={t("homeLink")}
-        className="mb-2 flex size-12 shrink-0 items-center justify-center rounded-xl hover:bg-muted [@media(max-height:800px)]:mb-1 [@media(max-height:800px)]:size-10"
-      >
-        <BrandMark className="size-9" />
-      </Link>
-      <nav aria-label={t("primaryNav")} className="flex min-h-0 w-full flex-1 flex-col">
-        <ul className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-2 py-1">
-          {PRIMARY_NAV.map((entry) => (
-            <li key={entry.href} className="w-full">
-              <RailLink
-                entry={entry}
-                pathname={pathname}
-                badge={entry.href === "/inbox" ? unread : undefined}
-              />
-            </li>
-          ))}
-        </ul>
-        <ul className="flex w-full flex-col items-center gap-1 border-t border-sidebar-border px-2 pt-2">
-          <li className="w-full">
-            <RailLink entry={SETTINGS_NAV} pathname={pathname} />
-          </li>
-          <li>
-            <ProfileMenu />
-          </li>
-        </ul>
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-(--rail-w) flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+      <div className="flex h-(--topbar-h) shrink-0 items-center px-4">
+        <Link
+          href="/dashboard"
+          aria-label={t("homeLink")}
+          className="-mx-1 flex items-center gap-2 rounded-md px-1 py-1 text-foreground"
+        >
+          <BrandMark className="size-6" />
+          <span className="text-[15px] font-semibold tracking-tight">{brand.shortName}</span>
+        </Link>
+      </div>
+      <nav aria-label={t("primaryNav")} className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+          <ul className="space-y-0.5">{top.map(renderEntry)}</ul>
+          {NAV_GROUPS.map((group) => {
+            const entries = PRIMARY_NAV.filter((e) => e.group === group);
+            const labelId = `nav-group-${group}`;
+            return (
+              <div key={group} className="mt-5">
+                <p id={labelId} className="mb-1 px-2 text-xs font-medium text-muted-foreground">
+                  {t(`navGroup.${group}`)}
+                </p>
+                <ul aria-labelledby={labelId} className="space-y-0.5">
+                  {entries.map(renderEntry)}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <div className="space-y-1 border-t border-sidebar-border p-3">
+          <ul>{renderEntry(SETTINGS_NAV)}</ul>
+          <ProfileMenu />
+        </div>
       </nav>
     </aside>
   );

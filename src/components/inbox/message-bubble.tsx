@@ -15,7 +15,7 @@ import {
   MapPin,
   LayoutTemplate,
   CornerDownLeft,
-  Sparkles,
+  Bot,
   Reply,
   ExternalLink,
   Phone,
@@ -432,7 +432,7 @@ export function MessageBubble({
               className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary-foreground"
               title={t("aiBadgeTitle")}
             >
-              <Sparkles className="h-2.5 w-2.5" />
+              <Bot className="h-2.5 w-2.5" />
               {t("aiBadge")}
             </span>
           )}

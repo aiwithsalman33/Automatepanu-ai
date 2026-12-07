@@ -30,7 +30,6 @@ import {
   Send,
   ShieldCheck,
   ShoppingCart,
-  Sparkles,
   Tag,
   Users,
   Webhook,
@@ -60,7 +59,6 @@ export const ICONS: Record<IconName, LucideIcon> = {
   file: FileText,
   filter: Filter,
   bot: Bot,
-  sparkles: Sparkles,
   book: BookOpen,
   shield: ShieldCheck,
   key: KeyRound,
@@ -130,24 +128,21 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="bg-mk-bg relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 left-1/2 h-[460px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,#ede9fe,transparent)]" />
-      </div>
+    <section className="bg-mk-bg border-mk-border border-b">
       <Container
         className={cn(
-          'relative grid items-center gap-12 pt-10 pb-16 sm:pt-12 lg:pb-20',
+          'grid items-center gap-12 pt-10 pb-16 sm:pt-12 lg:pb-20',
           visual && 'lg:grid-cols-[1.05fr_1fr]'
         )}
       >
         <div className={cn(!visual && 'max-w-3xl')}>
           <Breadcrumbs items={crumbs} />
           {eyebrow && (
-            <p className="text-mk-primary-hover mt-6 text-sm font-semibold tracking-wider uppercase">
+            <p className="text-mk-primary mt-6 text-sm font-medium">
               {eyebrow}
             </p>
           )}
-          <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{title}</h1>
+          <h1 className="mt-3 text-4xl sm:text-5xl">{title}</h1>
           {subtitle && (
             <p className="text-mk-body mt-5 max-w-2xl text-lg">{subtitle}</p>
           )}
@@ -177,7 +172,7 @@ export function PageVisual({ visual }: { visual: Visual }) {
   if (visual.kind === 'api') return <ApiVisual />;
   if (visual.kind === 'contacts') return <WorkspaceVisual />;
   return (
-    <div className="border-mk-border shadow-mk-lg rounded-3xl border bg-white p-6">
+    <div className="border-mk-border shadow-mk-lg rounded-xl border bg-white p-6">
       <div className="bg-mk-bg-alt2 rounded-2xl p-6 [&_*]:max-w-full">
         <div className="mx-auto max-w-sm origin-top scale-110 py-6">
           <MiniMock kind={visual.kind} />
@@ -206,12 +201,12 @@ export function PointGrid({
         return (
           <div
             key={p.title}
-            className="mk-lift border-mk-border shadow-mk rounded-2xl border bg-white p-6"
+            className="mk-lift border-mk-border rounded-xl border bg-white p-6"
           >
-            <span className="bg-mk-soft text-mk-primary-hover inline-flex h-11 w-11 items-center justify-center rounded-xl">
-              <Icon aria-hidden className="h-5 w-5" />
+            <span className="border-mk-border text-mk-heading inline-flex h-9 w-9 items-center justify-center rounded-lg border">
+              <Icon aria-hidden className="h-4 w-4" />
             </span>
-            <h3 className="mt-4 text-lg font-bold">{p.title}</h3>
+            <h3 className="mt-4 text-lg font-semibold">{p.title}</h3>
             <p className="text-mk-body mt-2 text-sm">{p.desc}</p>
           </div>
         );
@@ -227,12 +222,12 @@ export function Steps({ steps }: { steps: Step[] }) {
       {steps.map((s, i) => (
         <li
           key={s.title}
-          className="border-mk-border relative rounded-2xl border bg-white p-6"
+          className="border-mk-border relative rounded-xl border bg-white p-6"
         >
-          <span className="bg-mk-primary inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white">
+          <span className="border-mk-border text-mk-heading inline-flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-semibold tabular-nums">
             {i + 1}
           </span>
-          <h3 className="mt-4 font-bold">{s.title}</h3>
+          <h3 className="mt-4 font-semibold">{s.title}</h3>
           <p className="text-mk-body mt-2 text-sm">{s.desc}</p>
         </li>
       ))}
@@ -252,9 +247,9 @@ export function LinkCards({
         <Link
           key={it.href}
           href={it.href}
-          className="mk-lift group border-mk-border shadow-mk rounded-2xl border bg-white p-6"
+          className="mk-lift group border-mk-border rounded-xl border bg-white p-6"
         >
-          <h3 className="group-hover:text-mk-primary-hover font-bold">
+          <h3 className="group-hover:text-mk-primary-hover font-semibold">
             {it.title}
           </h3>
           <p className="text-mk-body mt-2 text-sm">{it.desc}</p>
@@ -270,7 +265,7 @@ export function LinkCards({
 /** Long-form text page body (legal, docs). */
 export function Prose({ children }: { children: ReactNode }) {
   return (
-    <div className="text-mk-body [&_a]:text-mk-primary-hover [&_h2]:text-mk-heading [&_h3]:text-mk-heading max-w-3xl space-y-4 text-base leading-7 [&_a]:font-medium [&_a]:underline [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_strong]:text-mk-heading [&_ul]:list-disc [&_ul]:space-y-2">
+    <div className="text-mk-body [&_a]:text-mk-primary-hover [&_h2]:text-mk-heading [&_h3]:text-mk-heading max-w-3xl space-y-4 text-base leading-7 [&_a]:font-medium [&_a]:underline [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_strong]:text-mk-heading [&_ul]:list-disc [&_ul]:space-y-2">
       {children}
     </div>
   );

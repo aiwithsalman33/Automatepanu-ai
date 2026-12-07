@@ -49,7 +49,7 @@ export function ChatWidget() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <ToolPanel>
-        <h2 className="text-xl font-bold">Customise your button</h2>
+        <h2 className="text-xl font-semibold">Customise your button</h2>
         <div className="mt-5 space-y-5">
           <PhoneInput
             idPrefix="cw"
@@ -125,9 +125,9 @@ export function ChatWidget() {
 
       <div className="min-w-0 space-y-6">
         <ToolPanel className="bg-mk-bg-alt2">
-          <h2 className="text-xl font-bold">Live preview</h2>
+          <h2 className="text-xl font-semibold">Live preview</h2>
           <div
-            className="border-mk-border relative mt-4 h-80 overflow-hidden rounded-2xl border bg-white"
+            className="border-mk-border relative mt-4 h-80 overflow-hidden rounded-xl border bg-white"
             aria-label="Widget preview"
           >
             <div className="space-y-2 p-5" aria-hidden>
@@ -175,7 +175,7 @@ export function ChatWidget() {
 
         <ToolPanel>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">Embed code</h2>
+            <h2 className="text-xl font-semibold">Embed code</h2>
             <CopyButton value={snippet} label="Copy code" disabled={!snippet} />
           </div>
           {snippet ? (

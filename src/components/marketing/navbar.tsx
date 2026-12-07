@@ -156,7 +156,7 @@ export function Navbar() {
               {open === m.id && (
                 <div
                   id={`mk-menu-${m.id}`}
-                  className="border-mk-border shadow-mk-lg absolute top-full left-0 mt-2 w-[22rem] rounded-2xl border bg-white p-2"
+                  className="border-mk-border shadow-mk-lg absolute top-full left-0 mt-2 w-[22rem] rounded-xl border bg-white p-2"
                 >
                   <ul>
                     {m.items.map((item) => (

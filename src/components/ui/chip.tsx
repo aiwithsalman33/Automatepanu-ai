@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 
 const base =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border text-sm font-medium whitespace-nowrap transition-colors pointer-coarse:h-10 [&_svg]:size-3.5 [&_svg]:shrink-0"
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border text-sm font-medium whitespace-nowrap transition-colors pointer-coarse:h-10 [&_svg]:size-3.5 [&_svg]:shrink-0"
 
 /**
  * Chip — a compact pill.

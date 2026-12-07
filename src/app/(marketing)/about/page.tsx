@@ -48,7 +48,7 @@ export default function AboutPage() {
               desc: 'Bring your own AI key and pay the provider directly. Your WhatsApp number always stays yours.',
             },
             {
-              icon: 'sparkles',
+              icon: 'zap',
               title: 'Simple first',
               desc: 'Powerful automations and flows, without code and without a week of setup.',
             },

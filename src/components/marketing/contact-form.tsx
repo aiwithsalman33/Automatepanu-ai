@@ -49,9 +49,9 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
 
   if (sentLink) {
     return (
-      <div className="border-mk-border shadow-mk rounded-3xl border bg-white p-8 text-center">
+      <div className="border-mk-border rounded-xl border bg-white p-8 text-center">
         <CheckCircle2 aria-hidden className="text-mk-primary mx-auto h-12 w-12" />
-        <h2 className="mt-4 text-2xl font-bold">Almost done!</h2>
+        <h2 className="mt-4 text-2xl font-semibold">Almost done!</h2>
         <p className="text-mk-body mt-2">
           Your message is ready in WhatsApp. Just press <strong>Send</strong>{' '}
           there and we’ll reply on WhatsApp, usually within one business day.
@@ -78,7 +78,7 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="border-mk-border shadow-mk space-y-5 rounded-3xl border bg-white p-6 sm:p-8"
+      className="border-mk-border space-y-5 rounded-xl border bg-white p-6 sm:p-8"
       noValidate={false}
     >
       <div

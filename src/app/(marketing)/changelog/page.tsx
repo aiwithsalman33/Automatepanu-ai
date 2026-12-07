@@ -43,7 +43,7 @@ export default function ChangelogPage() {
                     })}
                   </time>
                 </div>
-                <h2 className="mt-2 text-xl font-bold">{e.title}</h2>
+                <h2 className="mt-2 text-xl font-semibold">{e.title}</h2>
                 <p className="text-mk-body mt-1">{e.summary}</p>
               </li>
             ))}

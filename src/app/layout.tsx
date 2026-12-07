@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Google_Sans, Google_Sans_Code } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
@@ -16,33 +16,26 @@ import {
   APP_SURFACE_PREFIXES,
 } from "@/lib/themes";
 
-// Google Sans is the one font for the whole product: marketing site,
-// auth, user panel and admin. Self-hosted by next/font at build time, so
-// nothing is requested from Google at runtime. It is a variable font with
-// a weight axis of 400–700 only: keep UI weights inside that range
-// (no font-light / font-extrabold) or the browser fakes them.
-//
-// adjustFontFallback is off because next/font ships no fallback metrics
-// for Google Sans (the build warns "Failed to find font override values"),
-// so it could not size-match a fallback anyway. The explicit system stack
-// below is what shows for the moment before the preloaded file arrives.
-const googleSans = Google_Sans({
+// Inter is the one font for the whole product: marketing site, auth,
+// user panel and admin. A neutral, screen-first grotesque built for UI
+// text at small sizes, with tabular figures for numbers in tables and
+// charts. Self-hosted by next/font at build time, so nothing is
+// requested from Google at runtime. Variable weight axis (100–900); the
+// UI sticks to 400–700.
+const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
   display: "swap",
-  adjustFontFallback: false,
   fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
 });
 
-// Matching monospace for code, IDs and tokens (`font-mono`). preload:
-// false: few pages use it, and the browser only fetches it where the CSS
-// actually applies it.
-const googleSansCode = Google_Sans_Code({
+// Monospace for code, IDs and tokens (`font-mono`). preload: false: few
+// pages use it, and the browser only fetches it where the CSS applies it.
+const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
   display: "swap",
   preload: false,
-  adjustFontFallback: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
 });
 
@@ -108,7 +101,7 @@ const THEME_BOOT_SCRIPT = `
     d.dataset.theme = ${JSON.stringify(DEFAULT_THEME)};
     d.dataset.mode = ${JSON.stringify(DEFAULT_MODE)};
   }
-  // User panel routes render the "app" token set (light purple).
+  // User panel routes render the "app" token set.
   var p = location.pathname;
   var APP = ${JSON.stringify(APP_SURFACE_PREFIXES)};
   for (var i = 0; i < APP.length; i++) {
@@ -129,7 +122,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${googleSans.variable} ${googleSansCode.variable} h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally

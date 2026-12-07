@@ -25,10 +25,10 @@ function useShortcutLabel() {
 }
 
 /**
- * The 64px top bar: page title, global search (button + Ctrl/⌘K
+ * The 56px top bar: page title, global search (button + Ctrl/⌘K
  * palette), WhatsApp number switcher (only with 2+ numbers), the
- * notifications bell and "+ New". Below lg it collapses to 56px: logo
- * mark, title, and icon-only search / bell / new.
+ * notifications bell and "+ New". Below lg: logo mark, title, and
+ * icon-only search / bell / new.
  */
 export function Topbar({ unreadNotifications }: { unreadNotifications: number }) {
   const t = useTranslations("Shell");
@@ -38,15 +38,15 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
   const entry = entryFor(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur supports-backdrop-filter:bg-card/85 sm:px-6 lg:h-(--topbar-h) lg:gap-3">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-4 sm:px-6 lg:h-(--topbar-h) lg:gap-3 lg:px-8">
       <Link
         href="/dashboard"
         aria-label={t("homeLink")}
-        className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-xl lg:hidden"
+        className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-md lg:hidden"
       >
-        <BrandMark className="size-8" />
+        <BrandMark className="size-7" />
       </Link>
-      <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-foreground md:w-40 md:flex-none lg:text-xl">
+      <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-foreground md:w-40 md:flex-none">
         {entry ? t(`title.${entry.title}`) : ""}
       </h1>
 
@@ -55,11 +55,11 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
         onClick={() => setPaletteOpen(true)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        className="hidden h-11 w-full max-w-md items-center gap-2 rounded-xl border border-border bg-card-2 px-3.5 text-sm text-muted-foreground transition-colors hover:border-input hover:text-foreground md:flex"
+        className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-md border border-border bg-card-2 px-3 text-sm text-muted-foreground transition-colors hover:border-input hover:text-foreground md:flex"
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="flex-1 truncate text-left">{t("search.placeholderShort")}</span>
-        <kbd className="rounded-md border border-border bg-background px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground">
+        <kbd className="rounded border border-border bg-background px-1.5 py-px font-sans text-[11px] font-medium text-muted-foreground">
           {shortcut}
         </kbd>
       </button>

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Sparkles } from 'lucide-react'
+import { Bot } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -106,7 +106,7 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                     <div className="flex items-center gap-2">
                       <Avatar size="sm">
                         <AvatarFallback className="bg-primary-soft text-primary">
-                          <Sparkles className="size-3" />
+                          <Bot className="size-3" />
                         </AvatarFallback>
                       </Avatar>
                       {t('ai')}

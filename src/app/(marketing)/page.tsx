@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ArrowRight, Check } from 'lucide-react';
 import { brand, marketingOrigin } from '@/config/brand';
-import { CHANGELOG } from '@/content/marketing/changelog';
 import { LOGOS } from '@/content/marketing/logos';
 import { TOOLS, toolHref } from '@/content/marketing/tools';
 import {
@@ -11,7 +10,6 @@ import {
   FaqAccordion,
   FeatureCard,
   LogoMarquee,
-  StatTile,
   ToolCard,
 } from '@/components/marketing/cards';
 import { Reveal, UseCaseTabs } from '@/components/marketing/interactive';
@@ -69,7 +67,6 @@ const FAQ_KEYS = [
   'api',
   'languages',
 ] as const;
-const STAT_KEYS = ['api', 'roles', 'providers', 'languages'] as const;
 
 export default async function HomePage() {
   const t = await getTranslations('Marketing');
@@ -87,9 +84,6 @@ export default async function HomePage() {
         'aiDraft',
         'assignedTo',
         'windowLeft',
-        'cardDeal',
-        'cardBroadcast',
-        'cardFlow',
       ] as const
     ).map((k) => [k, t(`hero.mock.${k}`)])
   ) as unknown as HeroMockLabels;
@@ -131,26 +125,19 @@ export default async function HomePage() {
         }}
       />
 
-      {/* 1 + 3. Announcement + hero (no Reveal above the fold: LCP) */}
-      <section className="bg-mk-bg relative overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,#ede9fe,transparent)]" />
-          <div className="absolute top-40 right-[-10%] h-[380px] w-[380px] rounded-full bg-[radial-gradient(closest-side,#f3e8ff,transparent)]" />
-        </div>
-        <Container className="relative grid items-center gap-14 pt-12 pb-20 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-28">
+      {/* Announcement + hero (no Reveal above the fold: LCP) */}
+      <section className="bg-mk-bg">
+        <Container className="grid items-center gap-14 pt-12 pb-20 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:pb-28">
           <div>
             <Link
               href="/changelog"
-              className="border-mk-soft2 text-mk-heading hover:border-mk-primary inline-flex items-center gap-2 rounded-full border bg-white py-1 pr-3 pl-1 text-sm shadow-sm"
+              className="border-mk-border text-mk-heading inline-flex items-center gap-2 rounded-lg border bg-white py-1 pr-3 pl-1 text-sm hover:border-zinc-300"
             >
               <Badge tone="solid">{t('announcement.label')}</Badge>
               <span className="font-medium">{t('announcement.text')}</span>
-              <ArrowRight aria-hidden className="text-mk-primary h-4 w-4" />
+              <ArrowRight aria-hidden className="text-mk-muted h-4 w-4" />
             </Link>
-            <p className="text-mk-primary-hover mt-6 text-sm font-semibold tracking-wider uppercase">
-              {t('hero.eyebrow')}
-            </p>
-            <h1 className="mt-3 text-4xl font-bold sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="mt-6 text-4xl sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
               {t('hero.title')}
             </h1>
             <p className="text-mk-body mt-5 max-w-xl text-lg">
@@ -168,7 +155,7 @@ export default async function HomePage() {
             <ul className="text-mk-body mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm">
               {(['official', 'byok', 'roles'] as const).map((k) => (
                 <li key={k} className="flex items-center gap-1.5">
-                  <Check aria-hidden className="text-mk-primary h-4 w-4" />{' '}
+                  <Check aria-hidden className="text-mk-success h-4 w-4" />{' '}
                   {t(`hero.ticks.${k}`)}
                 </li>
               ))}
@@ -178,14 +165,14 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 4. Logo marquee (customer logos) */}
+      {/* Customer logos */}
       <LogoMarquee
         title={t('logos.title')}
         logos={LOGOS}
         placeholderLabel={t('logos.placeholder')}
       />
 
-      {/* 5. One platform bento */}
+      {/* One platform */}
       <Section bg="alt" labelledBy="mk-bento-title">
         <SectionHeader
           id="mk-bento-title"
@@ -212,15 +199,17 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* 6. Deep dives */}
+      {/* Deep dives */}
       {DEEP_DIVES.map((k, i) => (
         <Section key={k} bg={i % 2 ? 'alt' : 'white'} labelledBy={`mk-dd-${k}`}>
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <Reveal className={i % 2 ? 'lg:order-2' : ''}>
-              <Badge>{t(`deepDive.${k}.eyebrow`)}</Badge>
+              <p className="text-mk-primary text-sm font-medium">
+                {t(`deepDive.${k}.eyebrow`)}
+              </p>
               <h2
                 id={`mk-dd-${k}`}
-                className="mt-4 text-3xl font-bold sm:text-4xl"
+                className="mt-2 text-3xl sm:text-4xl"
               >
                 {t(`deepDive.${k}.title`)}
               </h2>
@@ -230,12 +219,10 @@ export default async function HomePage() {
               <ul className="mt-6 space-y-3">
                 {(['a', 'b', 'c'] as const).map((p) => (
                   <li key={p} className="text-mk-heading flex gap-3">
-                    <span className="bg-mk-soft mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-                      <Check
-                        aria-hidden
-                        className="text-mk-primary-hover h-3.5 w-3.5"
-                      />
-                    </span>
+                    <Check
+                      aria-hidden
+                      className="text-mk-success mt-1 h-4 w-4 shrink-0"
+                    />
                     {t(`deepDive.${k}.points.${p}`)}
                   </li>
                 ))}
@@ -248,66 +235,7 @@ export default async function HomePage() {
         </Section>
       ))}
 
-      {/* 7. Stats (true product facts, no invented numbers) */}
-      <Section bg="alt2" labelledBy="mk-stats-title">
-        <h2
-          id="mk-stats-title"
-          className="mb-10 text-center text-2xl font-bold sm:text-3xl"
-        >
-          {t('stats.title')}
-        </h2>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STAT_KEYS.map((k) => (
-            <StatTile
-              key={k}
-              value={t(`stats.items.${k}.value`)}
-              label={t(`stats.items.${k}.label`)}
-            />
-          ))}
-        </div>
-      </Section>
-
-      {/* 8. What's new */}
-      <Section labelledBy="mk-new-title">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Badge>{t('whatsNew.eyebrow')}</Badge>
-            <h2 id="mk-new-title" className="mt-4 text-3xl font-bold">
-              {t('whatsNew.title')}
-            </h2>
-          </div>
-          <Link
-            href="/changelog"
-            className="text-mk-primary-hover text-sm font-semibold hover:underline"
-          >
-            {t('whatsNew.all')} →
-          </Link>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CHANGELOG.slice(0, 4).map((e) => (
-            <Reveal key={e.version}>
-              <article className="border-mk-border shadow-mk h-full rounded-2xl border bg-white p-5">
-                <div className="flex items-center justify-between text-xs">
-                  <Badge tone={e.tag === 'New' ? 'solid' : 'muted'}>
-                    {e.tag}
-                  </Badge>
-                  <time dateTime={e.date} className="text-mk-muted">
-                    {new Date(e.date).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </time>
-                </div>
-                <h3 className="mt-3 font-bold">{e.title}</h3>
-                <p className="text-mk-body mt-1 text-sm">{e.summary}</p>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* 10. Use cases */}
+      {/* Use cases */}
       <Section labelledBy="mk-uc-title">
         <SectionHeader
           id="mk-uc-title"
@@ -317,26 +245,8 @@ export default async function HomePage() {
         <UseCaseTabs />
       </Section>
 
-      {/* 11. FAQ */}
-      <Section bg="alt" labelledBy="mk-faq-title">
-        <SectionHeader
-          id="mk-faq-title"
-          eyebrow={t('faq.eyebrow')}
-          title={t('faq.title')}
-        />
-        <FaqAccordion items={faq} />
-      </Section>
-
-      {/* 12. CTA band */}
-      <CtaBand
-        title={t('cta.title')}
-        subtitle={t('cta.subtitle')}
-        primary={{ label: t('cta.primary'), href: appUrl('/signup') }}
-        secondary={{ label: t('cta.secondary'), href: '/contact?topic=demo' }}
-      />
-
-      {/* 13. Free tools strip */}
-      <Section bg="alt2" labelledBy="mk-tools-title">
+      {/* Free tools */}
+      <Section labelledBy="mk-tools-title">
         <SectionHeader
           id="mk-tools-title"
           eyebrow={t('tools.eyebrow')}
@@ -361,6 +271,24 @@ export default async function HomePage() {
           </MkButton>
         </p>
       </Section>
+      {/* FAQ */}
+      <Section bg="alt" labelledBy="mk-faq-title">
+        <SectionHeader
+          id="mk-faq-title"
+          eyebrow={t('faq.eyebrow')}
+          title={t('faq.title')}
+        />
+        <FaqAccordion items={faq} />
+      </Section>
+
+      {/* CTA band */}
+      <CtaBand
+        title={t('cta.title')}
+        subtitle={t('cta.subtitle')}
+        primary={{ label: t('cta.primary'), href: appUrl('/signup') }}
+        secondary={{ label: t('cta.secondary'), href: '/contact?topic=demo' }}
+      />
+
     </>
   );
 }

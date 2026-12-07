@@ -48,7 +48,7 @@ function DashboardPageInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
-  const { defaultCurrency, profile } = useAuth()
+  const { defaultCurrency } = useAuth()
 
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [failed, setFailed] = useState(false)
@@ -137,15 +137,15 @@ function DashboardPageInner() {
     )
   }
 
-  // Layout follows docs/design/home.png: header, setup bar, attention
-  // cards, KPI tiles, then volume + reply queue (left) beside pipeline,
-  // campaigns and team (right), and the activity feed at the bottom.
+  // Header, setup bar, attention cards, KPI tiles, then volume, reply
+  // queue and Meta leads (left) beside pipeline, campaigns and team
+  // (right), and the activity feed at the bottom. Cards size to their
+  // content; none is stretched to match the other column.
   return (
     <div className="space-y-5">
       <OverviewHeader
         data={data}
         now={now}
-        name={profile?.full_name ?? null}
         range={range}
         onRangeChange={handleRangeChange}
       />
@@ -160,20 +160,18 @@ function DashboardPageInner() {
           <AttentionRow data={data} now={now} onlineCount={onlineCount} />
           <KpiRow data={data} currency={defaultCurrency} />
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-            {/* The cards are h-full by default; in these stacks they size to
-                their content and the last one fills what's left. */}
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+            {/* The cards are h-full by default; in these stacks they size
+                to their content. */}
             <div className="flex min-w-0 flex-col gap-5 *:data-[slot=card]:h-auto">
               <MessageVolumeCard data={data} />
-              <div className="flex flex-1 flex-col *:data-[slot=card]:h-auto *:data-[slot=card]:flex-1">
-                <ReplyQueueCard data={data} now={now} />
-              </div>
+              <ReplyQueueCard data={data} now={now} />
+              <LeadsCard />
             </div>
             <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 xl:flex xl:flex-col *:data-[slot=card]:h-auto">
               <PipelineCard data={data} currency={defaultCurrency} />
               <CampaignsCard data={data} compact />
-              <LeadsCard />
-              <div className="flex flex-1 flex-col md:col-span-2 xl:col-span-1 *:data-[slot=card]:h-auto *:data-[slot=card]:flex-1">
+              <div className="md:col-span-2 xl:col-span-1 *:data-[slot=card]:h-auto">
                 <TeamCard data={data} now={now} />
               </div>
             </div>

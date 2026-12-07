@@ -1,6 +1,6 @@
 /**
- * Server-rendered marketing building blocks: FeatureCard, StatTile,
- * ToolCard, FaqAccordion (native <details>: zero JS, keyboard accessible),
+ * Server-rendered marketing building blocks: FeatureCard, ToolCard,
+ * FaqAccordion (native <details>: zero JS, keyboard accessible),
  * LogoMarquee, CtaBand.
  */
 import Link from 'next/link';
@@ -26,29 +26,18 @@ export function FeatureCard({
   return (
     <div
       className={cn(
-        'mk-lift border-mk-border shadow-mk flex flex-col rounded-2xl border bg-white p-6',
+        'mk-lift border-mk-border flex flex-col rounded-xl border bg-white p-6',
         className
       )}
     >
       {visual && (
-        <div className="bg-mk-bg-alt2 mb-5 rounded-xl p-4">{visual}</div>
+        <div className="bg-mk-bg-alt border-mk-border mb-5 rounded-lg border p-4">{visual}</div>
       )}
       <div className="flex items-center gap-2">
-        <h3 className="text-lg font-bold">{title}</h3>
+        <h3 className="text-base font-semibold">{title}</h3>
         {badge && <Badge tone="outline">{badge}</Badge>}
       </div>
       <p className="text-mk-body mt-2 text-sm">{desc}</p>
-    </div>
-  );
-}
-
-export function StatTile({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="border-mk-border shadow-mk rounded-2xl border bg-white p-6 text-center">
-      <p className="text-mk-primary text-4xl font-bold tracking-tight">
-        {value}
-      </p>
-      <p className="text-mk-body mt-2 text-sm">{label}</p>
     </div>
   );
 }
@@ -77,14 +66,14 @@ export function ToolCard({
   return (
     <Link
       href={href}
-      className="mk-lift group border-mk-border shadow-mk flex flex-col rounded-2xl border bg-white p-6"
+      className="mk-lift group border-mk-border flex flex-col rounded-xl border bg-white p-6"
     >
-      <span className="bg-mk-soft text-mk-primary-hover inline-flex h-11 w-11 items-center justify-center rounded-xl">
-        <Icon aria-hidden className="h-5 w-5" />
+      <span className="border-mk-border text-mk-heading inline-flex h-9 w-9 items-center justify-center rounded-lg border">
+        <Icon aria-hidden className="h-4 w-4" />
       </span>
-      <h3 className="mt-4 font-bold">{name}</h3>
+      <h3 className="mt-4 font-semibold">{name}</h3>
       <p className="text-mk-body mt-1 flex-1 text-sm">{desc}</p>
-      <span className="text-mk-primary-hover mt-4 text-sm font-semibold group-hover:underline">
+      <span className="text-mk-primary mt-4 text-sm font-medium group-hover:underline">
         {cta} →
       </span>
     </Link>
@@ -93,14 +82,14 @@ export function ToolCard({
 
 export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="divide-mk-border border-mk-border mx-auto max-w-3xl divide-y rounded-2xl border bg-white">
+    <div className="divide-mk-border border-mk-border mx-auto max-w-3xl divide-y rounded-xl border bg-white">
       {items.map((it) => (
         <details key={it.q} className="group px-5 py-1 sm:px-6">
-          <summary className="text-mk-heading flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left font-semibold [&::-webkit-details-marker]:hidden">
+          <summary className="text-mk-heading flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left font-medium [&::-webkit-details-marker]:hidden">
             {it.q}
             <ChevronDown
               aria-hidden
-              className="text-mk-primary h-5 w-5 shrink-0 transition-transform group-open:rotate-180"
+              className="text-mk-muted h-4 w-4 shrink-0 transition-transform group-open:rotate-180"
             />
           </summary>
           <p className="text-mk-body pb-5">{it.a}</p>
@@ -123,7 +112,7 @@ export function LogoMarquee({
   return (
     <div className="border-mk-border border-y bg-white py-10">
       <Container>
-        <p className="text-mk-muted text-center text-sm font-semibold">
+        <p className="text-mk-muted text-center text-sm font-medium">
           {title}
         </p>
       </Container>
@@ -155,7 +144,7 @@ export function LogoMarquee({
               ) : (
                 <span
                   title={placeholderLabel}
-                  className="border-mk-soft2 text-mk-muted flex h-10 w-36 items-center justify-center rounded-lg border border-dashed text-xs font-semibold"
+                  className="border-mk-border text-mk-muted flex h-10 w-36 items-center justify-center rounded-lg border border-dashed text-xs font-medium"
                 >
                   {logo.name}
                 </span>
@@ -182,27 +171,17 @@ export function CtaBand({
   return (
     <section className="bg-mk-bg py-16 sm:py-20" aria-labelledby="mk-cta-title">
       <Container>
-        <div className="shadow-mk-lg relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7c3aed] via-[#6d28d9] to-[#4c1d95] px-6 py-14 text-center sm:px-12">
-          {/* Soft glows as radial gradients: same look as blur filters
-              without their paint cost on low-end phones. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.18),transparent)]"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgba(232,121,249,0.25),transparent)]"
-          />
+        <div className="rounded-2xl bg-zinc-950 px-6 py-14 text-center sm:px-12">
           <h2
             id="mk-cta-title"
-            className="relative text-3xl font-bold !text-white sm:text-4xl"
+            className="text-3xl !text-white sm:text-4xl"
           >
             {title}
           </h2>
-          <p className="relative mx-auto mt-4 max-w-2xl text-lg text-violet-100">
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-zinc-300">
             {subtitle}
           </p>
-          <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <MkButton href={primary.href} variant="white" size="lg">
               {primary.label}
             </MkButton>

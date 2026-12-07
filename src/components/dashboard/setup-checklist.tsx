@@ -13,7 +13,7 @@ import { useMetaHealth } from './use-meta-health'
 function ProgressBar({ done, total, label, className }: { done: number; total: number; label: string; className?: string }) {
   return (
     <div
-      className={cn('h-2 overflow-hidden rounded-full bg-primary-soft-2', className)}
+      className={cn('h-1.5 overflow-hidden rounded-full bg-muted', className)}
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={total}
@@ -41,16 +41,16 @@ export function SetupBar({ setup }: { setup: OverviewSetup }) {
   return (
     <section
       aria-label={title}
-      className="flex flex-col gap-3 rounded-2xl border border-primary/15 bg-primary-soft/60 px-5 py-4 lg:flex-row lg:items-center lg:gap-6"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 lg:flex-row lg:items-center lg:gap-6"
     >
       <p className="shrink-0 text-sm font-semibold text-foreground">{title}</p>
-      <ProgressBar done={done} total={steps.length} label={title} className="min-w-32 flex-1" />
+      <ProgressBar done={done} total={steps.length} label={title} className="min-w-32 shrink-0 lg:flex-1" />
       <p className="text-sm text-muted-foreground lg:max-w-md lg:truncate">
         {open.map((s) => t(`steps.${s.id}.title`)).join(' · ')}
       </p>
       <Link
         href={open[0].href}
-        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0 self-start bg-card text-primary-soft-foreground lg:self-auto')}
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0 self-start lg:self-auto')}
       >
         {t('continue')}
       </Link>

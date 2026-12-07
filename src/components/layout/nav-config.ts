@@ -1,45 +1,51 @@
 import {
   Bell,
+  Bot,
   ChartColumn,
   Kanban,
-  LayoutGrid,
+  LayoutDashboard,
   Magnet,
   Megaphone,
   MessageSquare,
   Route,
   Settings,
-  Sparkle,
-  User,
+  Users,
   Zap,
   type LucideIcon,
 } from "lucide-react";
 
 /**
- * The user panel's navigation, in one place: the desktop rail, the
+ * The user panel's navigation, in one place: the desktop sidebar, the
  * mobile tab bar + "More" sheet, the top bar title and the command
  * palette's "Pages" group all read from here.
  *
- * `nav` keys live under Shell.nav (short labels that fit the 88px
- * rail); `title` keys under Shell.title (the top bar heading).
+ * `nav` keys live under Shell.nav (short labels for the mobile tab
+ * bar); `title` keys under Shell.title (the sidebar and the top bar
+ * heading). `group` places an entry in a sidebar section
+ * (Shell.navGroup); entries without one sit at the top.
  */
 export interface NavEntry {
   href: string;
   nav: string;
   title: string;
   icon: LucideIcon;
+  group?: NavGroup;
 }
 
+export type NavGroup = "crm" | "marketing" | "automation";
+export const NAV_GROUPS: readonly NavGroup[] = ["crm", "marketing", "automation"];
+
 export const PRIMARY_NAV: NavEntry[] = [
-  { href: "/dashboard", nav: "home", title: "home", icon: LayoutGrid },
+  { href: "/dashboard", nav: "home", title: "home", icon: LayoutDashboard },
   { href: "/inbox", nav: "inbox", title: "inbox", icon: MessageSquare },
-  { href: "/contacts", nav: "contacts", title: "contacts", icon: User },
-  { href: "/leads", nav: "leads", title: "leads", icon: Magnet },
-  { href: "/pipelines", nav: "deals", title: "deals", icon: Kanban },
-  { href: "/broadcasts", nav: "broadcasts", title: "broadcasts", icon: Megaphone },
-  { href: "/ads", nav: "ads", title: "ads", icon: ChartColumn },
-  { href: "/automations", nav: "automate", title: "automations", icon: Zap },
-  { href: "/flows", nav: "flows", title: "flows", icon: Route },
-  { href: "/agents", nav: "aiAgent", title: "aiAgent", icon: Sparkle },
+  { href: "/contacts", nav: "contacts", title: "contacts", icon: Users, group: "crm" },
+  { href: "/leads", nav: "leads", title: "leads", icon: Magnet, group: "crm" },
+  { href: "/pipelines", nav: "deals", title: "deals", icon: Kanban, group: "crm" },
+  { href: "/broadcasts", nav: "broadcasts", title: "broadcasts", icon: Megaphone, group: "marketing" },
+  { href: "/ads", nav: "ads", title: "ads", icon: ChartColumn, group: "marketing" },
+  { href: "/automations", nav: "automate", title: "automations", icon: Zap, group: "automation" },
+  { href: "/flows", nav: "flows", title: "flows", icon: Route, group: "automation" },
+  { href: "/agents", nav: "aiAgent", title: "aiAgent", icon: Bot, group: "automation" },
 ];
 
 export const SETTINGS_NAV: NavEntry = {

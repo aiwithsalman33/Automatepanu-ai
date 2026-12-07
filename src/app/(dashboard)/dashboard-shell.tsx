@@ -50,11 +50,11 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   return <ShellFrame>{children}</ShellFrame>;
 }
 
-/** The signed-in frame: rail, top bar, main, mobile tabs. */
+/** The signed-in frame: sidebar, top bar, main, mobile tabs. */
 function ShellFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const tShell = useTranslations("Shell");
-  // One subscription each, shared by the rail, the tab bar and the bell.
+  // One subscription each, shared by the sidebar, the tab bar and the bell.
   const unreadChats = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
   const fill = isFillRoute(pathname);
@@ -85,12 +85,12 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
                   // flex-none: as a flex-1 item it would grow to fit
                   // its content instead of keeping this height.
                   "flex flex-none h-[calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom))] flex-col overflow-hidden lg:h-[calc(100dvh-var(--topbar-h))]"
-                : "flex-1 px-4 pt-4 pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1.5rem)] sm:px-6 sm:pt-6 lg:pb-8"
+                : "flex-1 px-4 pt-4 pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1.5rem)] sm:px-6 sm:pt-6 lg:px-8 lg:pb-10"
             )}
           >
             {/* Writes are being rejected and here's why. Renders nothing
                 unless the account/role failed to resolve. */}
-            <div className={fill ? "px-4 pt-4 empty:hidden sm:px-6" : undefined}>
+            <div className={fill ? "px-4 pt-4 empty:hidden sm:px-6 lg:px-8" : undefined}>
               <AccountAccessAlert />
             </div>
             {children}

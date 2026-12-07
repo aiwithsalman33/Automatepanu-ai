@@ -119,16 +119,6 @@
       "loadFailed": "Couldn't load the dashboard.",
       "retry": "Try again",
       "header": {
-        "greeting": {
-          "morning": "Good morning, {name}",
-          "afternoon": "Good afternoon, {name}",
-          "evening": "Good evening, {name}"
-        },
-        "greetingNoName": {
-          "morning": "Good morning",
-          "afternoon": "Good afternoon",
-          "evening": "Good evening"
-        },
         "contextWaiting": "{count, plural, =1 {1 customer is waiting for a reply,} other {# customers are waiting for a reply,}} the oldest for {wait}.",
         "contextClear": "Nobody is waiting for a reply right now.",
         "contextSetup": "Finish setup to start receiving WhatsApp messages here.",
@@ -461,7 +451,7 @@
       "noCustomerMessages": "No customer messages"
     },
     "composer": {
-      "draftHint": "Tap the ✨ to draft a reply with AI — you can edit it before sending",
+      "draftHint": "Tap the pen to draft a reply with AI — you can edit it before sending",
       "sessionExpiredHint": "24-hour session expired. Use a template to re-engage.",
       "templates": "Templates",
       "readOnlyPlaceholder": "Read-only — viewers can browse but not reply",
@@ -629,8 +619,8 @@
   "Contacts": {
     "page": {
       "title": "Contacts",
-      "subtitle": "Manage your contact list. {count} total contacts.",
-      "subtitleZero": "Manage your contact list.",
+      "subtitle": "{count, plural, one {# contact} other {# contacts}}",
+      "subtitleZero": "No contacts yet",
       "customFieldsBtn": "Custom fields",
       "selectAllOnPage": "Select all contacts on this page",
       "importBtn": "Import",
@@ -1812,7 +1802,7 @@
   },
   "Settings": {
     "pageTitle": "Settings",
-    "pageDesc": "Everything in one place — your account and your workspace. Pick a section to manage it.",
+    "pageDesc": "Your account and workspace.",
     "sectionsNav": "Settings sections",
     "overview": {
       "notSetup": "Not set up yet",
@@ -3455,7 +3445,6 @@
       }
     },
     "hero": {
-      "eyebrow": "Official WhatsApp Business Cloud API",
       "title": "Run your WhatsApp business from one shared inbox.",
       "subtitle": "Reply as a team, follow up on every lead, send personalised broadcasts and let automations and AI handle the repetitive work — all on your own WhatsApp number.",
       "primaryCta": "Start free",
@@ -3476,10 +3465,7 @@
         "aiBadge": "AI draft",
         "aiDraft": "Here's the price list. Shall I book a quick call with our team?",
         "assignedTo": "Assigned to Arun",
-        "windowLeft": "21h left to reply",
-        "cardDeal": "Deal moved to Proposal",
-        "cardBroadcast": "Broadcast · 92% read",
-        "cardFlow": "Flow started: Welcome menu"
+        "windowLeft": "21h left to reply"
       }
     },
     "logos": {
@@ -3571,32 +3557,6 @@
           "c": "Delivered, read, replied and failed — per recipient"
         }
       }
-    },
-    "stats": {
-      "title": "Built for teams, on the official API",
-      "items": {
-        "api": {
-          "value": "100%",
-          "label": "Official WhatsApp Cloud API"
-        },
-        "roles": {
-          "value": "4",
-          "label": "Team roles: owner, admin, agent, viewer"
-        },
-        "providers": {
-          "value": "3",
-          "label": "AI provider types, your own key"
-        },
-        "languages": {
-          "value": "4",
-          "label": "App languages"
-        }
-      }
-    },
-    "whatsNew": {
-      "eyebrow": "What's new",
-      "title": "Recent updates",
-      "all": "Full changelog"
     },
     "useCases": {
       "eyebrow": "Use cases",
@@ -3754,6 +3714,11 @@
       "more": "More",
       "ads": "Ads",
       "leads": "Leads"
+    },
+    "navGroup": {
+      "crm": "CRM",
+      "marketing": "Marketing",
+      "automation": "Automation"
     },
     "title": {
       "home": "Home",

@@ -253,7 +253,7 @@ export function SettingsOverview({
                 'hover:border-primary-soft-2 hover:bg-card-2',
               )}
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
                 <Icon className="size-4" />
               </span>
               <span className="min-w-0 flex-1">

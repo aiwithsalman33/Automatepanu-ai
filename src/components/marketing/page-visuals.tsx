@@ -4,7 +4,7 @@
  */
 import { Bot, Check, GitBranch, KeyRound, MessageSquare, UsersRound } from 'lucide-react';
 
-const frame = 'rounded-2xl border border-mk-border bg-white p-5 shadow-mk';
+const frame = 'rounded-2xl border border-mk-border bg-white p-5';
 
 export function PipelineVisual() {
   const cols = [
@@ -15,7 +15,7 @@ export function PipelineVisual() {
   return (
     <div aria-hidden className={frame}>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-mk-heading text-sm font-bold">Sales pipeline</p>
+        <p className="text-mk-heading text-sm font-semibold">Sales pipeline</p>
         <span className="bg-mk-soft text-mk-primary-hover rounded-full px-2.5 py-1 text-xs font-semibold">
           This month
         </span>
@@ -50,7 +50,7 @@ export function PipelineVisual() {
 export function FlowVisual() {
   return (
     <div aria-hidden className={frame}>
-      <p className="text-mk-heading mb-4 flex items-center gap-2 text-sm font-bold">
+      <p className="text-mk-heading mb-4 flex items-center gap-2 text-sm font-semibold">
         <GitBranch className="text-mk-primary h-4 w-4" /> Welcome menu flow
       </p>
       <div className="space-y-3">
@@ -83,7 +83,7 @@ export function ApiVisual() {
   return (
     <div aria-hidden className={frame}>
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-mk-heading flex items-center gap-2 text-sm font-bold">
+        <p className="text-mk-heading flex items-center gap-2 text-sm font-semibold">
           <KeyRound className="text-mk-primary h-4 w-4" /> REST API
         </p>
         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
@@ -123,14 +123,14 @@ export function WorkspaceVisual() {
   ];
   return (
     <div aria-hidden className={frame}>
-      <p className="text-mk-heading mb-4 flex items-center gap-2 text-sm font-bold">
+      <p className="text-mk-heading mb-4 flex items-center gap-2 text-sm font-semibold">
         <UsersRound className="text-mk-primary h-4 w-4" /> Client workspace · Team
       </p>
       <ul className="space-y-2">
         {people.map(([i, n, r]) => (
           <li key={n} className="bg-mk-bg-alt2 flex items-center justify-between rounded-xl px-3 py-2.5">
             <span className="flex items-center gap-3">
-              <span className="bg-mk-soft text-mk-primary-hover inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold">
+              <span className="bg-mk-soft text-mk-primary-hover inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold">
                 {i}
               </span>
               <span className="text-mk-heading text-sm font-semibold">{n}</span>

@@ -26,7 +26,7 @@ function layout(
   return `<!doctype html><html><body style="font-family:system-ui,sans-serif;line-height:1.5;color:#111">
 <h2 style="margin:0 0 12px">${escapeHtml(title)}</h2>
 <p>${body}</p>
-<p><a href="${url}" style="display:inline-block;padding:10px 16px;background:#7c3aed;color:#fff;border-radius:6px;text-decoration:none">${escapeHtml(cta.label)}</a></p>
+<p><a href="${url}" style="display:inline-block;padding:10px 16px;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none">${escapeHtml(cta.label)}</a></p>
 <p style="color:#666;font-size:13px">Or paste this link into your browser:<br>${url}</p>
 <p style="color:#666;font-size:13px">If you didn't request this, you can ignore this email.</p>
 </body></html>`;

@@ -62,7 +62,6 @@ function money(value: number, currency: string | null | undefined, locale: strin
  */
 export function ContactSidebar({ contact, conversation = null, variant = "panel" }: ContactSidebarProps) {
   const tSidebar = useTranslations("Inbox.sidebar");
-  const tThread = useTranslations("Inbox.messageThread");
   const tp = useTranslations("UiPrimitives");
   const locale = useLocale();
 
@@ -197,12 +196,10 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
     variant === "panel" ? "w-80 border-l border-border" : "w-full",
   );
 
+  // No conversation open: the thread pane already says "Select a
+  // conversation", so the details pane stays empty instead of repeating it.
   if (!contact) {
-    return (
-      <div className={cn(shell, "items-center justify-center")}>
-        <p className="text-sm text-muted-foreground">{tThread("selectConversation")}</p>
-      </div>
-    );
+    return <div className={shell} aria-hidden="true" />;
   }
 
   const displayName = contact.name || contactHandle(contact);
