@@ -8,8 +8,8 @@
  * The values below are the production defaults.
  */
 export const brand = {
-  name: 'Automate Panu AI',
-  shortName: 'Automate Panu',
+  name: 'Ax Chat',
+  shortName: 'Ax Chat',
   tagline: 'Run your WhatsApp business from one shared inbox.',
   description:
     'Shared team inbox, contacts, sales pipelines, broadcasts, no-code automations, chatbot flows and an AI reply assistant on the official WhatsApp Business API.',

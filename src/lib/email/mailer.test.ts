@@ -45,7 +45,7 @@ describe('createMailer with SMTP', () => {
     });
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: 'Automate Panu AI <helpaxxeler@gmail.com>',
+        from: 'Ax Chat <helpaxxeler@gmail.com>',
         replyTo: 'visitor@x.test',
       })
     );

@@ -1,6 +1,6 @@
 # Deploy on Dokploy
 
-From an empty VPS to a running Automate Panu AI. One domain,
+From an empty VPS to a running Ax Chat. One domain,
 **`chat.axxeler.in`**, and one Compose stack (`docker-compose.prod.yml`). Nothing
 is hosted elsewhere except your SMTP provider and Meta.
 

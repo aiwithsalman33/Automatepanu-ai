@@ -57,7 +57,7 @@ describe.runIf(selectedAdapter().name === 'app' && SMTP_HOST && MAILPIT)(
     const smtpEnv = {
       SMTP_HOST,
       SMTP_PORT,
-      SMTP_FROM: 'Automate Panu AI <no-reply@test.local>',
+      SMTP_FROM: 'Ax Chat <no-reply@test.local>',
       NODE_ENV: 'production', // the production path: must really send
     } as unknown as NodeJS.ProcessEnv;
     const mailer = createMailer(smtpEnv);
