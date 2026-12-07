@@ -102,3 +102,22 @@ Check after changing the shell:
 2. Reload: the sidebar stays collapsed with no flash of the wide version.
 3. A screen reader still reads every section name and the group labels while collapsed.
 4. Below `lg` the sidebar is hidden and the bottom tab bar is unchanged.
+
+## 10. AI agent and Settings → AI model
+
+The model and API key moved from the AI agent page to **Settings → AI model** (`?tab=ai-model`). The AI agent page now holds the agent: status, identity (name), model (read-only, with a link to Settings), trigger, behaviour, hand-off and knowledge base, with a live test chat in a phone frame beside it. Migration `0019_ai_agent_profile.sql` adds `agent_name`, `trigger_mode` and `trigger_keywords` to `ai_configs`.
+
+Saving in Settings sends `POST /api/ai/config` with the model fields only. Saving on the agent page sends `PATCH /api/ai/config`, which never touches the keys and never calls the provider. Each leaves the other's fields as they are.
+
+Check after changing either screen:
+1. With no model: the agent page shows "No AI model connected" with a "Connect a model" link (owners and admins only), the form is disabled and the phone says to connect a model.
+2. Connect a model in Settings (Test key, then Connect). The agent page shows the provider and model as Connected; the agent's earlier name, instructions and switches are unchanged.
+3. On the agent page, set a name, choose Keyword, add two keywords and save. Reload: the values are kept, keywords lower-cased. Saving Keyword with no keywords is refused.
+4. Send a message in the test phone: the reply comes back; with unsaved changes the phone says the test uses the saved version.
+5. Change the model in Settings and save: the agent's name, trigger and instructions are unchanged.
+6. As an agent (role): the page is read-only and the test chat works. As a viewer: read-only, test chat unavailable.
+7. Triggers on a real number: "New conversations only" answers a first message from a new contact but not a message in an older chat; "Keyword" answers only messages with a keyword; once the agent has replied in a chat, it keeps replying there up to the reply limit.
+
+## 11. Inbox look
+
+Outgoing bubbles are a soft indigo tint with dark text (no longer solid indigo), the chat area has a faint dot background (`.chat-wallpaper`), and the composer is a floating card. Check: links, ticks (read = blue), the AI badge, template chips and buttons, and reply quotes are all readable inside outgoing bubbles.

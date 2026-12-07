@@ -1,5 +1,6 @@
 import {
   Coins,
+  Cpu,
   FileText,
   Inbox,
   KeyRound,
@@ -29,6 +30,7 @@ export const SETTINGS_SECTIONS = [
   'security',
   'whatsapp',
   'meta',
+  'ai-model',
   'templates',
   'quick-replies',
   'inbox',
@@ -57,6 +59,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   security: { id: 'security', label: 'Login & security', icon: Shield, group: 'account' },
   whatsapp: { id: 'whatsapp', label: 'WhatsApp', icon: PlugZap, group: 'workspace' },
   meta: { id: 'meta', label: 'Meta Ads & Leads', icon: Megaphone, group: 'workspace' },
+  'ai-model': { id: 'ai-model', label: 'AI model', icon: Cpu, group: 'workspace' },
   templates: { id: 'templates', label: 'Templates', icon: FileText, group: 'workspace' },
   'quick-replies': { id: 'quick-replies', label: 'Quick replies', icon: Zap, group: 'workspace' },
   inbox: { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'workspace' },

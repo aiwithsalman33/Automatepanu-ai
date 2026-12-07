@@ -14,6 +14,9 @@ function config(overrides: Partial<AiConfig> = {}): AiConfig {
     autoReplyMaxPerConversation: 3,
     handoffAgentId: null,
     embeddingsApiKey: null,
+    agentName: null,
+    triggerMode: 'any',
+    triggerKeywords: [],
     ...overrides,
   }
 }

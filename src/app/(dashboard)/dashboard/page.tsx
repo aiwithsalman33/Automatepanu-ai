@@ -157,14 +157,18 @@ function DashboardPageInner() {
           {data ? <SetupBar setup={data.setup} /> : null}
           <AttentionRow data={data} now={now} />
 
-          <section aria-labelledby="home-performance" className="pt-2">
+          <section
+            aria-labelledby="home-performance"
+            className="overflow-hidden rounded-xl bg-card shadow-card ring-1 ring-border"
+          >
             <SectionHeading
               id="home-performance"
               eyebrow={t('sections.performance.eyebrow')}
               title={t('sections.performance.title')}
               hint={t('sections.performance.hint')}
+              className="mb-0 border-b border-border px-5 py-4"
             />
-            <KpiRow data={data} currency={defaultCurrency} />
+            <KpiRow data={data} currency={defaultCurrency} bare />
           </section>
 
           <section aria-labelledby="home-conversations" className="pt-2">

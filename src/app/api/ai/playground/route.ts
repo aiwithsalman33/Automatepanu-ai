@@ -83,6 +83,7 @@ export async function POST(request: Request) {
     )
     const systemPrompt = buildSystemPrompt({
       userPrompt: config.systemPrompt,
+      agentName: config.agentName,
       mode: 'auto_reply',
       knowledge,
     })

@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
     rpcCalls: [] as { name: string; args: unknown }[],
     latestInbound: [] as { message_id: string }[],
+    messageCount: 1 as number | null,
   },
 }))
 
@@ -53,6 +54,9 @@ vi.mock('./admin-client', () => ({
           order: () => chain,
           limit: () =>
             Promise.resolve({ data: h.state.latestInbound, error: null }),
+          // Awaited directly by the head-count query (trigger check).
+          then: (resolve: (v: unknown) => unknown) =>
+            resolve({ count: h.state.messageCount, error: null }),
         }
         return chain
       }
@@ -108,6 +112,9 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
     autoReplyMaxPerConversation: 3,
     handoffAgentId: null,
     embeddingsApiKey: null,
+    agentName: null,
+    triggerMode: 'any',
+    triggerKeywords: [],
     ...overrides,
   }
 }
@@ -124,6 +131,7 @@ beforeEach(() => {
   h.state.updates = []
   h.state.rpcCalls = []
   h.state.latestInbound = [{ message_id: 'wamid.inbound-1' }]
+  h.state.messageCount = 1
   h.loadAiConfig.mockResolvedValue(aiConfig())
   h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'hi' }])
   h.retrieveKnowledge.mockResolvedValue([])
@@ -346,5 +354,57 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(pause?.isNull).toEqual([])
     expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
     expect(assign?.isNull).toEqual(['assigned_agent_id'])
+  })
+})
+
+describe('dispatchInboundToAiReply — trigger', () => {
+  it('in keyword mode stays quiet when no keyword is present', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ triggerMode: 'keyword', triggerKeywords: ['price'] }))
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  it('in keyword mode replies when the message has a keyword', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ triggerMode: 'keyword', triggerKeywords: ['price'] }))
+    h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'What is the price?' }])
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('in new-conversation mode stays quiet in an older chat', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ triggerMode: 'new_conversation' }))
+    h.state.messageCount = 4
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
+  })
+
+  it('in new-conversation mode replies to the first message', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ triggerMode: 'new_conversation' }))
+    h.state.messageCount = 1
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('in new-conversation mode stays quiet when the count fails', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ triggerMode: 'new_conversation' }))
+    h.state.messageCount = null
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
+  })
+
+  it('keeps replying in a chat it already answered', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ triggerMode: 'keyword', triggerKeywords: ['price'] }))
+    h.state.conv = { assigned_agent_id: null, ai_autoreply_disabled: false, ai_reply_count: 1 }
+    h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'thanks, and delivery?' }])
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('tells the model its name when it has one', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ agentName: 'Riya' }))
+    await dispatchInboundToAiReply(ARGS)
+    const systemPrompt = h.generateReply.mock.calls[0][0].systemPrompt as string
+    expect(systemPrompt).toContain('Your name is Riya.')
   })
 })

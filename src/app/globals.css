@@ -713,3 +713,15 @@ html[data-mode="dark"] .brand-logo-light { display: none; }
 html[data-mode="dark"] .brand-logo-dark { display: block; }
 :root[data-surface="app"] .brand-logo-light { display: block; }
 :root[data-surface="app"] .brand-logo-dark { display: none; }
+
+/* Chat background: the alt surface with a faint dot grid in the accent
+   colour (inbox thread and the AI agent's test phone). */
+.chat-wallpaper {
+  background-color: var(--card-2);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklab, var(--primary) 9%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 18px 18px;
+}

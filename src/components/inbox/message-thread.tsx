@@ -170,11 +170,11 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
 ];
 
 /**
- * Background of the chat area (active thread and empty state): the
- * plain lilac alt surface from the design (the old doodle pattern is
- * gone). Defined once so the two render paths can't drift.
+ * Background of the chat area (active thread and empty state): the alt
+ * surface with a faint dot grid in the accent colour (.chat-wallpaper
+ * in globals.css). Defined once so the two render paths can't drift.
  */
-const DOODLE_BG_CLASSES = "bg-card-2";
+const DOODLE_BG_CLASSES = "chat-wallpaper";
 
 export function MessageThread({
   conversation,

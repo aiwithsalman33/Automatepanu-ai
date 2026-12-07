@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PersonAvatar } from '@/components/ui/person-avatar'
 import {
   AUTO_MESSAGE_FILTERS,
   isAutoMessageFilter,
@@ -395,7 +396,7 @@ export function LeadsView() {
             <TabsTrigger key={k} value={k} className="group gap-1.5 px-3">
               {t(`tabs.${k}`)}
               {data?.counts ? (
-                <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold text-muted-foreground tabular-nums group-data-active:bg-primary/10 group-data-active:text-primary">
+                <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold text-muted-foreground tabular-nums group-data-active:bg-primary group-data-active:text-primary-foreground">
                   {data.counts[k].toLocaleString()}
                 </span>
               ) : null}
@@ -727,20 +728,26 @@ export function LeadsView() {
                       />
                     </TableCell>
                   ) : null}
-                  <TableCell className={cn('max-w-[11rem] sm:max-w-[16rem]', !data.canEdit && 'pl-4')}>
-                    <button
-                      type="button"
-                      className="block max-w-full truncate text-left font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setParams({ lead: l.id })
-                      }}
-                    >
-                      {l.full_name ?? l.phone ?? l.email ?? t('noName')}
-                    </button>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {[l.phone ?? l.phone_raw, l.email].filter(Boolean).join(' · ') || t('noContactDetails')}
-                    </span>
+                  <TableCell className={cn('max-w-[11rem] sm:max-w-[16rem] 2xl:max-w-[19rem]', !data.canEdit && 'pl-4')}>
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {/* Only where the table has room for it (all columns fit at 2xl). */}
+                      <PersonAvatar name={l.full_name ?? l.phone ?? l.email} size="sm" className="hidden 2xl:inline-flex" />
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          className="block max-w-full truncate text-left font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setParams({ lead: l.id })
+                          }}
+                        >
+                          {l.full_name ?? l.phone ?? l.email ?? t('noName')}
+                        </button>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {[l.phone ?? l.phone_raw, l.email].filter(Boolean).join(' · ') || t('noContactDetails')}
+                        </span>
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell className="pr-4 sm:pr-2">
                     <LeadStatusBadge status={l.status} />

@@ -104,16 +104,20 @@ export function KpiPanel({
   children,
   busy,
   columns = 'sm:grid-cols-2 lg:grid-cols-4',
+  bare = false,
 }: {
   children: ReactNode
   busy?: boolean
   columns?: string
+  /** Inside another card (Home's "At a glance"): no frame of its own. */
+  bare?: boolean
 }) {
   return (
     <div
       aria-busy={busy || undefined}
       className={cn(
-        'grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-border shadow-card ring-1 ring-border',
+        'grid grid-cols-1 gap-px bg-border',
+        !bare && 'overflow-hidden rounded-xl shadow-card ring-1 ring-border',
         columns
       )}
     >
