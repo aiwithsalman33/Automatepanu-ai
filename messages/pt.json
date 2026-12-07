@@ -648,7 +648,8 @@
         "email": "E-mail",
         "company": "Empresa",
         "tags": "Tags",
-        "createdAt": "Criado em"
+        "createdAt": "Criado em",
+        "assignedTo": "Atribuído a"
       },
       "loading": "Carregando contatos...",
       "noContactsMatch": "Nenhum contato corresponde aos seus filtros.",
@@ -680,7 +681,14 @@
         "leads": "Leads"
       },
       "leadBadge": "Lead",
-      "noLeadContactsYet": "Ainda não há contatos vindos de leads. Os contatos aparecem aqui quando um lead é vinculado a eles."
+      "noLeadContactsYet": "Ainda não há contatos vindos de leads. Os contatos aparecem aqui quando um lead é vinculado a eles.",
+      "filterAssignee": "Filtrar por responsável",
+      "anyAssignee": "Qualquer responsável",
+      "assignedToMe": "Atribuídos a mim",
+      "unassigned": "Sem responsável",
+      "assignTo": "Atribuir a",
+      "toastAssigned": "{count, plural, one {# contato atribuído} other {# contatos atribuídos}}",
+      "toastAssignFailed": "Não foi possível atribuir os contatos."
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -780,7 +788,11 @@
       "toastCustomFieldsFailed": "Falha ao salvar os campos personalizados",
       "toastTemplateSent": "Modelo \"{name}\" enviado",
       "toastTemplateFailed": "Falha ao enviar o modelo: {reason}",
-      "networkError": "erro de rede"
+      "networkError": "erro de rede",
+      "assignedTo": "Atribuído a",
+      "unassigned": "Sem responsável",
+      "toastAssigned": "Responsável atualizado",
+      "toastAssignFailed": "Não foi possível alterar o responsável."
     },
     "importModal": {
       "title": "Importar contatos",
@@ -1301,7 +1313,8 @@
         "wait": "Aguardar",
         "condition": "Condição (Se/Senão)",
         "send_webhook": "Enviar webhook",
-        "close_conversation": "Fechar conversa"
+        "close_conversation": "Fechar conversa",
+        "assign_owner": "Atribuir responsável (lead e contato)"
       },
       "triggers": {
         "new_message_received": {
@@ -1457,7 +1470,8 @@
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
         "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
-        "leadRepliedHint": "Sim: o lead respondeu desde que chegou. Coloque uma Espera antes para dar tempo."
+        "leadRepliedHint": "Sim: o lead respondeu desde que chegou. Coloque uma Espera antes para dar tempo.",
+        "roundRobinHint": "Escolhe o próximo colega na vez, usando as partes em Configurações → Atribuição automática: o rodízio de leads quando a automação roda para um lead; senão, o de contatos."
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -2171,7 +2185,8 @@
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
       "api": "Chaves de API",
-      "meta": "Meta Ads e leads"
+      "meta": "Meta Ads e leads",
+      "assignment": "Atribuição automática"
     },
     "groups": {
       "account": "Conta",
@@ -2536,6 +2551,42 @@
       "webhookUrl": "URL de retorno de chamada",
       "webhookVerifyToken": "Token de verificação",
       "webhookSteps": "Use o mesmo app da Meta que emitiu o token. A Meta verifica a URL uma vez ao salvar; depois, os leads das páginas escolhidas chegam direto aqui."
+    },
+    "assignment": {
+      "title": "Atribuição automática",
+      "description": "Distribua novos leads e contatos entre a equipe em rodízio (round robin). Dê a cada colega um número: a parte dele no rodízio.",
+      "save": "Salvar",
+      "saved": "Configurações de atribuição automática salvas",
+      "saveFailed": "Não foi possível salvar as configurações de atribuição automática.",
+      "readOnly": "Somente administradores e proprietários podem alterar estas configurações.",
+      "on": "Ativada",
+      "off": "Desativada",
+      "noMembers": "Ainda não há ninguém para atribuir. Convide proprietários, administradores ou agentes em Membros da equipe.",
+      "member": "Colega",
+      "share": "Parte",
+      "gets": "Recebe",
+      "unnamedMember": "Colega sem nome",
+      "roles": {
+        "owner": "Proprietário",
+        "admin": "Administrador",
+        "agent": "Agente"
+      },
+      "less": "Diminuir a parte de {name}",
+      "more": "Aumentar a parte de {name}",
+      "shareOf": "Parte de {name}",
+      "leftOut": "Fora do rodízio",
+      "percent": "{value}%",
+      "shareHint": "Exemplo: 2 e 1 significa que o primeiro colega recebe 2 de cada 3. 0 deixa alguém de fora. Leitores nunca são atribuídos.",
+      "workflowHint": "Precisa de condições, como só alguns formulários ou campanhas? Desative isto e use a etapa “Atribuir responsável” em Automações. O modo round robin dela usa as partes definidas aqui.",
+      "noOneInRotation": "{scope}: dê a pelo menos um colega uma parte maior que 0, ou desative.",
+      "leads": {
+        "title": "Leads",
+        "description": "Novos leads da Meta e manuais. Um lead adicionado à mão com um colega escolhido mantém essa escolha. Leads importados do histórico não são atribuídos."
+      },
+      "contacts": {
+        "title": "Contatos",
+        "description": "Todo contato novo: WhatsApp, importações, a API e leads. Quando um lead cria um contato novo, o contato fica com o responsável do lead."
+      }
     }
   },
   "SignupPage": {
@@ -3308,6 +3359,11 @@
       "assignedManyTitle": "{count, plural, one {# lead foi atribuído a você} other {# leads foram atribuídos a você}}",
       "assignedBy": "Atribuído por {name}",
       "tagsNeedContact": "Este lead não está vinculado a um contato, então não pode ter tags. As tags ficam nos contatos."
+    },
+    "assignment": {
+      "invalidBody": "Não foi possível ler as configurações de atribuição automática. Tente novamente.",
+      "notAMember": "Somente proprietários, administradores e agentes deste espaço podem estar no rodízio.",
+      "noOneInRotation": "Dê a pelo menos um colega uma parte maior que 0, ou desative a atribuição automática."
     }
   },
   "Marketing": {
@@ -4070,7 +4126,8 @@
       "noTagMatchAgent": "Nenhuma tag com esse nome. Peça a um administrador para criá-la.",
       "tagsHint": "As tags vão para o contato do lead. Pressione Enter para criar uma nova.",
       "tagsHintAgent": "As tags vão para o contato do lead. Só administradores e proprietários podem criar novas tags.",
-      "tagsSkipped": "O lead foi adicionado sem tags: as tags ficam nos contatos, e este lead não tem telefone nem contato correspondente."
+      "tagsSkipped": "O lead foi adicionado sem tags: as tags ficam nos contatos, e este lead não tem telefone nem contato correspondente.",
+      "autoAssign": "Automático (round robin)"
     },
     "delete": {
       "action": "Excluir",

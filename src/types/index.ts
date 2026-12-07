@@ -100,6 +100,8 @@ export interface Contact {
   id: string;
   user_id: string;
   account_id: string;
+  /** The teammate this contact belongs to (migration 0018). */
+  assigned_to?: string | null;
   /** Empty string for a contact Meta only ever identified by BSUID —
    *  see `wa_user_id`. */
   phone: string;
@@ -505,6 +507,8 @@ export type AutomationStepType =
   | 'add_tag'
   | 'remove_tag'
   | 'assign_conversation'
+  /** Set the owner of the contact, and of the lead when the run is for one. */
+  | 'assign_owner'
   | 'update_contact_field'
   | 'create_deal'
   | 'wait'

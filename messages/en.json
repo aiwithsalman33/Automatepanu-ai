@@ -648,7 +648,8 @@
         "email": "Email",
         "company": "Company",
         "tags": "Tags",
-        "createdAt": "Created"
+        "createdAt": "Created",
+        "assignedTo": "Assigned to"
       },
       "loading": "Loading contacts...",
       "noContactsMatch": "No contacts match your filters.",
@@ -680,7 +681,14 @@
         "leads": "Leads"
       },
       "leadBadge": "Lead",
-      "noLeadContactsYet": "No contacts from leads yet. Contacts appear here when a lead is linked to them."
+      "noLeadContactsYet": "No contacts from leads yet. Contacts appear here when a lead is linked to them.",
+      "filterAssignee": "Filter by owner",
+      "anyAssignee": "Any owner",
+      "assignedToMe": "Assigned to me",
+      "unassigned": "Unassigned",
+      "assignTo": "Assign to",
+      "toastAssigned": "{count, plural, one {# contact assigned} other {# contacts assigned}}",
+      "toastAssignFailed": "Couldn’t assign the contacts."
     },
     "form": {
       "addTitle": "Add Contact",
@@ -780,7 +788,11 @@
       "toastCustomFieldsFailed": "Failed to save custom fields",
       "toastTemplateSent": "Template \"{name}\" sent",
       "toastTemplateFailed": "Failed to send template: {reason}",
-      "networkError": "network error"
+      "networkError": "network error",
+      "assignedTo": "Assigned to",
+      "unassigned": "Unassigned",
+      "toastAssigned": "Owner updated",
+      "toastAssignFailed": "Couldn’t change the owner."
     },
     "importModal": {
       "title": "Import Contacts",
@@ -1301,7 +1313,8 @@
         "wait": "Wait",
         "condition": "Condition (If/Else)",
         "send_webhook": "Send Webhook",
-        "close_conversation": "Close Conversation"
+        "close_conversation": "Close Conversation",
+        "assign_owner": "Assign Owner (lead & contact)"
       },
       "triggers": {
         "new_message_received": {
@@ -1457,7 +1470,8 @@
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
         "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
-        "leadRepliedHint": "Yes: the lead wrote back since the lead arrived. Put a Wait before this to give them time."
+        "leadRepliedHint": "Yes: the lead wrote back since the lead arrived. Put a Wait before this to give them time.",
+        "roundRobinHint": "Picks the next teammate in turn, using the shares in Settings → Auto-assign: the leads rotation when the automation runs for a lead, otherwise the contacts rotation."
       },
       "preview": {
         "noText": "no text yet",
@@ -2171,7 +2185,8 @@
       "inbox": "Inbox",
       "members": "Team members",
       "api": "API keys",
-      "meta": "Meta Ads & Leads"
+      "meta": "Meta Ads & Leads",
+      "assignment": "Auto-assign"
     },
     "groups": {
       "account": "Account",
@@ -2536,6 +2551,42 @@
       "webhookUrl": "Callback URL",
       "webhookVerifyToken": "Verify token",
       "webhookSteps": "Use the same Meta app that issued the token. Meta checks the URL once when you save; leads from your selected Pages then come straight here."
+    },
+    "assignment": {
+      "title": "Auto-assign",
+      "description": "Share new leads and contacts among your team in turn (round robin). Give each teammate a number: their share of the rotation.",
+      "save": "Save",
+      "saved": "Auto-assign settings saved",
+      "saveFailed": "Couldn’t save the auto-assign settings.",
+      "readOnly": "Only admins and owners can change these settings.",
+      "on": "On",
+      "off": "Off",
+      "noMembers": "There’s nobody to assign yet. Invite owners, admins or agents in Team members.",
+      "member": "Teammate",
+      "share": "Share",
+      "gets": "Gets",
+      "unnamedMember": "Unnamed teammate",
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "agent": "Agent"
+      },
+      "less": "Lower {name}’s share",
+      "more": "Raise {name}’s share",
+      "shareOf": "{name}’s share",
+      "leftOut": "Left out",
+      "percent": "{value}%",
+      "shareHint": "Example: 2 and 1 means the first teammate gets 2 of every 3. 0 leaves someone out. Viewers are never assigned.",
+      "workflowHint": "Need conditions, such as only some forms or campaigns? Turn this off and use the “Assign owner” step in Automations. Its round-robin mode uses the shares set here.",
+      "noOneInRotation": "{scope}: give at least one teammate a share above 0, or turn it off.",
+      "leads": {
+        "title": "Leads",
+        "description": "New Meta and manual leads. A lead added by hand with a teammate chosen keeps that choice. Leads imported from history aren’t assigned."
+      },
+      "contacts": {
+        "title": "Contacts",
+        "description": "Every new contact: WhatsApp, imports, the API and leads. When a lead creates a new contact, the contact gets the lead’s owner."
+      }
     }
   },
   "SignupPage": {
@@ -3308,6 +3359,11 @@
       "assignedManyTitle": "{count, plural, one {# lead was assigned to you} other {# leads were assigned to you}}",
       "assignedBy": "Assigned by {name}",
       "tagsNeedContact": "This lead isn’t linked to a contact, so it can’t have tags. Tags are kept on contacts."
+    },
+    "assignment": {
+      "invalidBody": "The auto-assign settings couldn’t be read. Please try again.",
+      "notAMember": "Only owners, admins and agents of this workspace can be in the rotation.",
+      "noOneInRotation": "Give at least one teammate a share above 0, or turn auto-assign off."
     }
   },
   "Marketing": {
@@ -4070,7 +4126,8 @@
       "noTagMatchAgent": "No tag with that name. Ask an admin to create it.",
       "tagsHint": "Tags go on the lead’s contact. Press Enter to create a new one.",
       "tagsHintAgent": "Tags go on the lead’s contact. Only admins and owners can create new tags.",
-      "tagsSkipped": "The lead was added without tags: tags are kept on contacts, and this lead has no phone number or matching contact."
+      "tagsSkipped": "The lead was added without tags: tags are kept on contacts, and this lead has no phone number or matching contact.",
+      "autoAssign": "Automatic (round robin)"
     },
     "delete": {
       "action": "Delete",
