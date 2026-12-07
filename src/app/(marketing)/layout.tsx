@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { brand, marketingOrigin } from '@/config/brand';
-import { Footer, QuickLinks } from '@/components/marketing/footer';
+import { Footer } from '@/components/marketing/footer';
 import { Navbar } from '@/components/marketing/navbar';
 import { IntlProvider } from '@/components/intl-provider';
 
@@ -22,8 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
-  colorScheme: 'light',
+  themeColor: '#09090b',
+  colorScheme: 'dark',
 };
 
 export default async function MarketingLayout({
@@ -43,7 +43,6 @@ export default async function MarketingLayout({
         </a>
         <Navbar />
         <main id="main">{children}</main>
-        <QuickLinks />
         <Footer />
       </div>
     </IntlProvider>

@@ -6,10 +6,10 @@ export function LogoMark({ className }: { className?: string }) {
   return <BrandMark className={className} />;
 }
 
-/** The full logo for the marketing site (light pages by default). */
+/** The full logo for the marketing site (white ink: the site is dark). */
 export function Logo({
   className,
-  onDark = false,
+  onDark = true,
 }: {
   className?: string;
   onDark?: boolean;

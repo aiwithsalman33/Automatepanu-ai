@@ -11,7 +11,7 @@ export interface MarketingLogo {
   placeholder: boolean;
   /**
    * Tile colour behind the logo, for logos drawn for a dark background
-   * (e.g. white lettering on transparent) that vanish on the white strip.
+   * (e.g. white lettering on transparent). The others sit on a white tile.
    */
   background?: string;
 }

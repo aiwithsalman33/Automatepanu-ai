@@ -26,15 +26,15 @@ export function FeatureCard({
   return (
     <div
       className={cn(
-        'mk-lift border-mk-border flex flex-col rounded-xl border bg-white p-6',
+        'mk-lift border-mk-border flex flex-col rounded-2xl border bg-mk-surface p-6',
         className
       )}
     >
       {visual && (
-        <div className="bg-mk-bg-alt border-mk-border mb-5 rounded-lg border p-4">{visual}</div>
+        <div className="bg-mk-bg border-mk-border mb-6 rounded-xl border p-4">{visual}</div>
       )}
       <div className="flex items-center gap-2">
-        <h3 className="text-base font-semibold">{title}</h3>
+        <h3 className="text-lg font-semibold">{title}</h3>
         {badge && <Badge tone="outline">{badge}</Badge>}
       </div>
       <p className="text-mk-body mt-2 text-sm">{desc}</p>
@@ -66,14 +66,14 @@ export function ToolCard({
   return (
     <Link
       href={href}
-      className="mk-lift group border-mk-border flex flex-col rounded-xl border bg-white p-6"
+      className="mk-lift group border-mk-border flex flex-col rounded-2xl border bg-mk-surface p-6"
     >
       <span className="border-mk-border text-mk-heading inline-flex h-9 w-9 items-center justify-center rounded-lg border">
         <Icon aria-hidden className="h-4 w-4" />
       </span>
       <h3 className="mt-4 font-semibold">{name}</h3>
       <p className="text-mk-body mt-1 flex-1 text-sm">{desc}</p>
-      <span className="text-mk-primary mt-4 text-sm font-medium group-hover:underline">
+      <span className="text-mk-link mt-4 text-sm font-medium group-hover:underline">
         {cta} →
       </span>
     </Link>
@@ -82,7 +82,7 @@ export function ToolCard({
 
 export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="divide-mk-border border-mk-border mx-auto max-w-3xl divide-y rounded-xl border bg-white">
+    <div className="divide-mk-border border-mk-border mx-auto max-w-3xl divide-y rounded-2xl border bg-mk-surface">
       {items.map((it) => (
         <details key={it.q} className="group px-5 py-1 sm:px-6">
           <summary className="text-mk-heading flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left font-medium [&::-webkit-details-marker]:hidden">
@@ -110,9 +110,9 @@ export function LogoMarquee({
 }) {
   const row = [...logos, ...logos]; // duplicated for a seamless loop
   return (
-    <div className="border-mk-border border-y bg-white py-10">
+    <div className="border-mk-border border-y bg-mk-bg py-10">
       <Container>
-        <p className="text-mk-muted text-center text-sm font-medium">
+        <p className="text-mk-muted text-center font-mono text-xs tracking-[0.16em] uppercase">
           {title}
         </p>
       </Container>
@@ -125,11 +125,12 @@ export function LogoMarquee({
               className="flex h-16 w-44 shrink-0 items-center justify-center"
             >
               {logo.src ? (
+                // Customer files are drawn for white (most) or for a dark
+                // ground (those with a background colour), so each sits on
+                // its own tile and keeps its real colours.
                 <span
-                  className={`flex h-full w-full items-center justify-center ${
-                    logo.background ? 'rounded-xl px-3 py-2' : ''
-                  }`}
-                  style={logo.background ? { backgroundColor: logo.background } : undefined}
+                  className="flex h-full w-full items-center justify-center rounded-xl px-4 py-2.5 opacity-85 transition-opacity hover:opacity-100"
+                  style={{ backgroundColor: logo.background ?? '#ffffff' }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -138,7 +139,7 @@ export function LogoMarquee({
                     title={logo.name}
                     loading="lazy"
                     decoding="async"
-                    className="max-h-12 max-w-full object-contain"
+                    className="max-h-full max-w-full object-contain"
                   />
                 </span>
               ) : (
@@ -171,21 +172,21 @@ export function CtaBand({
   return (
     <section className="bg-mk-bg py-16 sm:py-20" aria-labelledby="mk-cta-title">
       <Container>
-        <div className="rounded-2xl bg-zinc-950 px-6 py-14 text-center sm:px-12">
+        <div className="mk-hero-wash border-mk-border rounded-3xl border px-6 py-16 text-center sm:px-12 sm:py-20">
           <h2
             id="mk-cta-title"
-            className="text-3xl !text-white sm:text-4xl"
+            className="text-3xl sm:text-5xl sm:leading-[1.1]"
           >
             {title}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-zinc-300">
+          <p className="text-mk-body mx-auto mt-5 max-w-2xl text-lg">
             {subtitle}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <MkButton href={primary.href} variant="white" size="lg">
+            <MkButton href={primary.href} size="lg">
               {primary.label}
             </MkButton>
-            <MkButton href={secondary.href} variant="outlineWhite" size="lg">
+            <MkButton href={secondary.href} variant="secondary" size="lg">
               {secondary.label}
             </MkButton>
           </div>

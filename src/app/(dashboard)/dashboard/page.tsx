@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
@@ -18,7 +18,6 @@ import {
   type DashboardOverview,
   type OverviewRange,
 } from '@/lib/dashboard/overview'
-import { derivePresence } from '@/lib/presence'
 
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
 import { AttentionRow } from '@/components/dashboard/attention-row'
@@ -123,13 +122,9 @@ function DashboardPageInner() {
 
   const data = overview?.days === range ? overview : null
 
-  const onlineCount = useMemo(
-    () =>
-      (overview?.replies.team ?? []).filter(
-        (m) => derivePresence(m.presence ?? undefined, m.lastSeenAt, now) === 'online',
-      ).length,
-    [overview, now],
-  )
+  // A one-person workspace has nothing to compare, so the Team card
+  // only shows once there is a teammate.
+  const showTeam = (data?.replies.team.length ?? 0) > 1
 
   if (failed && !data) {
     return (
@@ -137,10 +132,10 @@ function DashboardPageInner() {
     )
   }
 
-  // Header, setup bar, attention cards, KPI tiles, then volume, reply
-  // queue and Meta leads (left) beside pipeline, campaigns and team
-  // (right), and the activity feed at the bottom. Cards size to their
-  // content; none is stretched to match the other column.
+  // Header, setup bar, the attention strip (only when something needs
+  // acting on), four KPI tiles, then volume beside the reply queue,
+  // leads / pipeline / campaigns in one row, and activity (with the
+  // team table once there is more than one member).
   return (
     <div className="space-y-5">
       <OverviewHeader
@@ -157,27 +152,26 @@ function DashboardPageInner() {
       ) : (
         <>
           {data ? <SetupBar setup={data.setup} /> : null}
-          <AttentionRow data={data} now={now} onlineCount={onlineCount} />
+          <AttentionRow data={data} now={now} />
           <KpiRow data={data} currency={defaultCurrency} />
 
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-            {/* The cards are h-full by default; in these stacks they size
-                to their content. */}
-            <div className="flex min-w-0 flex-col gap-5 *:data-[slot=card]:h-auto">
-              <MessageVolumeCard data={data} />
-              <ReplyQueueCard data={data} now={now} />
-              <LeadsCard />
-            </div>
-            <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 xl:flex xl:flex-col *:data-[slot=card]:h-auto">
-              <PipelineCard data={data} currency={defaultCurrency} />
-              <CampaignsCard data={data} compact />
-              <div className="md:col-span-2 xl:col-span-1 *:data-[slot=card]:h-auto">
-                <TeamCard data={data} now={now} />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <MessageVolumeCard data={data} />
+            <ReplyQueueCard data={data} now={now} />
           </div>
 
-          <ActivityFeed items={activity} loading={activityLoading} />
+          {/* Leads hides itself for workspaces without Meta leads; the
+              remaining cards then share the row. */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
+            <LeadsCard />
+            <PipelineCard data={data} currency={defaultCurrency} />
+            <CampaignsCard data={data} compact />
+          </div>
+
+          <div className={showTeam ? 'grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : undefined}>
+            <ActivityFeed items={activity} loading={activityLoading} />
+            {showTeam ? <TeamCard data={data} now={now} /> : null}
+          </div>
         </>
       )}
     </div>

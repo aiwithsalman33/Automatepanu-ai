@@ -34,7 +34,7 @@ function Avatar({
   return (
     <span
       className={cn(
-        'bg-mk-soft text-mk-primary-hover inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+        'bg-mk-soft text-mk-link inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
         className
       )}
     >
@@ -45,7 +45,7 @@ function Avatar({
 
 function BubbleIn({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-mk-heading max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-white px-3.5 py-2 text-sm shadow-sm">
+    <div className="text-[#e9edef] max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-[#202c33] px-3.5 py-2 text-sm shadow-sm">
       {children}
     </div>
   );
@@ -53,10 +53,10 @@ function BubbleIn({ children }: { children: React.ReactNode }) {
 
 function BubbleOut({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-mk-heading max-w-[80%] self-end rounded-2xl rounded-tr-sm bg-[#dcf8c6] px-3.5 py-2 text-sm shadow-sm">
+    <div className="text-[#e9edef] max-w-[80%] self-end rounded-2xl rounded-tr-sm bg-[#005c4b] px-3.5 py-2 text-sm shadow-sm">
       {children}
       <CheckCheck
-        className="ml-1 inline h-3.5 w-3.5 text-sky-500"
+        className="ml-1 inline h-3.5 w-3.5 text-sky-300"
         aria-hidden
       />
     </div>
@@ -71,7 +71,7 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
   ];
   return (
     <div aria-hidden className="relative mx-auto w-full max-w-140">
-      <div className="border-mk-border shadow-mk-lg overflow-hidden rounded-xl border bg-white">
+      <div className="border-mk-border shadow-mk-lg overflow-hidden rounded-xl border bg-mk-surface">
         {/* window bar */}
         <div className="border-mk-border bg-mk-bg-alt flex items-center gap-1.5 border-b px-4 py-2.5">
           <span className="text-mk-muted text-xs font-medium">
@@ -80,7 +80,7 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr]">
           {/* list */}
-          <ul className="border-mk-border hidden border-r bg-white p-2 sm:block">
+          <ul className="border-mk-border hidden border-r bg-mk-surface p-2 sm:block">
             {chats.map((c) => (
               <li
                 key={c.i}
@@ -101,8 +101,8 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
             ))}
           </ul>
           {/* thread */}
-          <div className="flex min-h-75 flex-col bg-[#efeae2]">
-            <div className="flex items-center gap-2 border-b border-black/5 bg-white px-3 py-2">
+          <div className="flex min-h-75 flex-col bg-[#0b141a]">
+            <div className="flex items-center gap-2 border-b border-black/5 bg-mk-surface px-3 py-2">
               <Avatar initials="PS" className="h-7 w-7" />
               <div className="min-w-0 flex-1">
                 <p className="text-mk-heading truncate text-xs font-semibold">
@@ -112,10 +112,10 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
                   <Clock className="h-3 w-3" /> {l.windowLeft}
                 </p>
               </div>
-              <span className="bg-mk-soft text-mk-primary-hover rounded-full px-2 py-0.5 text-[10px] font-semibold">
+              <span className="bg-mk-soft text-mk-link rounded-full px-2 py-0.5 text-[10px] font-semibold">
                 {l.contactTag}
               </span>
-              <span className="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 sm:inline">
+              <span className="hidden rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 sm:inline">
                 {l.open}
               </span>
             </div>
@@ -123,8 +123,8 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
               <BubbleIn>{l.msgIn1}</BubbleIn>
               <BubbleOut>{l.msgOut1}</BubbleOut>
               <BubbleIn>{l.msgIn2}</BubbleIn>
-              <div className="border-mk-soft2 mt-auto rounded-xl border bg-white p-2.5">
-                <span className="bg-mk-soft text-mk-primary-hover inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold">
+              <div className="border-mk-soft2 mt-auto rounded-xl border bg-mk-surface p-2.5">
+                <span className="bg-mk-soft text-mk-link inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold">
                   <Bot className="h-3 w-3" /> {l.aiBadge}
                 </span>
                 <p className="text-mk-heading mt-1.5 text-xs">{l.aiDraft}</p>
@@ -154,7 +154,7 @@ export function MiniMock({ kind }: { kind: string }) {
           {['PS', 'RK', 'AM'].map((i, n) => (
             <div
               key={i}
-              className="flex items-center gap-2 rounded-lg bg-white p-2 shadow-sm"
+              className="flex items-center gap-2 rounded-lg bg-mk-surface p-2 shadow-sm"
             >
               <Avatar initials={i} className="h-6 w-6 text-[9px]" />
               <span className={cn(bar, 'flex-1')} />
@@ -163,7 +163,7 @@ export function MiniMock({ kind }: { kind: string }) {
                   'h-5 w-5 rounded-full text-center text-[9px] leading-5 font-semibold',
                   n === 0
                     ? 'bg-mk-primary text-white'
-                    : 'bg-mk-soft text-mk-primary-hover'
+                    : 'bg-mk-soft text-mk-link'
                 )}
               >
                 {n === 0 ? '2' : 'A'}
@@ -176,13 +176,13 @@ export function MiniMock({ kind }: { kind: string }) {
       return (
         <div
           aria-hidden
-          className="space-y-1.5 rounded-lg bg-white p-2 shadow-sm"
+          className="space-y-1.5 rounded-lg bg-mk-surface p-2 shadow-sm"
         >
           {[0, 1, 2].map((r) => (
             <div key={r} className="flex items-center gap-2">
               <span className="bg-mk-soft h-5 w-5 rounded-full" />
               <span className={cn(bar, 'w-16')} />
-              <span className="bg-mk-soft text-mk-primary-hover ml-auto rounded-full px-1.5 text-[9px] font-semibold">
+              <span className="bg-mk-soft text-mk-link ml-auto rounded-full px-1.5 text-[9px] font-semibold">
                 {['VIP', 'Lead', 'CSV'][r]}
               </span>
             </div>
@@ -193,13 +193,13 @@ export function MiniMock({ kind }: { kind: string }) {
       return (
         <div aria-hidden className="grid grid-cols-3 gap-1.5">
           {[2, 3, 1].map((n, c) => (
-            <div key={c} className="space-y-1.5 rounded-lg bg-white/70 p-1.5">
+            <div key={c} className="space-y-1.5 rounded-lg bg-mk-surface/70 p-1.5">
               <span className={cn(bar, 'bg-mk-soft2 block w-8')} />
               {Array.from({ length: n }, (_, k) => (
                 <span
                   key={k}
                   className={cn(
-                    'block h-5 rounded-md bg-white shadow-sm',
+                    'block h-5 rounded-md bg-mk-surface shadow-sm',
                     c === 1 && k === 0 && 'ring-mk-primary ring-2'
                   )}
                 />
@@ -212,7 +212,7 @@ export function MiniMock({ kind }: { kind: string }) {
       return (
         <div
           aria-hidden
-          className="space-y-1.5 rounded-lg bg-white p-2 shadow-sm"
+          className="space-y-1.5 rounded-lg bg-mk-surface p-2 shadow-sm"
         >
           {[
             ['Sent', 100],
@@ -247,7 +247,7 @@ export function MiniMock({ kind }: { kind: string }) {
                   'rounded-md px-2 py-1.5 shadow-sm',
                   i === 0
                     ? 'bg-mk-primary text-white'
-                    : 'text-mk-heading bg-white'
+                    : 'text-mk-heading bg-mk-surface'
                 )}
               >
                 {s}
@@ -271,7 +271,7 @@ export function MiniMock({ kind }: { kind: string }) {
             {['Pricing', 'Support', 'Agent'].map((b) => (
               <span
                 key={b}
-                className="rounded-md bg-white px-1.5 py-1 shadow-sm"
+                className="rounded-md bg-mk-surface px-1.5 py-1 shadow-sm"
               >
                 {b}
               </span>
@@ -283,7 +283,7 @@ export function MiniMock({ kind }: { kind: string }) {
       return (
         <div
           aria-hidden
-          className="border-mk-soft2 rounded-lg border bg-white p-2 shadow-sm"
+          className="border-mk-soft2 rounded-lg border bg-mk-surface p-2 shadow-sm"
         >
           <span className="bg-mk-primary inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold text-white">
             <Bot className="h-2.5 w-2.5" /> AI
@@ -298,7 +298,7 @@ export function MiniMock({ kind }: { kind: string }) {
           {['+91 98… · Sales', '+91 97… · Support'].map((n, i) => (
             <div
               key={n}
-              className="text-mk-heading flex items-center gap-2 rounded-lg bg-white px-2 py-1.5 text-[9px] font-semibold shadow-sm"
+              className="text-mk-heading flex items-center gap-2 rounded-lg bg-mk-surface px-2 py-1.5 text-[9px] font-semibold shadow-sm"
             >
               <span
                 className={cn(
@@ -315,7 +315,7 @@ export function MiniMock({ kind }: { kind: string }) {
       return (
         <pre
           aria-hidden
-          className="bg-mk-heading text-mk-soft2 overflow-hidden rounded-lg p-2 text-[9px] leading-relaxed"
+          className="bg-black/50 border-mk-border text-mk-link overflow-hidden rounded-lg border p-2 font-mono text-[9px] leading-relaxed"
         >
           {'POST /api/v1/messages\n{ "to": "+91…",\n  "type": "text" }'}
         </pre>
@@ -332,7 +332,7 @@ export function DeepDiveVisual({
 }: {
   kind: 'inbox' | 'automations' | 'ai' | 'broadcasts';
 }) {
-  const frame = 'rounded-2xl border border-mk-border bg-white p-5';
+  const frame = 'rounded-2xl border border-mk-border bg-mk-surface p-5';
   if (kind === 'inbox') {
     return (
       <div aria-hidden className={frame}>
@@ -345,11 +345,11 @@ export function DeepDiveVisual({
               </span>
             ))}
           </div>
-          <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+          <span className="flex items-center gap-1 rounded-full bg-amber-400/10 px-2.5 py-1 text-xs font-semibold text-amber-300">
             <Clock className="h-3.5 w-3.5" /> 21h left
           </span>
         </div>
-        <div className="space-y-2 rounded-xl bg-[#efeae2] p-3">
+        <div className="space-y-2 rounded-xl bg-[#0b141a] p-3">
           <BubbleIn>Can I change my delivery address?</BubbleIn>
           <BubbleOut>Of course — send me the new one 👍</BubbleOut>
         </div>
@@ -367,7 +367,7 @@ export function DeepDiveVisual({
             Keyword: “price”
           </span>
           <span className="bg-mk-soft2 h-4 w-px" />
-          <span className="border-mk-border text-mk-heading rounded-xl border bg-white px-4 py-2">
+          <span className="border-mk-border text-mk-heading rounded-xl border bg-mk-surface px-4 py-2">
             Send buttons
           </span>
           <span className="bg-mk-soft2 h-4 w-px" />
@@ -382,7 +382,7 @@ export function DeepDiveVisual({
             ))}
           </div>
           <span className="bg-mk-soft2 h-4 w-px" />
-          <span className="border-mk-border text-mk-heading rounded-xl border bg-white px-4 py-2">
+          <span className="border-mk-border text-mk-heading rounded-xl border bg-mk-surface px-4 py-2">
             Tag “Hot lead” → Assign
           </span>
         </div>
@@ -392,10 +392,10 @@ export function DeepDiveVisual({
   if (kind === 'ai') {
     return (
       <div aria-hidden className={frame}>
-        <div className="space-y-2 rounded-xl bg-[#efeae2] p-3">
+        <div className="space-y-2 rounded-xl bg-[#0b141a] p-3">
           <BubbleIn>Do you ship to Coimbatore?</BubbleIn>
         </div>
-        <div className="border-mk-soft2 mt-3 rounded-xl border bg-white p-3">
+        <div className="border-mk-soft2 mt-3 rounded-xl border bg-mk-surface p-3">
           <span className="bg-mk-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white">
             <Bot className="h-3 w-3" /> AI draft · from your knowledge base
           </span>

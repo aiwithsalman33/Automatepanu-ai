@@ -117,8 +117,8 @@ export function Navbar() {
       className={cn(
         'sticky top-0 z-50 border-b transition-colors',
         scrolled
-          ? 'border-mk-border bg-white/90 backdrop-blur'
-          : 'border-transparent bg-white'
+          ? 'border-mk-border bg-mk-bg/80 backdrop-blur'
+          : 'border-transparent bg-mk-bg'
       )}
     >
       <nav
@@ -142,7 +142,7 @@ export function Navbar() {
                 aria-expanded={open === m.id}
                 aria-controls={`mk-menu-${m.id}`}
                 onClick={() => setOpen(open === m.id ? null : m.id)}
-                className="text-mk-heading hover:bg-mk-soft hover:text-mk-primary-hover inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium"
+                className="text-mk-body hover:text-mk-heading inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium"
               >
                 {m.label}
                 <ChevronDown
@@ -156,7 +156,7 @@ export function Navbar() {
               {open === m.id && (
                 <div
                   id={`mk-menu-${m.id}`}
-                  className="border-mk-border shadow-mk-lg absolute top-full left-0 mt-2 w-[22rem] rounded-xl border bg-white p-2"
+                  className="border-mk-border shadow-mk-lg absolute top-full left-0 mt-2 w-[22rem] rounded-xl border bg-mk-surface p-2"
                 >
                   <ul>
                     {m.items.map((item) => (
@@ -182,7 +182,7 @@ export function Navbar() {
                     <Link
                       href={m.footer.href}
                       onClick={() => setOpen(null)}
-                      className="bg-mk-bg-alt2 text-mk-primary-hover hover:bg-mk-soft mt-1 block rounded-xl px-3 py-2.5 text-sm font-semibold"
+                      className="bg-mk-bg-alt2 text-mk-link hover:bg-mk-soft mt-1 block rounded-xl px-3 py-2.5 text-sm font-semibold"
                     >
                       {m.footer.title} →
                     </Link>
@@ -225,7 +225,7 @@ export function Navbar() {
       {drawer && (
         <div
           id="mk-drawer"
-          className="border-mk-border max-h-[calc(100dvh-4rem)] overflow-y-auto border-t bg-white lg:hidden"
+          className="border-mk-border max-h-[calc(100dvh-4rem)] overflow-y-auto border-t bg-mk-surface lg:hidden"
         >
           <div className="space-y-1 px-4 py-4">
             {menus.map((m) => (

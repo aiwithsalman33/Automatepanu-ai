@@ -80,12 +80,10 @@
   },
   "Dashboard": {
     "activityFeed": {
-      "title": "Recent Activity",
+      "title": "Recent activity",
       "viewAll": "View all →",
       "noActivity": "No activity yet",
       "noActivityHint": "Activity from messages, deals, broadcasts, and automations will appear here.",
-      "showingOf": "Showing {visible} of {totalLoaded}{plus}",
-      "show": "Show",
       "timeS": "{sec}s ago",
       "timeM": "{min}m ago",
       "timeH": "{hr}h ago",
@@ -110,7 +108,9 @@
         "unknown": "Unknown",
         "aContact": "a contact",
         "automationFallback": "Automation"
-      }
+      },
+      "showMore": "Show more",
+      "showLess": "Show less"
     },
     "emptyState": {
       "title": "Not enough data yet"
@@ -149,15 +149,12 @@
         "unavailable": "Couldn't check your number"
       },
       "attention": {
-        "waiting": "Waiting for a reply",
-        "waitingMeta": "Oldest {wait} · {count} over target",
-        "waitingNone": "Everyone has a reply",
-        "unassigned": "Unassigned",
-        "onlineNow": "{count, plural, =0 {No teammates online} =1 {1 teammate online} other {# teammates online}}",
-        "closing": "Reply windows closing",
-        "closingMeta": "Free replies end within 2 hours",
-        "failed": "Failed messages",
-        "failedMeta": "Last 24 hours · see why"
+        "title": "Needs attention",
+        "waitingCount": "{count, plural, one {# chat waiting for a reply} other {# chats waiting for a reply}}",
+        "oldest": "oldest {wait}",
+        "unassignedCount": "{count} unassigned",
+        "closingCount": "{count, plural, one {# reply window closing} other {# reply windows closing}}",
+        "failedCount": "{count, plural, one {# failed message} other {# failed messages}}"
       },
       "failedDialog": {
         "title": "Failed messages",
@@ -177,10 +174,6 @@
         "resolvedInfo": "Conversations closed in this period.",
         "dealsWon": "Deals won",
         "dealsWonInfo": "Deals moved to won in this period, and their total value.",
-        "readRate": "Broadcast read rate",
-        "readRateInfo": "Read messages divided by delivered messages, for broadcasts sent in this period.",
-        "readOfDelivered": "{read} read of {delivered} delivered",
-        "noBroadcasts": "No broadcasts in this period",
         "none": "—",
         "vsPrevious": {
           "1": "vs yesterday",
@@ -220,7 +213,6 @@
         "title": "Reply queue",
         "description": "Longest wait first",
         "openInbox": "Open inbox",
-        "empty": "You're all caught up",
         "emptyHint": "No customer is waiting for a reply.",
         "unknownContact": "Unknown contact",
         "noPreview": "No preview",
@@ -336,7 +328,7 @@
       },
       "metaHealth": {
         "title": "Meta Ads & Leads connection",
-        "label": "Meta Ads",
+        "label": "Meta ads",
         "state": {
           "healthy": "Healthy",
           "needs_attention": "Needs attention",
@@ -353,11 +345,10 @@
         "noChange": "No change vs previous 7 days",
         "awaiting": "{count, plural, one {# lead is} other {# leads are}} still New",
         "empty": "No leads yet. New ones appear here as soon as someone fills in your form.",
-        "today": "Today",
         "thisWeek": "Last 7 days",
         "costPerLead": "Cost per lead",
-        "responseRate": "Replied on WhatsApp",
-        "responseRateHint": "{replied} of {total} in the last 7 days"
+        "responseRate": "Replied",
+        "responseRateHint": "{replied} of {total}"
       }
     }
   },
@@ -624,7 +615,7 @@
       "customFieldsBtn": "Custom fields",
       "selectAllOnPage": "Select all contacts on this page",
       "importBtn": "Import",
-      "addContactBtn": "Add Contact",
+      "addContactBtn": "Add contact",
       "searchPlaceholder": "Search by name, phone, or email...",
       "filterByTags": "Filter by tags",
       "clearAll": "Clear all",
@@ -650,11 +641,11 @@
       "deleteAction": "Delete",
       "showingPagination": "Showing {start}-{end} of {total}",
       "pageCount": "Page {page} of {total}",
-      "deleteContactTitle": "Delete Contact",
+      "deleteContactTitle": "Delete contact",
       "deleteContactDesc": "Are you sure you want to delete {name}? This action cannot be undone.",
       "cancel": "Cancel",
       "deleteBtn": "Delete",
-      "deleteBulkTitle": "Delete Contacts",
+      "deleteBulkTitle": "Delete contacts",
       "deleteBulkDesc": "Are you sure you want to delete {count} selected contacts? This action cannot be undone.",
       "toastFailedLoad": "Failed to load contacts",
       "toastFailedDelete": "Failed to delete contact",
@@ -681,13 +672,13 @@
       "toastAssignFailed": "Couldn’t assign the contacts."
     },
     "form": {
-      "addTitle": "Add Contact",
+      "addTitle": "Add contact",
       "addDesc": "Create a new contact. Name is required.",
-      "editTitle": "Edit Contact",
+      "editTitle": "Edit contact",
       "editDesc": "Update contact details and tags.",
       "nameLabel": "Name",
       "namePlaceholder": "Jane Doe",
-      "phoneLabel": "Phone Number",
+      "phoneLabel": "Phone number",
       "phonePlaceholder": "+1234567890",
       "phoneHint": "Include country code, e.g. +1 for US",
       "emailLabel": "Email",
@@ -699,7 +690,7 @@
       "noTagsFound": "No tags found.",
       "createTagAction": "Create tag \"{value}\"",
       "cancel": "Cancel",
-      "save": "Save Contact",
+      "save": "Save contact",
       "update": "Update",
       "create": "Create",
       "toastSuccessAdd": "Contact created successfully",
@@ -721,7 +712,7 @@
         "details": "Details",
         "activity": "Activity",
         "notes": "Notes",
-        "custom": "Custom Fields",
+        "custom": "Custom fields",
         "deals": "Deals",
         "tags": "Tags",
         "noTags": "No tags",
@@ -733,26 +724,26 @@
         "message": "Message",
         "delete": "Delete"
       },
-      "contactInfo": "Contact Information",
+      "contactInfo": "Contact information",
       "unnamed": "Unknown",
       "contactDetailsDesc": "Contact details",
       "name": "Name",
       "phone": "Phone",
       "email": "Email",
       "company": "Company",
-      "createdAt": "Created At",
-      "customFields": "Custom Fields",
+      "createdAt": "Created at",
+      "customFields": "Custom fields",
       "noCustomFields": "No custom fields defined. Create them in Settings.",
       "manageFields": "Manage fields",
       "enterCustomField": "Enter {name}...",
       "activityTab": {
-        "title": "Activity History",
+        "title": "Activity history",
         "noActivity": "No activity yet."
       },
       "notesTab": {
-        "title": "Internal Notes",
+        "title": "Internal notes",
         "placeholder": "Write a note...",
-        "save": "Add Note",
+        "save": "Add note",
         "noNotes": "No notes yet."
       },
       "dealsTab": {
@@ -763,8 +754,8 @@
         "noTagsAvailable": "No tags available. Create tags in Settings."
       },
       "sendTemplateBtn": "Send template",
-      "saveChangesBtn": "Save Changes",
-      "saveCustomFieldsBtn": "Save Custom Fields",
+      "saveChangesBtn": "Save changes",
+      "saveCustomFieldsBtn": "Save custom fields",
       "toastPhoneRequired": "Phone number is required",
       "toastPhoneNeedsCountryCode": "Include the country code — the number must start with + (e.g. +14155550123)",
       "toastUpdateFailed": "Failed to update contact",
@@ -785,7 +776,7 @@
       "toastAssignFailed": "Couldn’t change the owner."
     },
     "importModal": {
-      "title": "Import Contacts",
+      "title": "Import contacts",
       "desc": "Upload a CSV with a required <phoneCode>phone</phoneCode> column. Optional: <nameCode>name</nameCode>, <emailCode>email</emailCode>, <companyCode>company</companyCode>, <tagsCode>tags</tagsCode> (comma-separated; quote multi-tag cells).",
       "uploadDropzone": "Click to choose a CSV file",
       "uploadHint": ".csv up to your browser limit",
@@ -858,30 +849,30 @@
   },
   "Pipelines": {
     "page": {
-      "selectPipeline": "Select Pipeline",
+      "selectPipeline": "Select pipeline",
       "noPipelinesYet": "No pipelines yet",
-      "managePipelines": "Manage Pipelines",
-      "addPipeline": "Add Pipeline",
-      "addDeal": "Add Deal",
+      "managePipelines": "Manage pipelines",
+      "addPipeline": "Add pipeline",
+      "addDeal": "Add deal",
       "createToStartTracking": "Create a pipeline to start tracking deals",
-      "createPipeline": "Create Pipeline",
-      "newPipeline": "New Pipeline",
-      "pipelineName": "Pipeline Name",
+      "createPipeline": "Create pipeline",
+      "newPipeline": "New pipeline",
+      "pipelineName": "Pipeline name",
       "pipelineNamePlaceholder": "e.g., Enterprise Sales",
       "defaultStagesDesc": "Default stages (New Lead → Won) will be created automatically.",
       "cancel": "Cancel",
       "creating": "Creating...",
-      "createPipelineBtn": "Create Pipeline",
+      "createPipelineBtn": "Create pipeline",
       "toastFailedLoadPipelines": "Failed to load pipelines",
       "toastFailedMoveDeal": "Failed to move deal",
       "toastFailedCreatePipeline": "Failed to create pipeline",
       "toastPipelineCreated": "Pipeline created",
       "toastNotLinkedToAccount": "Your profile is not linked to an account.",
-      "defaultPipelineName": "Sales Pipeline",
+      "defaultPipelineName": "Sales pipeline",
       "defaultStages": {
-        "newLead": "New Lead",
+        "newLead": "New lead",
         "qualified": "Qualified",
-        "proposalSent": "Proposal Sent",
+        "proposalSent": "Proposal sent",
         "negotiation": "Negotiation",
         "won": "Won"
       },
@@ -892,7 +883,7 @@
     },
     "board": {
       "dropDealHere": "Drop a deal here",
-      "addDeal": "Add Deal",
+      "addDeal": "Add deal",
       "closedColumn": "Won and lost deals",
       "won": "Won",
       "lost": "Lost",
@@ -910,8 +901,8 @@
       "closedWon": "Closed"
     },
     "form": {
-      "editDeal": "Edit Deal",
-      "newDeal": "New Deal",
+      "editDeal": "Edit deal",
+      "newDeal": "New deal",
       "title": "Title",
       "titlePlaceholder": "Deal title",
       "contact": "Contact",
@@ -920,9 +911,9 @@
       "linkToConversation": "Link to Conversation",
       "value": "Value",
       "currency": "Currency",
-      "expectedCloseDate": "Expected Close Date",
+      "expectedCloseDate": "Expected close date",
       "stage": "Stage",
-      "assignedTo": "Assigned To",
+      "assignedTo": "Assigned to",
       "unassigned": "Unassigned",
       "notes": "Notes",
       "notesPlaceholder": "Add notes...",
@@ -932,12 +923,12 @@
       "reopenDeal": "Reopen deal",
       "cancel": "Cancel",
       "saving": "Saving...",
-      "saveChanges": "Save Changes",
-      "createDeal": "Create Deal",
+      "saveChanges": "Save changes",
+      "createDeal": "Create deal",
       "deletePrompt": "Delete this deal?",
       "confirm": "Confirm",
       "deleting": "Deleting...",
-      "deleteDeal": "Delete Deal",
+      "deleteDeal": "Delete deal",
       "toastRequired": "Title, contact, and stage are required",
       "toastFailedSave": "Failed to save deal",
       "toastNotSignedIn": "Not signed in",
@@ -953,19 +944,19 @@
       "toastDeleted": "Deal deleted"
     },
     "settings": {
-      "managePipeline": "Manage Pipeline",
-      "deletePipeline": "Delete Pipeline",
+      "managePipeline": "Manage pipeline",
+      "deletePipeline": "Delete pipeline",
       "deletePipelineDesc": "This will archive all deals in this pipeline. This cannot be undone.",
       "cancel": "Cancel",
       "deleting": "Deleting...",
-      "deletePipelineBtn": "Delete Pipeline",
-      "pipelineName": "Pipeline Name",
+      "deletePipelineBtn": "Delete pipeline",
+      "pipelineName": "Pipeline name",
       "stages": "Stages",
       "newStageNamePlaceholder": "New stage name",
       "add": "Add",
       "createNewPipeline": "Create a new pipeline",
       "saving": "Saving...",
-      "saveChanges": "Save Changes",
+      "saveChanges": "Save changes",
       "dragToReorder": "Drag to reorder",
       "changeColor": "Change color",
       "toastFailedSave": "Failed to save pipeline",
@@ -978,17 +969,17 @@
       "pickColor": "Pick color {color}"
     },
     "analytics": {
-      "totalDeals": "Total Deals",
+      "totalDeals": "Total deals",
       "totalDealsTooltip": "Count of every deal in this pipeline that isn't marked as Lost. Won deals are still included.",
-      "pipelineValue": "Pipeline Value",
+      "pipelineValue": "Pipeline value",
       "pipelineValueTooltip": "Sum of the dollar values of all deals in this pipeline, excluding deals marked as Lost.",
-      "avgDealSize": "Avg Deal Size",
+      "avgDealSize": "Avg deal size",
       "avgDealSizeTooltip": "Pipeline Value divided by Total Deals — the average value of a single non-lost deal.",
-      "weightedValue": "Weighted Value",
+      "weightedValue": "Weighted value",
       "weightedValueTooltip": "Expected revenue: each open deal's value × its stage probability. First stage ≈ 10%, stages progress up to 90%, Won = 100%. Lost deals are excluded.",
-      "wonThisMonth": "Won This Month",
+      "wonThisMonth": "Won this month",
       "wonThisMonthTooltip": "Deals marked as Won since the first day of the current month.",
-      "lostThisMonth": "Lost This Month",
+      "lostThisMonth": "Lost this month",
       "lostThisMonthTooltip": "Deals marked as Lost since the first day of the current month.",
       "howCalculated": "How {label} is calculated",
       "wonLost": "Won / lost"
@@ -998,7 +989,7 @@
     "page": {
       "title": "Broadcasts",
       "subtitle": "Send bulk messages to your contacts using approved templates.",
-      "newBroadcast": "New Broadcast",
+      "newBroadcast": "New broadcast",
       "noBroadcastsYet": "No broadcasts yet",
       "createFirst": "Create your first broadcast to reach your contacts at scale.",
       "table": {
@@ -1058,7 +1049,7 @@
         "error": "Error"
       },
       "stats": {
-        "totalRecipients": "Total Recipients",
+        "totalRecipients": "Total recipients",
         "sent": "Sent",
         "delivered": "Delivered",
         "read": "Read",
@@ -1080,7 +1071,7 @@
       "unknownContact": "Unknown"
     },
     "new": {
-      "title": "New Broadcast",
+      "title": "New broadcast",
       "subtitle": "Create and send a broadcast message to your contacts.",
       "steps": {
         "template": "Template",
@@ -1110,12 +1101,12 @@
         "errorLoad": "Failed to load templates"
       },
       "selectAudience": {
-        "title": "Select Audience",
+        "title": "Select audience",
         "subtitle": "Choose who will receive this broadcast.",
         "method": {
-          "all": "All Contacts",
+          "all": "All contacts",
           "tags": "Filter by Tags",
-          "customField": "Custom Field",
+          "customField": "Custom field",
           "csv": "Upload CSV"
         },
         "allDesc": "Send to all {count} contacts in your database.",
@@ -1123,7 +1114,7 @@
         "tagDesc": "Send to contacts matching specific tags.",
         "customFieldDesc": "Send to contacts matching a custom field rule.",
         "csvDesc": "Upload a CSV with phone numbers (and optional names).",
-        "selectTags": "Select Tags",
+        "selectTags": "Select tags",
         "searchTags": "Search tags...",
         "noTagsFound": "No tags found.",
         "excludeTags": "Exclude Tags (Optional)",
@@ -1144,28 +1135,28 @@
         "errorLoadFields": "Failed to load custom fields",
         "errorCsvParse": "Could not parse CSV file.",
         "errorCsvMissingPhone": "CSV must have a 'phone' column.",
-        "audienceSummary": "Audience Summary",
+        "audienceSummary": "Audience summary",
         "calculating": "Calculating…",
         "estimatedRecipients": "estimated recipients",
         "selectTypeForEstimate": "Select an audience type to see the estimate."
       },
       "personalize": {
-        "title": "Personalize Variables",
+        "title": "Personalize variables",
         "subtitle": "Map your template variables to contact fields or provide static values.",
-        "headerImage": "Header Image",
+        "headerImage": "Header image",
         "headerImageDesc": "This template requires a header image.",
         "imageUrl": "Image URL",
         "imageUrlPlaceholder": "https://example.com/image.jpg",
         "variables": "Variables",
         "varDesc": "Set values for {{name}}",
         "type": "Type",
-        "typeStatic": "Static Value",
-        "typeContact": "Contact Field",
-        "typeCustom": "Custom Field",
-        "staticValue": "Static Value",
-        "contactField": "Contact Field",
+        "typeStatic": "Static value",
+        "typeContact": "Contact field",
+        "typeCustom": "Custom field",
+        "staticValue": "Static value",
+        "contactField": "Contact field",
         "selectContactField": "Select field...",
-        "customField": "Custom Field",
+        "customField": "Custom field",
         "selectCustomField": "Select custom field...",
         "preview": "Preview",
         "previewSample": "Showing preview with sample data.",
@@ -1188,7 +1179,7 @@
       "scheduleSend": {
         "title": "Review & Send",
         "subtitle": "Give your broadcast a name and confirm sending.",
-        "broadcastName": "Broadcast Name",
+        "broadcastName": "Broadcast name",
         "broadcastNamePlaceholder": "e.g., Summer Promo",
         "summary": "Summary",
         "template": "Template:",
@@ -1200,14 +1191,14 @@
         "variables": "Variables:",
         "variablesMapped": "{count} mapped",
         "saveDraft": "Save as Draft",
-        "sendNow": "Send Broadcast",
+        "sendNow": "Send broadcast",
         "sending": "Sending...",
         "preparing": "Preparing...",
         "progressDesc": "Processing {current} of {total} recipients...",
         "toastFailedPreview": "Failed to load preview data",
-        "estimatedReach": "Estimated Reach",
+        "estimatedReach": "Estimated reach",
         "language": "Language",
-        "confirmTitle": "Confirm Broadcast",
+        "confirmTitle": "Confirm broadcast",
         "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
       }
     },
@@ -1230,7 +1221,7 @@
     "list": {
       "title": "Automations",
       "subtitle": "Build workflows that react to WhatsApp® events automatically.",
-      "create": "Create Automation",
+      "create": "Create automation",
       "retry": "Retry",
       "templatesTitle": "Quick-start templates",
       "emptyTitle": "No automations yet",
@@ -1242,7 +1233,7 @@
       "deactivate": "Deactivate",
       "edit": "Edit",
       "duplicate": "Duplicate",
-      "viewLogs": "View Logs",
+      "viewLogs": "View logs",
       "delete": "Delete",
       "cancel": "Cancel",
       "deleteTitle": "Delete automation",
@@ -1291,24 +1282,24 @@
     },
     "builder": {
       "steps": {
-        "send_message": "Send Message",
-        "send_buttons": "Send Buttons",
-        "send_list": "Send List",
-        "send_template": "Send Template",
-        "add_tag": "Add Tag",
-        "remove_tag": "Remove Tag",
-        "assign_conversation": "Assign Conversation",
-        "update_contact_field": "Update Contact Field",
-        "create_deal": "Create Deal",
+        "send_message": "Send message",
+        "send_buttons": "Send buttons",
+        "send_list": "Send list",
+        "send_template": "Send template",
+        "add_tag": "Add tag",
+        "remove_tag": "Remove tag",
+        "assign_conversation": "Assign conversation",
+        "update_contact_field": "Update contact field",
+        "create_deal": "Create deal",
         "wait": "Wait",
         "condition": "Condition (If/Else)",
-        "send_webhook": "Send Webhook",
-        "close_conversation": "Close Conversation",
+        "send_webhook": "Send webhook",
+        "close_conversation": "Close conversation",
         "assign_owner": "Assign Owner (lead & contact)"
       },
       "triggers": {
         "new_message_received": {
-          "label": "New Message Received",
+          "label": "New message received",
           "hint": "Any incoming message"
         },
         "first_inbound_message": {
@@ -1316,7 +1307,7 @@
           "hint": "First time this contact ever messages you (works for manually-added contacts too)"
         },
         "keyword_match": {
-          "label": "Keyword Match",
+          "label": "Keyword match",
           "hint": "Message contains specific keyword(s)"
         },
         "interactive_reply": {
@@ -1324,15 +1315,15 @@
           "hint": "Customer taps a button or list row whose id matches — chain menus across automations"
         },
         "new_contact_created": {
-          "label": "New Contact Created",
+          "label": "New contact created",
           "hint": "When a contact is auto-created from an incoming message or a Meta lead"
         },
         "conversation_assigned": {
-          "label": "Conversation Assigned",
+          "label": "Conversation assigned",
           "hint": "When assigned to an agent"
         },
         "tag_added": {
-          "label": "Tag Added",
+          "label": "Tag added",
           "hint": "When a tag is added to a contact"
         },
         "time_based": {
@@ -1340,7 +1331,7 @@
           "hint": "On a recurring schedule"
         },
         "meta_lead_received": {
-          "label": "Meta Lead Received",
+          "label": "Meta lead received",
           "hint": "Someone submits one of your Meta Lead Ads forms"
         }
       },
@@ -1357,7 +1348,7 @@
       "active": "Active",
       "activeAria": "Active",
       "save": "Save",
-      "saveDraft": "Save Draft",
+      "saveDraft": "Save draft",
       "untitled": "Untitled automation",
       "backToAutomations": "Back to automations",
       "toasts": {
@@ -1480,7 +1471,7 @@
       "lead": {
         "noOptions": "No Pages, forms or campaigns yet. Leave these empty to answer every lead.",
         "pages": "Only from these Pages",
-        "anyPage": "Any Page",
+        "anyPage": "Any page",
         "forms": "Only from these forms",
         "anyForm": "Any form",
         "campaigns": "Only from these campaigns",
@@ -1940,7 +1931,7 @@
       "submitFailedHttp": "Submit failed (HTTP {status})",
       "syncing": "Syncing…",
       "syncTitle": "Pull approved templates from your Meta WhatsApp Business Account",
-      "newTemplate": "New Template",
+      "newTemplate": "New template",
       "noTemplates": "No templates yet.",
       "createFirst": "Create your first message template to get started.",
       "editTitle": "Editing triggers Meta re-review — status flips to PENDING.",
@@ -1953,12 +1944,12 @@
       "deleteLocallyAria": "Delete template locally",
       "deleteMetaLocallyTitle": "Delete from Meta and locally",
       "deleteLocallyTitle": "Delete locally",
-      "dialogEditTitle": "Edit Message Template",
-      "dialogNewTitle": "New Message Template",
+      "dialogEditTitle": "Edit message template",
+      "dialogNewTitle": "New message template",
       "dialogEditDesc": "Save your changes to re-submit to Meta. Status will flip back to PENDING during review.",
       "dialogNewDesc": "Build a template and submit it to Meta for approval. Once approved, you can use it in broadcasts and the inbox.",
       "authWarning": "AUTHENTICATION templates have a fixed body + OTP button shape that needs a different builder. Create them in Meta WhatsApp Manager for now and use <bold>Sync from Meta</bold> to bring them in.",
-      "templateName": "Template Name",
+      "templateName": "Template name",
       "namePlaceholder": "e.g. order_confirmation",
       "nameFixed": "Name is fixed once a template exists on Meta — create a new template to change it.",
       "nameHint": "Lowercase letters, digits, and underscores only.",
@@ -1987,7 +1978,7 @@
       "mediaHint": "Upload a file or paste a public HTTPS link — we upload it to Meta for review automatically.",
       "videoHint": " MP4 or 3GPP, ≤16 MB, ≤60 seconds recommended.",
       "documentHint": " PDF, Word, PowerPoint, Excel or text, ≤100 MB via link (≤16 MB when uploaded here).",
-      "bodyText": "Body Text",
+      "bodyText": "Body text",
       "bodyPlaceholder": "Hello {{1}}, your order {{2}} is confirmed.",
       "bodyHint": "Use {{1}}, {{2}} for variables (must be contiguous starting at {{1}}).",
       "sampleValues": "Sample values (Meta uses these to review your template)",
@@ -1996,12 +1987,12 @@
       "footer": "Footer (optional)",
       "footerPlaceholder": "Optional footer text (max 60 chars)",
       "buttons": "Buttons (optional)",
-      "addButton": "Add Button",
+      "addButton": "Add button",
       "buttonsLimit": "Up to {max} buttons. QUICK_REPLY buttons must come before URL / phone / copy-code buttons.",
-      "btnQuickReply": "Quick Reply",
+      "btnQuickReply": "Quick reply",
       "btnUrl": "URL",
       "btnPhone": "Phone",
-      "btnCopyCode": "Copy Code",
+      "btnCopyCode": "Copy code",
       "btnLabelPlaceholder": "Button label",
       "urlPlaceholder": "https://example.com/path or with {{1}} suffix",
       "urlSamplePlaceholder": "Example value for {{1}} (required when URL has a variable)",
@@ -2062,9 +2053,9 @@
       "description": "Connect your Meta WhatsApp Business API. Credentials, webhook, and setup steps all live here.",
       "tokenCorrupted": "Stored token can't be decrypted",
       "resetting": "Resetting...",
-      "resetConfig": "Reset Configuration",
+      "resetConfig": "Reset configuration",
       "credentialsValid": "Credentials valid",
-      "notConnected": "Not Connected",
+      "notConnected": "Not connected",
       "connectedDesc": "Your access token authenticates with Meta. See Registration status below for whether webhooks are actually wired.",
       "notConnectedDesc": "Configure your Meta API credentials below to connect your WhatsApp Business account.",
       "registered": "Registered — Meta will deliver events to Ax Chat",
@@ -2082,10 +2073,10 @@
       "apiCredentialsDesc": "Enter your Meta WhatsApp Business API credentials.",
       "phoneNumberId": "Phone Number ID",
       "wabaId": "WhatsApp Business Account ID",
-      "accessToken": "Permanent Access Token",
+      "accessToken": "Permanent access token",
       "accessTokenPlaceholder": "Enter your access token",
       "tokenHidden": "Token is hidden for security. Re-enter it to update configuration.",
-      "webhookVerifyToken": "Webhook Verify Token",
+      "webhookVerifyToken": "Webhook verify token",
       "webhookVerifyTokenPlaceholder": "Create a custom verify token",
       "webhookVerifyTokenHint": "A custom string you create. Must match the token you set in Meta webhook settings.",
       "webhookVerifyTokenSaved": "Saved. Leave as is to keep it, or enter a new value to rotate.",
@@ -2093,10 +2084,10 @@
       "optional": "(optional)",
       "pinPlaceholder": "6-digit PIN from Meta WhatsApp Manager",
       "pinHint": "Needed only to wire inbound messages for a production number. Set it in Meta Business Manager → WhatsApp Accounts → Phone Numbers → Two-step verification, then paste it here so Ax Chat can subscribe the number — otherwise Meta routes inbound events to whichever app last claimed it (the symptom that hits second numbers under a shared WABA). Meta test numbers have no PIN and are pre-registered — leave this blank for them. Leaving it blank also keeps an existing registration untouched.",
-      "webhookTitle": "Webhook Configuration",
+      "webhookTitle": "Webhook configuration",
       "webhookDesc": "Use this URL as your webhook callback in the Meta App Dashboard.",
       "webhookUrl": "Webhook Callback URL",
-      "mediaTitle": "Attachment Storage",
+      "mediaTitle": "Attachment storage",
       "mediaDesc": "Meta deletes received media about 30 days after it arrives. Attachments can be copied to your own storage so they stay viewable.",
       "mirrorInbound": "Keep inbound attachments",
       "mirrorInboundDesc": "Save a copy of every photo, video, voice note and document customers send. Uses your workspace file storage; files over 16 MB are skipped.",
@@ -2125,10 +2116,10 @@
       "phoneNumberIdPlaceholder": "e.g. 100234567890123",
       "wabaIdPlaceholder": "e.g. 100234567890456",
       "saving": "Saving...",
-      "saveConfig": "Save Configuration",
+      "saveConfig": "Save configuration",
       "testing": "Testing...",
       "testConnection": "Test API Connection",
-      "setupInstructions": "Setup Instructions",
+      "setupInstructions": "Setup instructions",
       "setupInstructionsDesc": "Follow these steps to connect your WhatsApp Business API.",
       "step1": "Create a Meta App",
       "step1_1": "Go to developers.facebook.com",
@@ -2144,7 +2135,7 @@
       "step3_2": "Copy your <strong class=\"text-foreground\">Phone Number ID</strong>",
       "step3_3": "Copy your <strong class=\"text-foreground\">WhatsApp Business Account ID</strong>",
       "step3_4": "Generate a <strong class=\"text-foreground\">Permanent Access Token</strong> from Business Settings > System Users",
-      "step4": "Configure Webhooks",
+      "step4": "Configure webhooks",
       "step4_1": "Go to WhatsApp > Configuration",
       "step4_2": "Click \"Edit\" on the Webhook section",
       "step4_3": "Paste the <strong class=\"text-foreground\">Webhook Callback URL</strong> from above",
@@ -2806,12 +2797,12 @@
     "REJECTED": "Rejected",
     "PAUSED": "Paused",
     "DISABLED": "Disabled",
-    "IN_APPEAL": "In Appeal",
-    "PENDING_DELETION": "Pending Deletion"
+    "IN_APPEAL": "In appeal",
+    "PENDING_DELETION": "Pending deletion"
   },
   "StarterAutomations": {
     "welcome_message": {
-      "name": "Welcome Message",
+      "name": "Welcome message",
       "description": "Auto-reply to first-time contacts with a greeting.",
       "text": "Hi! 👋 Thanks for reaching out. We'll get back to you shortly."
     },
@@ -2821,7 +2812,7 @@
       "text": "Thanks for your message! Our team is offline right now (9am–6pm) and will reply first thing tomorrow."
     },
     "lead_qualifier": {
-      "name": "Lead Qualifier",
+      "name": "Lead qualifier",
       "description": "Ask qualification questions to filter inbound leads.",
       "keywords": "pricing,quote,buy",
       "text": "Great — happy to help with pricing! Quick question: roughly how many seats are you looking for?"
@@ -3445,7 +3436,7 @@
       }
     },
     "hero": {
-      "title": "Run your WhatsApp business from one shared inbox.",
+      "title": "Run your WhatsApp business from <hl>one shared inbox.</hl>",
       "subtitle": "Reply as a team, follow up on every lead, send personalised broadcasts and let automations and AI handle the repetitive work — all on your own WhatsApp number.",
       "primaryCta": "Start free",
       "secondaryCta": "Explore features",
@@ -3682,9 +3673,6 @@
           "desc": "Add a click-to-chat button to your website."
         }
       }
-    },
-    "quickLinks": {
-      "label": "Free tools"
     },
     "footer": {
       "tagline": "The WhatsApp CRM for teams that sell and support on chat.",
@@ -3928,7 +3916,7 @@
       "lastDays": "Last {days} days",
       "clear": "Clear filters",
       "page": "Page",
-      "allPages": "All Pages",
+      "allPages": "All pages",
       "autoMessage": "Auto-message",
       "allAutoMessages": "Any auto-message",
       "assignee": "Assigned to",
@@ -3985,7 +3973,7 @@
       "noPages": {
         "title": "Pick a Page for lead capture",
         "description": "Choose which Facebook Pages send their leads here in Settings → Meta Ads & Leads.",
-        "action": "Choose Pages"
+        "action": "Choose pages"
       },
       "noLeads": {
         "title": "No leads yet",

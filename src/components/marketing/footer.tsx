@@ -23,35 +23,6 @@ const SOCIAL_ICONS: Record<string, string> = {
     'M12 2.2c3.2 0 3.58 0 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s0-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88zm0 8.15a3.21 3.21 0 1 1 0-6.42 3.21 3.21 0 0 1 0 6.42zm5.13-9.5a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z',
 };
 
-/** Free-tool pills shown above the footer on every marketing page. */
-export async function QuickLinks() {
-  const t = await getTranslations('Marketing');
-  return (
-    <div className="border-mk-border bg-mk-bg-alt border-t">
-      <Container className="flex flex-wrap items-center gap-2 py-5">
-        <span className="text-mk-heading mr-2 text-sm font-semibold">
-          {t('quickLinks.label')}:
-        </span>
-        {TOOLS.map((tool) => (
-          <Link
-            key={tool.slug}
-            href={toolHref(tool.slug)}
-            className="border-mk-soft2 text-mk-heading hover:border-mk-primary hover:text-mk-primary-hover rounded-full border bg-white px-3.5 py-1.5 text-sm font-medium"
-          >
-            {t(`tools.items.${tool.key}.name`)}
-          </Link>
-        ))}
-        <Link
-          href="/tools"
-          className="text-mk-primary-hover hover:bg-mk-soft rounded-full px-3.5 py-1.5 text-sm font-semibold"
-        >
-          {t('tools.all')} →
-        </Link>
-      </Container>
-    </div>
-  );
-}
-
 function Column({
   title,
   links,
@@ -67,7 +38,7 @@ function Column({
           <li key={l.href + l.label}>
             <Link
               href={l.href}
-              className="text-mk-body hover:text-mk-primary-hover text-sm"
+              className="text-mk-body hover:text-mk-link text-sm"
             >
               {l.label}
             </Link>
@@ -83,7 +54,7 @@ export async function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer
-      className="border-mk-border border-t bg-white"
+      className="border-mk-border border-t bg-mk-surface"
       aria-labelledby="mk-footer-heading"
     >
       <h2 id="mk-footer-heading" className="sr-only">
@@ -100,7 +71,7 @@ export async function Footer() {
               <li>
                 <a
                   href={`mailto:${brand.contact.email}`}
-                  className="hover:text-mk-primary-hover"
+                  className="hover:text-mk-link"
                 >
                   {brand.contact.email}
                 </a>
@@ -110,7 +81,7 @@ export async function Footer() {
                   href={`https://wa.me/${brand.contact.whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-mk-primary-hover"
+                  className="hover:text-mk-link"
                 >
                   WhatsApp {brand.contact.whatsappDisplay}
                 </a>
@@ -125,7 +96,7 @@ export async function Footer() {
                     rel="noopener noreferrer"
                     aria-label={s.label}
                     title={s.label}
-                    className="border-mk-border text-mk-body hover:border-mk-primary hover:text-mk-primary-hover inline-flex h-9 w-9 items-center justify-center rounded-full border"
+                    className="border-mk-border text-mk-body hover:border-mk-primary hover:text-mk-link inline-flex h-9 w-9 items-center justify-center rounded-full border"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -189,7 +160,7 @@ export async function Footer() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-mk-primary-hover">
+                <Link href={l.href} className="hover:text-mk-link">
                   {t(`nav.legalItems.${l.key}`)}
                 </Link>
               </li>

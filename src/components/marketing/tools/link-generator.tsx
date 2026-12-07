@@ -65,7 +65,7 @@ export function LinkGenerator() {
         <h2 className="text-xl font-semibold">Your WhatsApp link</h2>
         {link ? (
           <>
-            <div className="border-mk-border mt-5 rounded-xl border bg-white p-3.5 font-mono text-sm break-all">
+            <div className="border-mk-border mt-5 rounded-xl border bg-mk-surface p-3.5 font-mono text-sm break-all">
               {link}
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -74,7 +74,7 @@ export function LinkGenerator() {
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-mk-soft2 text-mk-heading hover:border-mk-primary inline-flex h-10 items-center gap-2 rounded-full border bg-white px-4 text-sm font-semibold"
+                className="border-mk-soft2 text-mk-heading hover:border-mk-primary inline-flex h-10 items-center gap-2 rounded-full border bg-mk-surface px-4 text-sm font-semibold"
               >
                 <ExternalLink aria-hidden className="h-4 w-4" /> Test link
               </a>
@@ -92,7 +92,7 @@ export function LinkGenerator() {
                   const url = qr.current?.toPng();
                   if (url) downloadUrl(url, 'whatsapp-qr.png');
                 }}
-                className="text-mk-primary-hover inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+                className="text-mk-link inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
               >
                 <Download aria-hidden className="h-4 w-4" /> Download QR code
               </button>

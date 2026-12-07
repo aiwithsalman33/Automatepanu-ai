@@ -51,7 +51,7 @@ export default async function ContactPage({
                     href={`https://wa.me/${brand.contact.whatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-mk-primary-hover font-semibold underline"
+                    className="text-mk-link font-semibold underline"
                   >
                     {brand.contact.whatsappDisplay}
                   </a>
@@ -63,7 +63,7 @@ export default async function ContactPage({
                 desc: (
                   <a
                     href={`mailto:${brand.contact.email}`}
-                    className="text-mk-primary-hover font-semibold underline"
+                    className="text-mk-link font-semibold underline"
                   >
                     {brand.contact.email}
                   </a>
@@ -85,7 +85,7 @@ export default async function ContactPage({
                 desc: (
                   <>
                     Read the{' '}
-                    <Link href="/docs" className="text-mk-primary-hover font-semibold underline">
+                    <Link href="/docs" className="text-mk-link font-semibold underline">
                       getting started guide
                     </Link>
                     .
@@ -94,7 +94,7 @@ export default async function ContactPage({
               },
             ].map(({ icon: Icon, title, desc }) => (
               <li key={title} className="flex gap-4">
-                <span className="bg-mk-soft text-mk-primary-hover inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                <span className="bg-mk-soft text-mk-link inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
                   <Icon aria-hidden className="h-4 w-4" />
                 </span>
                 <div>

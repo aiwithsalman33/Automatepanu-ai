@@ -126,7 +126,7 @@ export function UseCaseTabs() {
               'shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
               active === id
                 ? 'border-mk-primary bg-mk-primary text-white'
-                : 'border-mk-border text-mk-body hover:border-mk-soft2 hover:text-mk-heading bg-white'
+                : 'border-mk-border text-mk-body hover:border-mk-soft2 hover:text-mk-heading bg-mk-surface'
             )}
           >
             {t(`useCases.tabs.${id}.label`)}
@@ -140,7 +140,7 @@ export function UseCaseTabs() {
           role="tabpanel"
           aria-labelledby={`mk-uc-tab-${id}`}
           hidden={active !== id}
-          className="border-mk-border mx-auto max-w-3xl rounded-xl border bg-white p-6 sm:p-10"
+          className="border-mk-border mx-auto max-w-3xl rounded-xl border bg-mk-surface p-6 sm:p-10"
         >
           <h3 className="text-2xl font-semibold">
             {t(`useCases.tabs.${id}.title`)}
@@ -154,7 +154,7 @@ export function UseCaseTabs() {
               >
                 <Check
                   aria-hidden
-                  className="text-mk-primary mt-0.5 h-4 w-4 shrink-0"
+                  className="text-mk-link mt-0.5 h-4 w-4 shrink-0"
                 />
                 {t(`useCases.tabs.${id}.points.${p}`)}
               </li>

@@ -6,7 +6,7 @@ import { COUNTRY_CODES } from '@/lib/marketing/whatsapp-tools';
 import { cn } from '@/lib/utils';
 
 export const inputClass =
-  'border-mk-border text-mk-heading placeholder:text-mk-muted focus:border-mk-primary focus:ring-mk-soft w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-4';
+  'border-mk-border text-mk-heading placeholder:text-mk-muted focus:border-mk-primary focus:ring-mk-soft w-full rounded-xl border bg-mk-surface px-3.5 py-2.5 text-sm outline-none focus:ring-4';
 
 export function Field({
   label,
@@ -152,7 +152,7 @@ export function ToolPanel({
   return (
     <div
       className={cn(
-        'border-mk-border min-w-0 rounded-xl border bg-white p-5 sm:p-7',
+        'border-mk-border min-w-0 rounded-xl border bg-mk-surface p-5 sm:p-7',
         className
       )}
     >

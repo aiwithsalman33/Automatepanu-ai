@@ -105,7 +105,7 @@ export function ChatWidget() {
                 type="color"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
-                className="border-mk-border h-11 w-full cursor-pointer rounded-xl border bg-white p-1"
+                className="border-mk-border h-11 w-full cursor-pointer rounded-xl border bg-mk-surface p-1"
               />
             </Field>
             <Field label="Position" htmlFor="cw-pos">
@@ -127,7 +127,7 @@ export function ChatWidget() {
         <ToolPanel className="bg-mk-bg-alt2">
           <h2 className="text-xl font-semibold">Live preview</h2>
           <div
-            className="border-mk-border relative mt-4 h-80 overflow-hidden rounded-xl border bg-white"
+            className="border-mk-border relative mt-4 h-80 overflow-hidden rounded-xl border bg-mk-surface"
             aria-label="Widget preview"
           >
             <div className="space-y-2 p-5" aria-hidden>

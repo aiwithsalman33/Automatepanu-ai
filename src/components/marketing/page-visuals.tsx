@@ -4,7 +4,7 @@
  */
 import { Bot, Check, GitBranch, KeyRound, MessageSquare, UsersRound } from 'lucide-react';
 
-const frame = 'rounded-2xl border border-mk-border bg-white p-5';
+const frame = 'rounded-2xl border border-mk-border bg-mk-surface p-5';
 
 export function PipelineVisual() {
   const cols = [
@@ -16,7 +16,7 @@ export function PipelineVisual() {
     <div aria-hidden className={frame}>
       <div className="mb-4 flex items-center justify-between">
         <p className="text-mk-heading text-sm font-semibold">Sales pipeline</p>
-        <span className="bg-mk-soft text-mk-primary-hover rounded-full px-2.5 py-1 text-xs font-semibold">
+        <span className="bg-mk-soft text-mk-link rounded-full px-2.5 py-1 text-xs font-semibold">
           This month
         </span>
       </div>
@@ -30,7 +30,7 @@ export function PipelineVisual() {
               {c.deals.map(([n, v]) => (
                 <div
                   key={n}
-                  className={`rounded-lg bg-white p-2 shadow-sm ${c.active ? 'ring-mk-primary ring-2' : ''}`}
+                  className={`rounded-lg bg-mk-surface p-2 shadow-sm ${c.active ? 'ring-mk-primary ring-2' : ''}`}
                 >
                   <p className="text-mk-heading text-xs font-semibold">{n}</p>
                   <p className="text-mk-muted mt-0.5 flex items-center gap-1 text-[11px]">
@@ -51,27 +51,27 @@ export function FlowVisual() {
   return (
     <div aria-hidden className={frame}>
       <p className="text-mk-heading mb-4 flex items-center gap-2 text-sm font-semibold">
-        <GitBranch className="text-mk-primary h-4 w-4" /> Welcome menu flow
+        <GitBranch className="text-mk-link h-4 w-4" /> Welcome menu flow
       </p>
       <div className="space-y-3">
-        <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-[#f0f2f5] px-3.5 py-2.5 text-sm text-[#111b21]">
+        <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-[#202c33] px-3.5 py-2.5 text-sm text-[#e9edef]">
           Hi! 👋 What can we help you with today?
         </div>
         <div className="flex max-w-[80%] flex-col gap-1.5">
           {['📦 Track my order', '🛍️ Browse products', '🙋 Talk to a person'].map((b, i) => (
             <span
               key={b}
-              className={`rounded-xl border px-3 py-2 text-center text-sm font-medium ${i === 1 ? 'border-mk-primary bg-mk-soft text-mk-primary-hover' : 'border-mk-border text-[#027eb5]'}`}
+              className={`rounded-xl border px-3 py-2 text-center text-sm font-medium ${i === 1 ? 'border-mk-primary bg-mk-soft text-mk-link' : 'border-mk-border text-sky-300'}`}
             >
               {b}
             </span>
           ))}
         </div>
-        <div className="ml-auto max-w-[70%] rounded-2xl rounded-tr-sm bg-[#d9fdd3] px-3.5 py-2.5 text-sm text-[#111b21]">
+        <div className="ml-auto max-w-[70%] rounded-2xl rounded-tr-sm bg-[#005c4b] px-3.5 py-2.5 text-sm text-[#e9edef]">
           🛍️ Browse products
         </div>
         <div className="border-mk-soft2 text-mk-body flex items-center gap-2 rounded-xl border border-dashed px-3 py-2 text-xs">
-          <Check className="h-3.5 w-3.5 text-emerald-600" /> Saved to contact field{' '}
+          <Check className="h-3.5 w-3.5 text-emerald-300" /> Saved to contact field{' '}
           <code className="bg-mk-bg-alt2 rounded px-1">interest = products</code>
         </div>
       </div>
@@ -84,13 +84,13 @@ export function ApiVisual() {
     <div aria-hidden className={frame}>
       <div className="mb-3 flex items-center justify-between">
         <p className="text-mk-heading flex items-center gap-2 text-sm font-semibold">
-          <KeyRound className="text-mk-primary h-4 w-4" /> REST API
+          <KeyRound className="text-mk-link h-4 w-4" /> REST API
         </p>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+        <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
           201 Created
         </span>
       </div>
-      <pre className="overflow-hidden rounded-xl bg-[#0f172a] p-4 text-[12px] leading-5 text-slate-200">
+      <pre className="overflow-hidden rounded-xl border border-mk-border bg-black/40 p-4 text-[12px] leading-5 text-slate-200">
         <code>
           <span className="text-violet-300">POST</span> /api/v1/messages{'\n'}
           <span className="text-slate-400">Authorization: Bearer wacrm_live_…</span>
@@ -107,7 +107,7 @@ export function ApiVisual() {
         </code>
       </pre>
       <div className="border-mk-border text-mk-body mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs">
-        <Bot className="text-mk-primary h-3.5 w-3.5" /> Webhook <code>message.received</code>{' '}
+        <Bot className="text-mk-link h-3.5 w-3.5" /> Webhook <code>message.received</code>{' '}
         delivered · signed
       </div>
     </div>
@@ -124,19 +124,19 @@ export function WorkspaceVisual() {
   return (
     <div aria-hidden className={frame}>
       <p className="text-mk-heading mb-4 flex items-center gap-2 text-sm font-semibold">
-        <UsersRound className="text-mk-primary h-4 w-4" /> Client workspace · Team
+        <UsersRound className="text-mk-link h-4 w-4" /> Client workspace · Team
       </p>
       <ul className="space-y-2">
         {people.map(([i, n, r]) => (
           <li key={n} className="bg-mk-bg-alt2 flex items-center justify-between rounded-xl px-3 py-2.5">
             <span className="flex items-center gap-3">
-              <span className="bg-mk-soft text-mk-primary-hover inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold">
+              <span className="bg-mk-soft text-mk-link inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold">
                 {i}
               </span>
               <span className="text-mk-heading text-sm font-semibold">{n}</span>
             </span>
             <span
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r === 'Viewer' ? 'bg-white text-mk-muted' : 'bg-mk-soft text-mk-primary-hover'}`}
+              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r === 'Viewer' ? 'bg-mk-surface text-mk-muted' : 'bg-mk-soft text-mk-link'}`}
             >
               {r}
             </span>

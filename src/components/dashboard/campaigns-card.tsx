@@ -50,8 +50,7 @@ function HealthRow({ label, status, tone }: { label: ReactNode; status: string; 
 
 /**
  * Latest broadcast + automation / flow / AI / template health.
- * `compact` is the version under the pipeline summary on Home: small
- * card padding, no description line.
+ * `compact` is the Home version: no description line.
  */
 export function CampaignsCard({ data, compact = false }: { data: DashboardOverview | null; compact?: boolean }) {
   const t = useTranslations('Dashboard.overview.campaigns')
@@ -65,7 +64,7 @@ export function CampaignsCard({ data, compact = false }: { data: DashboardOvervi
   const success = c ? ratio(c.automationRuns - c.automationFailed, c.automationRuns) : null
 
   return (
-    <Card className="h-full rounded-2xl" size={compact ? 'sm' : 'default'}>
+    <Card className="h-full rounded-2xl">
       <CardHeader>
         <CardTitle className="font-semibold">{t('title')}</CardTitle>
         {compact ? null : <CardDescription>{t('description')}</CardDescription>}

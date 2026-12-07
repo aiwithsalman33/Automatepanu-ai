@@ -23,7 +23,7 @@ interface Summary {
 }
 
 /**
- * Home card: Meta leads today and this week (vs last), cost per lead from
+ * Home card: Meta leads this week (vs last), cost per lead from
  * the Ads report, how many replied on WhatsApp, how many are still New,
  * and the latest three. Hidden for workspaces that never connected Meta and have
  * no leads, so it doesn't nag anyone who doesn't run lead ads.
@@ -56,7 +56,7 @@ export function LeadsCard() {
   const delta = data && data.prev7 > 0 ? (data.last7 - data.prev7) / data.prev7 : null
 
   return (
-    <Card className="h-full rounded-2xl" size="sm">
+    <Card className="h-full rounded-2xl">
       <CardHeader>
         <CardTitle className="font-semibold">{t('title')}</CardTitle>
         <CardAction>
@@ -73,8 +73,7 @@ export function LeadsCard() {
           </>
         ) : (
           <>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-              <Figure label={t('today')} value={format.number(data.today)} />
+            <dl className="grid grid-cols-3 gap-x-4">
               <Figure
                 label={t('thisWeek')}
                 value={format.number(data.last7)}
@@ -85,9 +84,16 @@ export function LeadsCard() {
                         Math.round(delta * 100) === 0 ? 'text-muted-foreground' : delta > 0 ? 'text-status-good-text' : 'text-status-critical',
                       )}
                     >
-                      {Math.round(delta * 100) === 0
-                        ? t('noChange')
-                        : t('vsPrevious', { change: format.number(delta, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' }) })}
+                      {/* The figure is short enough for a third of the card;
+                          the full sentence is the tooltip and screen-reader text. */}
+                      <span aria-hidden title={Math.round(delta * 100) === 0 ? t('noChange') : t('vsPrevious', { change: format.number(delta, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' }) })}>
+                        {format.number(delta, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' })}
+                      </span>
+                      <span className="sr-only">
+                        {Math.round(delta * 100) === 0
+                          ? t('noChange')
+                          : t('vsPrevious', { change: format.number(delta, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' }) })}
+                      </span>
                     </span>
                   ) : null
                 }

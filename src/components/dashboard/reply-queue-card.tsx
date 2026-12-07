@@ -21,7 +21,6 @@ import {
   type DashboardOverview,
 } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
-import { EmptyState } from '@/components/ui/empty-state'
 import { initialsOf } from './initials'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormatDuration } from './use-format-duration'
@@ -58,7 +57,10 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
             ))}
           </div>
         ) : data.attention.queue.length === 0 ? (
-          <EmptyState compact icon={CheckCircle2} title={t('empty')} description={t('emptyHint')} className="mx-2 flex-1" />
+          <p className="flex items-center gap-2 px-2 py-1 text-sm text-muted-foreground">
+            <CheckCircle2 className="size-4 text-status-good-text" aria-hidden />
+            {t('emptyHint')}
+          </p>
         ) : (
           <ul className="space-y-0.5">
             {data.attention.queue.map((q) => {

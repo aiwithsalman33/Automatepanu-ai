@@ -1,8 +1,8 @@
 /**
  * Marketing primitives: Container, Section, SectionHeader, Badge,
  * MkButton (link-styled buttons), JsonLd. Server components; tokens from
- * the `.mk` scope in globals.css (white, neutral greys, indigo accent;
- * light only).
+ * the `.mk` scope in globals.css (dark surfaces, zinc greys, indigo
+ * accent).
  */
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
@@ -64,9 +64,9 @@ export function Badge({
   className?: string;
 }) {
   const tones = {
-    soft: 'bg-mk-soft text-mk-primary-hover',
+    soft: 'bg-mk-soft text-mk-link',
     solid: 'bg-mk-primary text-white',
-    outline: 'border border-mk-border bg-white text-mk-body',
+    outline: 'border border-mk-border text-mk-body',
     muted: 'bg-mk-bg-alt2 text-mk-muted',
   };
   return (
@@ -102,10 +102,8 @@ export function SectionHeader({
         align === 'center' ? 'mx-auto text-center' : ''
       )}
     >
-      {eyebrow && (
-        <p className="text-mk-primary text-sm font-medium">{eyebrow}</p>
-      )}
-      <h2 id={id} className="mt-2 text-h1 sm:text-[2.25rem] sm:leading-[2.75rem]">
+      {eyebrow && <p className="mk-eyebrow">{eyebrow}</p>}
+      <h2 id={id} className="mt-5 text-3xl sm:text-[2.75rem] sm:leading-[1.1]">
         {title}
       </h2>
       {subtitle && <p className="text-mk-body mt-4 text-lg">{subtitle}</p>}
@@ -114,14 +112,14 @@ export function SectionHeader({
 }
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 whitespace-nowrap';
+  'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-150 whitespace-nowrap';
 const BUTTON_VARIANTS = {
   primary: 'bg-mk-primary text-white hover:bg-mk-primary-hover',
   secondary:
-    'border border-mk-border bg-white text-mk-heading hover:border-zinc-300 hover:bg-mk-bg-alt',
-  ghost: 'text-mk-heading hover:bg-mk-bg-alt2',
-  white: 'bg-white text-mk-heading hover:bg-zinc-100',
-  outlineWhite: 'border border-white/25 text-white hover:bg-white/10',
+    'border border-mk-border-strong text-mk-heading hover:bg-mk-surface-2',
+  ghost: 'text-mk-body hover:text-mk-heading hover:bg-mk-surface-2',
+  white: 'bg-white text-zinc-950 hover:bg-zinc-200',
+  outlineWhite: 'border border-white/25 text-white hover:bg-mk-surface/10',
 } as const;
 const BUTTON_SIZES = {
   sm: 'h-9 px-3.5 text-sm',

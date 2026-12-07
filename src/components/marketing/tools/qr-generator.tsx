@@ -96,7 +96,7 @@ export function QrGenerator() {
               className={cn(
                 'rounded-full px-4 py-2 text-sm font-semibold',
                 mode === id
-                  ? 'text-mk-primary-hover bg-white shadow-sm'
+                  ? 'text-mk-link bg-mk-surface shadow-sm'
                   : 'text-mk-body'
               )}
             >
@@ -149,7 +149,7 @@ export function QrGenerator() {
                 type="color"
                 value={dark}
                 onChange={(e) => setDark(e.target.value)}
-                className="border-mk-border h-11 w-full cursor-pointer rounded-xl border bg-white p-1"
+                className="border-mk-border h-11 w-full cursor-pointer rounded-xl border bg-mk-surface p-1"
               />
             </Field>
             <Field label="Background" htmlFor="qr-light">
@@ -158,7 +158,7 @@ export function QrGenerator() {
                 type="color"
                 value={light}
                 onChange={(e) => setLight(e.target.value)}
-                className="border-mk-border h-11 w-full cursor-pointer rounded-xl border bg-white p-1"
+                className="border-mk-border h-11 w-full cursor-pointer rounded-xl border bg-mk-surface p-1"
               />
             </Field>
           </div>
@@ -171,7 +171,7 @@ export function QrGenerator() {
             <div className="flex items-center gap-3">
               <label
                 htmlFor="qr-logo"
-                className="border-mk-soft2 text-mk-heading hover:border-mk-primary inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-white px-4 text-sm font-semibold"
+                className="border-mk-soft2 text-mk-heading hover:border-mk-primary inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-mk-surface px-4 text-sm font-semibold"
               >
                 <ImagePlus aria-hidden className="h-4 w-4" />
                 {logo ? 'Change logo' : 'Upload logo'}
@@ -226,7 +226,7 @@ export function QrGenerator() {
               <button
                 type="button"
                 onClick={downloadSvg}
-                className="border-mk-soft2 text-mk-heading hover:border-mk-primary inline-flex h-10 items-center gap-2 rounded-full border bg-white px-4 text-sm font-semibold"
+                className="border-mk-soft2 text-mk-heading hover:border-mk-primary inline-flex h-10 items-center gap-2 rounded-full border bg-mk-surface px-4 text-sm font-semibold"
               >
                 <Download aria-hidden className="h-4 w-4" /> SVG
                 {logo ? ' (no logo)' : ''}
