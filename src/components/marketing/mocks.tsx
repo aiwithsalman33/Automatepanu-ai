@@ -45,7 +45,7 @@ function Avatar({
 
 function BubbleIn({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[#e9edef] max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-[#202c33] px-3.5 py-2 text-sm shadow-sm">
+    <div className="text-mk-chat-text max-w-[80%] self-start rounded-2xl rounded-tl-sm bg-mk-chat-in px-3.5 py-2 text-sm shadow-sm">
       {children}
     </div>
   );
@@ -53,10 +53,10 @@ function BubbleIn({ children }: { children: React.ReactNode }) {
 
 function BubbleOut({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[#e9edef] max-w-[80%] self-end rounded-2xl rounded-tr-sm bg-[#005c4b] px-3.5 py-2 text-sm shadow-sm">
+    <div className="text-mk-chat-text max-w-[80%] self-end rounded-2xl rounded-tr-sm bg-mk-chat-out px-3.5 py-2 text-sm shadow-sm">
       {children}
       <CheckCheck
-        className="ml-1 inline h-3.5 w-3.5 text-sky-300"
+        className="ml-1 inline h-3.5 w-3.5 text-mk-chat-tick"
         aria-hidden
       />
     </div>
@@ -101,7 +101,7 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
             ))}
           </ul>
           {/* thread */}
-          <div className="flex min-h-75 flex-col bg-[#0b141a]">
+          <div className="flex min-h-75 flex-col bg-mk-chat-bg">
             <div className="flex items-center gap-2 border-b border-black/5 bg-mk-surface px-3 py-2">
               <Avatar initials="PS" className="h-7 w-7" />
               <div className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
               <span className="bg-mk-soft text-mk-link rounded-full px-2 py-0.5 text-[10px] font-semibold">
                 {l.contactTag}
               </span>
-              <span className="hidden rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 sm:inline">
+              <span className="hidden rounded-full bg-mk-success/10 px-2 py-0.5 text-[10px] font-semibold text-mk-success sm:inline">
                 {l.open}
               </span>
             </div>
@@ -315,7 +315,7 @@ export function MiniMock({ kind }: { kind: string }) {
       return (
         <pre
           aria-hidden
-          className="bg-black/50 border-mk-border text-mk-link overflow-hidden rounded-lg border p-2 font-mono text-[9px] leading-relaxed"
+          className="overflow-hidden rounded-lg bg-zinc-950 p-2 font-mono text-indigo-300 text-[9px] leading-relaxed"
         >
           {'POST /api/v1/messages\n{ "to": "+91…",\n  "type": "text" }'}
         </pre>
@@ -345,11 +345,11 @@ export function DeepDiveVisual({
               </span>
             ))}
           </div>
-          <span className="flex items-center gap-1 rounded-full bg-amber-400/10 px-2.5 py-1 text-xs font-semibold text-amber-300">
+          <span className="flex items-center gap-1 rounded-full bg-mk-warn/10 px-2.5 py-1 text-xs font-semibold text-mk-warn">
             <Clock className="h-3.5 w-3.5" /> 21h left
           </span>
         </div>
-        <div className="space-y-2 rounded-xl bg-[#0b141a] p-3">
+        <div className="space-y-2 rounded-xl bg-mk-chat-bg p-3">
           <BubbleIn>Can I change my delivery address?</BubbleIn>
           <BubbleOut>Of course — send me the new one 👍</BubbleOut>
         </div>
@@ -392,7 +392,7 @@ export function DeepDiveVisual({
   if (kind === 'ai') {
     return (
       <div aria-hidden className={frame}>
-        <div className="space-y-2 rounded-xl bg-[#0b141a] p-3">
+        <div className="space-y-2 rounded-xl bg-mk-chat-bg p-3">
           <BubbleIn>Do you ship to Coimbatore?</BubbleIn>
         </div>
         <div className="border-mk-soft2 mt-3 rounded-xl border bg-mk-surface p-3">

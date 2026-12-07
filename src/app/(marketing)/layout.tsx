@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: '#09090b',
-  colorScheme: 'dark',
+  colorScheme: 'dark light',
 };
 
 export default async function MarketingLayout({

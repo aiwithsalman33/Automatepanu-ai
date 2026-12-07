@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
+import { MK_THEME_KEY } from "@/lib/marketing-theme";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { brand } from "@/config/brand";
@@ -97,6 +98,9 @@ const THEME_BOOT_SCRIPT = `
     var MODES = ${JSON.stringify(MODES)};
     var savedMode = localStorage.getItem(MODE_KEY);
     d.dataset.mode = MODES.indexOf(savedMode) !== -1 ? savedMode : MODE_DEFAULT;
+
+    // Marketing site theme (dark unless the visitor picked light).
+    if (localStorage.getItem(${JSON.stringify(MK_THEME_KEY)}) === "light") d.dataset.mkTheme = "light";
   } catch (_e) {
     d.dataset.theme = ${JSON.stringify(DEFAULT_THEME)};
     d.dataset.mode = ${JSON.stringify(DEFAULT_MODE)};

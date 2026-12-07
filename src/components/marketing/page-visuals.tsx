@@ -54,24 +54,24 @@ export function FlowVisual() {
         <GitBranch className="text-mk-link h-4 w-4" /> Welcome menu flow
       </p>
       <div className="space-y-3">
-        <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-[#202c33] px-3.5 py-2.5 text-sm text-[#e9edef]">
+        <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-mk-chat-in px-3.5 py-2.5 text-sm text-mk-chat-text">
           Hi! 👋 What can we help you with today?
         </div>
         <div className="flex max-w-[80%] flex-col gap-1.5">
           {['📦 Track my order', '🛍️ Browse products', '🙋 Talk to a person'].map((b, i) => (
             <span
               key={b}
-              className={`rounded-xl border px-3 py-2 text-center text-sm font-medium ${i === 1 ? 'border-mk-primary bg-mk-soft text-mk-link' : 'border-mk-border text-sky-300'}`}
+              className={`rounded-xl border px-3 py-2 text-center text-sm font-medium ${i === 1 ? 'border-mk-primary bg-mk-soft text-mk-link' : 'border-mk-border text-mk-link'}`}
             >
               {b}
             </span>
           ))}
         </div>
-        <div className="ml-auto max-w-[70%] rounded-2xl rounded-tr-sm bg-[#005c4b] px-3.5 py-2.5 text-sm text-[#e9edef]">
+        <div className="ml-auto max-w-[70%] rounded-2xl rounded-tr-sm bg-mk-chat-out px-3.5 py-2.5 text-sm text-mk-chat-text">
           🛍️ Browse products
         </div>
         <div className="border-mk-soft2 text-mk-body flex items-center gap-2 rounded-xl border border-dashed px-3 py-2 text-xs">
-          <Check className="h-3.5 w-3.5 text-emerald-300" /> Saved to contact field{' '}
+          <Check className="h-3.5 w-3.5 text-mk-success" /> Saved to contact field{' '}
           <code className="bg-mk-bg-alt2 rounded px-1">interest = products</code>
         </div>
       </div>
@@ -86,11 +86,11 @@ export function ApiVisual() {
         <p className="text-mk-heading flex items-center gap-2 text-sm font-semibold">
           <KeyRound className="text-mk-link h-4 w-4" /> REST API
         </p>
-        <span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+        <span className="rounded-full bg-mk-success/10 px-2.5 py-1 text-xs font-semibold text-mk-success">
           201 Created
         </span>
       </div>
-      <pre className="overflow-hidden rounded-xl border border-mk-border bg-black/40 p-4 text-[12px] leading-5 text-slate-200">
+      <pre className="overflow-hidden rounded-xl bg-zinc-950 p-4 text-[12px] leading-5 text-slate-200">
         <code>
           <span className="text-violet-300">POST</span> /api/v1/messages{'\n'}
           <span className="text-slate-400">Authorization: Bearer wacrm_live_…</span>

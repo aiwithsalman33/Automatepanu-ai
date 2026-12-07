@@ -150,7 +150,7 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <p role="alert" className="rounded-xl bg-mk-error/10 px-4 py-3 text-sm text-mk-error">
           {error}
         </p>
       )}
