@@ -42,4 +42,7 @@ export const LOGOS: MarketingLogo[] = [
   // White mark drawn for a black background. The company name isn't known
   // yet; replace this generic label once it is.
   customer('Customer logo', 'customer-a-mark.webp', '#000000'),
+  customer('Ouncatalyst', 'ouncatalyst.webp'),
+  // Cream lettering lifted off its dark poster: sits on the poster's own ground colour.
+  customer('Paper Bark Media', 'paper-bark-media.webp', '#0a0c12'),
 ];
