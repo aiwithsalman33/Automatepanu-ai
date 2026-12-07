@@ -152,7 +152,7 @@ export function ToolPanel({
   return (
     <div
       className={cn(
-        'border-mk-border shadow-mk min-w-0 rounded-3xl border bg-white p-5 sm:p-7',
+        'border-mk-border min-w-0 rounded-xl border bg-white p-5 sm:p-7',
         className
       )}
     >

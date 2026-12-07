@@ -66,7 +66,7 @@ export function SettingsRail({
             className="flex flex-col gap-0.5"
           >
             {label ? (
-              <div className="px-3 pt-3.5 pb-1.5 text-[11px] font-semibold tracking-[0.09em] text-muted-foreground uppercase">
+              <div className="px-3 pt-4 pb-1 text-xs font-medium text-muted-foreground">
                 {t(`groups.${group}`)}
               </div>
             ) : null}
@@ -82,9 +82,9 @@ export function SettingsRail({
                   onClick={() => onSelect(s)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-left text-sm font-medium whitespace-nowrap transition-colors lg:py-2',
+                    'flex w-full items-center gap-2.5 rounded-md px-3 py-3 text-left text-sm whitespace-nowrap transition-colors lg:py-1.5',
                     isActive
-                      ? 'bg-primary-soft text-primary-soft-foreground'
+                      ? 'bg-muted font-medium text-foreground'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                   )}
                 >

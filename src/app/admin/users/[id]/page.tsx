@@ -58,8 +58,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
 
       {/* Profile header */}
       <section className="relative overflow-hidden rounded-xl border border-border bg-card">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-20 bg-gradient-to-r from-primary/20 via-primary/8 to-transparent" />
-        <div className="relative flex flex-wrap items-end gap-4 px-5 pt-8 pb-5">
+        <div className="relative flex flex-wrap items-end gap-4 px-5 py-5">
           <UserAvatar name={u.name} email={u.email} size="lg" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">

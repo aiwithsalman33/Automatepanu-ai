@@ -196,7 +196,7 @@ export function UserAvatar({
     <span
       aria-hidden
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/25 to-primary/5 font-semibold text-primary ring-1 ring-primary/20',
+        'flex shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-foreground ring-1 ring-border',
         size === 'sm' && 'size-7 text-[11px]',
         size === 'md' && 'size-9 text-xs',
         size === 'lg' && 'size-14 text-lg'

@@ -99,7 +99,7 @@ export function TextFormatter() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <ToolPanel>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Write your message</h2>
+          <h2 className="text-xl font-semibold">Write your message</h2>
           <button
             type="button"
             onClick={() => setText('')}
@@ -147,7 +147,7 @@ export function TextFormatter() {
       </ToolPanel>
 
       <ToolPanel className="bg-[#efeae2]">
-        <h2 className="text-xl font-bold">Preview</h2>
+        <h2 className="text-xl font-semibold">Preview</h2>
         <p className="text-mk-body text-sm">How it will look in WhatsApp.</p>
         <div className="mt-5 flex justify-end">
           <div

@@ -45,6 +45,6 @@ describe("reply window", () => {
 describe("tagChipStyle", () => {
   it("tints from the tag colour and falls back to primary for junk", () => {
     expect(tagChipStyle("#16a34a").backgroundColor).toContain("#16a34a");
-    expect(tagChipStyle("javascript:alert(1)").color).toContain("#7c3aed");
+    expect(tagChipStyle("javascript:alert(1)").color).toContain("#4f46e5");
   });
 });

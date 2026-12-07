@@ -119,16 +119,6 @@
       "loadFailed": "No se pudo cargar el panel.",
       "retry": "Reintentar",
       "header": {
-        "greeting": {
-          "morning": "Buenos días, {name}",
-          "afternoon": "Buenas tardes, {name}",
-          "evening": "Buenas noches, {name}"
-        },
-        "greetingNoName": {
-          "morning": "Buenos días",
-          "afternoon": "Buenas tardes",
-          "evening": "Buenas noches"
-        },
         "contextWaiting": "{count, plural, =1 {1 cliente espera respuesta,} other {# clientes esperan respuesta,}} el más antiguo desde hace {wait}.",
         "contextClear": "Ahora mismo nadie espera respuesta.",
         "contextSetup": "Termina la configuración para empezar a recibir mensajes de WhatsApp aquí.",
@@ -461,7 +451,7 @@
       "noCustomerMessages": "Sin mensajes del cliente"
     },
     "composer": {
-      "draftHint": "Toca ✨ para redactar una respuesta con IA; puedes editarla antes de enviarla",
+      "draftHint": "Toca el lápiz para redactar una respuesta con IA; puedes editarla antes de enviarla",
       "sessionExpiredHint": "La sesión de 24 horas expiró. Usa una plantilla para retomar el contacto.",
       "templates": "Plantillas",
       "readOnlyPlaceholder": "Solo lectura: los observadores pueden navegar, pero no responder",
@@ -629,8 +619,8 @@
   "Contacts": {
     "page": {
       "title": "Contactos",
-      "subtitle": "Administra tu lista de contactos. {count} contactos en total.",
-      "subtitleZero": "Administra tu lista de contactos.",
+      "subtitle": "{count, plural, one {# contacto} other {# contactos}}",
+      "subtitleZero": "Aún no hay contactos",
       "customFieldsBtn": "Campos personalizados",
       "selectAllOnPage": "Seleccionar todos los contactos de esta página",
       "importBtn": "Importar",
@@ -1812,7 +1802,7 @@
   },
   "Settings": {
     "pageTitle": "Configuración",
-    "pageDesc": "Todo en un solo lugar: tu cuenta y tu espacio de trabajo. Elige una sección para administrarla.",
+    "pageDesc": "Tu cuenta y tu espacio de trabajo.",
     "sectionsNav": "Secciones de configuración",
     "overview": {
       "notSetup": "Aún sin configurar",
@@ -3455,7 +3445,6 @@
       }
     },
     "hero": {
-      "eyebrow": "Official WhatsApp Business Cloud API",
       "title": "Run your WhatsApp business from one shared inbox.",
       "subtitle": "Reply as a team, follow up on every lead, send personalised broadcasts and let automations and AI handle the repetitive work — all on your own WhatsApp number.",
       "primaryCta": "Start free",
@@ -3476,10 +3465,7 @@
         "aiBadge": "AI draft",
         "aiDraft": "Here's the price list. Shall I book a quick call with our team?",
         "assignedTo": "Assigned to Arun",
-        "windowLeft": "21h left to reply",
-        "cardDeal": "Deal moved to Proposal",
-        "cardBroadcast": "Broadcast · 92% read",
-        "cardFlow": "Flow started: Welcome menu"
+        "windowLeft": "21h left to reply"
       }
     },
     "logos": {
@@ -3571,32 +3557,6 @@
           "c": "Delivered, read, replied and failed — per recipient"
         }
       }
-    },
-    "stats": {
-      "title": "Built for teams, on the official API",
-      "items": {
-        "api": {
-          "value": "100%",
-          "label": "Official WhatsApp Cloud API"
-        },
-        "roles": {
-          "value": "4",
-          "label": "Team roles: owner, admin, agent, viewer"
-        },
-        "providers": {
-          "value": "3",
-          "label": "AI provider types, your own key"
-        },
-        "languages": {
-          "value": "4",
-          "label": "App languages"
-        }
-      }
-    },
-    "whatsNew": {
-      "eyebrow": "What's new",
-      "title": "Recent updates",
-      "all": "Full changelog"
     },
     "useCases": {
       "eyebrow": "Use cases",
@@ -3754,6 +3714,11 @@
       "more": "Más",
       "ads": "Anuncios",
       "leads": "Leads"
+    },
+    "navGroup": {
+      "crm": "CRM",
+      "marketing": "Marketing",
+      "automation": "Automatización"
     },
     "title": {
       "home": "Inicio",

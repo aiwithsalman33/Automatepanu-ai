@@ -95,10 +95,10 @@ export default async function ContactPage({
             ].map(({ icon: Icon, title, desc }) => (
               <li key={title} className="flex gap-4">
                 <span className="bg-mk-soft text-mk-primary-hover inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
-                  <Icon aria-hidden className="h-5 w-5" />
+                  <Icon aria-hidden className="h-4 w-4" />
                 </span>
                 <div>
-                  <h2 className="font-bold">{title}</h2>
+                  <h2 className="font-semibold">{title}</h2>
                   <p className="text-mk-body mt-1 text-sm">{desc}</p>
                 </div>
               </li>

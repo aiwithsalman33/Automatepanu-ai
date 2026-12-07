@@ -18,7 +18,6 @@ export type IconName =
   | 'file'
   | 'filter'
   | 'bot'
-  | 'sparkles'
   | 'book'
   | 'shield'
   | 'key'
@@ -167,7 +166,7 @@ export const FEATURE_PAGES: Record<FeatureSlug, FeaturePage> = {
         desc: 'Build an audience from tags, custom fields or a CSV upload instead of blasting everyone.',
       },
       {
-        icon: 'sparkles',
+        icon: 'tag',
         title: 'Personalised variables',
         desc: 'Template variables are filled from each contact’s name and fields, so every message feels written for them.',
       },
@@ -375,7 +374,7 @@ export const FEATURE_PAGES: Record<FeatureSlug, FeaturePage> = {
     visual: { type: 'deep', kind: 'ai' },
     highlights: [
       {
-        icon: 'sparkles',
+        icon: 'bot',
         title: 'One-click drafts',
         desc: 'Generate a reply from the conversation; your agent edits and sends it.',
       },

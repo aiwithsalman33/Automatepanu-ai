@@ -33,7 +33,7 @@ export function LinkGenerator() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <ToolPanel>
-        <h2 className="text-xl font-bold">Your details</h2>
+        <h2 className="text-xl font-semibold">Your details</h2>
         <div className="mt-5 space-y-5">
           <PhoneInput
             idPrefix="lg"
@@ -62,7 +62,7 @@ export function LinkGenerator() {
       </ToolPanel>
 
       <ToolPanel className="bg-mk-bg-alt2">
-        <h2 className="text-xl font-bold">Your WhatsApp link</h2>
+        <h2 className="text-xl font-semibold">Your WhatsApp link</h2>
         {link ? (
           <>
             <div className="border-mk-border mt-5 rounded-xl border bg-white p-3.5 font-mono text-sm break-all">

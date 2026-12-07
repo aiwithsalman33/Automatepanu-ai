@@ -18,7 +18,7 @@ import {
   Square,
   X,
   Loader2,
-  Sparkles,
+  PenLine,
   MessageSquareDashed,
   Zap,
 } from "lucide-react";
@@ -700,7 +700,7 @@ export function MessageComposer({
               className={TOOL_PILL}
               onClick={handleDraft}
             >
-              {drafting ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
+              {drafting ? <Loader2 className="animate-spin" aria-hidden /> : <PenLine aria-hidden />}
               {t("pillAiDraft")}
             </GatedButton>
             <Button

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Sparkles, Hand, Undo2, Loader2 } from "lucide-react";
+import { Bot, Hand, Undo2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -125,7 +125,7 @@ export function AiThreadBanner({
   return (
     <Banner tone="primary">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <Sparkles className="size-4 flex-shrink-0 text-primary" aria-hidden />
+        <Bot className="size-4 flex-shrink-0 text-primary" aria-hidden />
         <span className="truncate font-medium text-foreground">
           {t("activeText")}
         </span>

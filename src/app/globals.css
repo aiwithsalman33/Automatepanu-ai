@@ -5,10 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---- TYPE SCALE ----
- * One font (Google Sans, variable, weights 400–700) and a small set of
- * text tokens. Each utility sets size, line height, letter spacing and
- * weight together: `text-h2` = 24/32 semibold, slightly tight.
- *   display  40/48 bold       marketing heroes and big section titles
+ * One font (Inter, variable) and a small set of text tokens. Each
+ * utility sets size, line height, letter spacing and weight together:
+ * `text-h2` = 24/32 semibold, slightly tight.
+ *   display  40/48 semibold   marketing heroes and big section titles
  *   h1       30/38 semibold
  *   h2       24/32 semibold   page titles (sm+)
  *   h3       18/26 semibold   page titles (mobile), panel headings
@@ -16,24 +16,23 @@
  *   body-lg  16/26 regular    marketing body copy
  *   small    13/18 regular
  *   caption  12/16 medium     labels, meta text
- * Never use a weight outside 400–700: Google Sans has no 300 or 800,
- * and the browser would synthesise a fake one. */
+ * Keep UI weights between 400 and 700. */
 @theme {
   --text-display: 2.5rem;
   --text-display--line-height: 3rem;
-  --text-display--letter-spacing: -0.02em;
-  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 600;
   --text-h1: 1.875rem;
   --text-h1--line-height: 2.375rem;
-  --text-h1--letter-spacing: -0.02em;
+  --text-h1--letter-spacing: -0.022em;
   --text-h1--font-weight: 600;
   --text-h2: 1.5rem;
   --text-h2--line-height: 2rem;
-  --text-h2--letter-spacing: -0.015em;
+  --text-h2--letter-spacing: -0.018em;
   --text-h2--font-weight: 600;
   --text-h3: 1.125rem;
   --text-h3--line-height: 1.625rem;
-  --text-h3--letter-spacing: -0.01em;
+  --text-h3--letter-spacing: -0.012em;
   --text-h3--font-weight: 600;
   --text-body: 0.875rem;
   --text-body--line-height: 1.375rem;
@@ -108,9 +107,10 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
+  /* Kept tight on purpose: cards and panels top out around 12px. */
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 1.75);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
@@ -165,7 +165,7 @@ html[data-mode="dark"] {
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.16 0.01 260);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.22 0.01 260);
@@ -211,7 +211,7 @@ html[data-mode="light"],
   --chart-3: oklch(0.7 0.06 260);
   --chart-4: oklch(0.8 0.04 260);
   --chart-5: oklch(0.87 0.03 260);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0.002 260);
   --sidebar-foreground: oklch(0.21 0.01 260);
   --sidebar-accent: oklch(0.96 0.004 260);
@@ -238,23 +238,25 @@ html[data-mode="light"],
 
 :root,
 html[data-theme="violet"],
-/* the marketing site always uses the brand violet accent */
+/* the marketing site always uses the brand accent */
 .mk {
-  --primary: oklch(0.526 0.247 293);
+  /* Indigo, from the logo's blue-violet, deepened so white text on it
+   * passes AA (#4f46e5: 6.3:1). */
+  --primary: oklch(0.511 0.23 277);
   --primary-foreground: oklch(0.985 0 0);
-  --primary-hover: oklch(0.6 0.22 293);
-  --primary-soft: oklch(0.526 0.247 293 / 0.12);
-  --primary-soft-2: oklch(0.526 0.247 293 / 0.2);
+  --primary-hover: oklch(0.457 0.215 277);
+  --primary-soft: oklch(0.511 0.23 277 / 0.1);
+  --primary-soft-2: oklch(0.511 0.23 277 / 0.18);
   --primary-soft-foreground: var(--primary);
-  --ring: oklch(0.526 0.247 293);
-  --chart-1: oklch(0.526 0.247 293);
-  --sidebar-primary: oklch(0.526 0.247 293);
+  --ring: oklch(0.511 0.23 277);
+  --chart-1: oklch(0.511 0.23 277);
+  --sidebar-primary: oklch(0.511 0.23 277);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.526 0.247 293);
+  --sidebar-ring: oklch(0.511 0.23 277);
 }
 
 /* ============================================================
- * APP SURFACE — the signed-in user panel (light, one purple palette)
+ * APP SURFACE — the signed-in user panel (light, neutral + one accent)
  *
  * Set as data-surface="app" on <html> by the boot script in
  * layout.tsx (path-based, before first paint) and kept in sync on
@@ -263,60 +265,61 @@ html[data-theme="violet"],
  * MODE/ACCENT tokens above. ":root[...]" (0,2,0) outranks every
  * MODE/ACCENT block, so a saved dark mode or accent has no effect here.
  *
- * Light only for now. A dark app theme returns as a second block,
- * e.g. :root[data-surface="app"][data-mode="dark"], with the same
- * variable names.
+ * Neutral zinc greys carry the interface; indigo is kept for primary
+ * actions, links, focus and the active state. Surfaces are flat: a
+ * hairline border separates them, shadows are only for things that
+ * float (menus, dialogs).
  *
- * Contrast (WCAG 2.2): text #1E1B2E 16.8:1, muted #5B5675 6.9:1 on
- * white / 6.2:1 on #F4F0FF, primary #7C3AED 5.7:1 (white on it 5.7:1),
- * #5B21B6 on #EDE9FE 7.6:1, success text #15803D 5.0:1 (#16A34A is
- * 3.3:1 → icons/dots only), warning #B45309 on #FEF3C7 4.5:1, danger
- * #B91C1C 6.5:1. Control borders #8F88A8 3.4:1 (non-text 3:1); the
- * #E9E4F5 border is decorative only (cards, dividers).
+ * Contrast (WCAG 2.2): text #18181b 17.7:1, muted #52525b 7.7:1 on
+ * white / 7.0:1 on #f4f4f5, primary #4f46e5 6.3:1 (white on it 6.3:1),
+ * #3730a3 on #eef2ff 9.2:1, success text #15803d 5.0:1 (#16a34a is
+ * 3.3:1 → icons/dots only), warning #b45309 on #fef3c7 4.5:1, danger
+ * #b91c1c 6.5:1. Control borders #84848d 3.7:1 (non-text 3:1); the
+ * #e4e4e7 border is decorative only (cards, dividers).
  * ============================================================ */
 :root[data-surface="app"] {
   color-scheme: light;
 
   --background: #ffffff;
-  --foreground: #1e1b2e;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-2: #faf8ff;
-  --card-foreground: #1e1b2e;
+  --card-2: #fafafa;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #1e1b2e;
-  --secondary: #f4f0ff;
-  --secondary-foreground: #1e1b2e;
-  --muted: #f4f0ff;
-  --muted-foreground: #5b5675;
-  --accent: #f4f0ff;
-  --accent-foreground: #1e1b2e;
+  --popover-foreground: #18181b;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
   --destructive: #b91c1c;
-  --border: #e9e4f5;
-  --input: #8f88a8;
-  --surface-ring: #e9e4f5;
+  --border: #e4e4e7;
+  --input: #84848d;
+  --surface-ring: #e4e4e7;
 
-  --primary: #7c3aed;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
-  --primary-hover: #6d28d9;
-  --primary-soft: #ede9fe;
-  --primary-soft-2: #ddd6fe;
-  --primary-soft-foreground: #5b21b6;
-  --ring: #7c3aed;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --primary-soft-2: #e0e7ff;
+  --primary-soft-foreground: #3730a3;
+  --ring: #4f46e5;
 
-  --chart-1: #7c3aed;
-  --chart-2: #a78bfa;
-  --chart-3: #c4b5fd;
-  --chart-4: #ddd6fe;
-  --chart-5: #ede9fe;
+  --chart-1: #4f46e5;
+  --chart-2: #818cf8;
+  --chart-3: #a5b4fc;
+  --chart-4: #c7d2fe;
+  --chart-5: #e0e7ff;
 
-  --sidebar: #faf8ff;
-  --sidebar-foreground: #1e1b2e;
-  --sidebar-primary: #7c3aed;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #4f46e5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ede9fe;
-  --sidebar-accent-foreground: #5b21b6;
-  --sidebar-border: #e9e4f5;
-  --sidebar-ring: #7c3aed;
+  --sidebar-accent: #ededef;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #4f46e5;
 
   --status-good: #16a34a;
   --status-good-text: #15803d;
@@ -325,21 +328,21 @@ html[data-theme="violet"],
   --status-serious: #c2410c;
   --status-critical: #b91c1c;
 
-  --radius: 0.75rem;
-  --elev-soft: 0 10px 30px -14px rgba(124, 58, 237, 0.22);
-  --elev-card: 0 1px 2px rgba(30, 27, 46, 0.04), 0 10px 30px -14px rgba(124, 58, 237, 0.22);
-  --elev-pop: 0 2px 6px rgba(30, 27, 46, 0.06), 0 16px 40px -12px rgba(124, 58, 237, 0.28);
+  --radius: 0.5rem;
+  --elev-soft: 0 1px 2px rgba(9, 9, 11, 0.05);
+  --elev-card: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --elev-pop: 0 1px 3px rgba(9, 9, 11, 0.06), 0 8px 24px -6px rgba(9, 9, 11, 0.12);
 
-  /* Control heights: 40px on a mouse, 44px touch targets on touch. */
-  --control-h: 2.5rem;
-  --control-h-sm: 2.25rem;
-  --control-h-lg: 2.75rem;
-  --control-px: 1rem;
-  --overlay: rgba(30, 27, 46, 0.32);
+  /* Control heights: 36px on a mouse, 44px touch targets on touch. */
+  --control-h: 2.25rem;
+  --control-h-sm: 2rem;
+  --control-h-lg: 2.5rem;
+  --control-px: 0.875rem;
+  --overlay: rgba(9, 9, 11, 0.4);
 
   /* Shell metrics. */
-  --rail-w: 88px;
-  --topbar-h: 64px;
+  --rail-w: 15rem;
+  --topbar-h: 56px;
   --tabbar-h: 64px;
 }
 
@@ -352,7 +355,7 @@ html[data-theme="violet"],
 }
 
 /* Visible focus everywhere in the app: a solid 2px primary outline
- * (5.7:1 on white). Outranks the primitives' outline-none, so no
+ * (6.3:1 on white). Outranks the primitives' outline-none, so no
  * component can lose its focus indicator. [data-focus-inset] draws it
  * inside the element for rows in overflow-clipped lists. */
 :root[data-surface="app"] :focus-visible {
@@ -363,7 +366,7 @@ html[data-theme="violet"],
   outline-offset: -2px;
 }
 
-/* Form controls keep a 3:1 boundary (#8F88A8) even where a page passes
+/* Form controls keep a 3:1 boundary (#84848d) even where a page passes
  * the decorative border-border colour; focus and invalid states keep
  * their own colours. */
 :root[data-surface="app"]
@@ -398,10 +401,12 @@ html[data-theme="violet"],
   }
   html {
     @apply font-sans;
+    /* Inter: single-storey a and open digits read calmer in dense UI. */
+    font-feature-settings: "cv11", "ss01";
   }
 }
 /* =====================================================================
-   Marketing site (src/app/(marketing)) — white + light purple, light only.
+   Marketing site (src/app/(marketing)) — white, neutral greys and the indigo accent, light only.
    Scoped to .mk so the CRM app's themes are untouched.
    ===================================================================== */
 @theme inline {
@@ -427,23 +432,23 @@ html[data-theme="violet"],
 
 .mk {
   --mk-bg: #ffffff;
-  --mk-bg-alt: #faf8ff;
-  --mk-bg-alt2: #f4f0ff;
-  --mk-primary: #7c3aed;
-  --mk-primary-hover: #6d28d9;
-  --mk-soft: #ede9fe;
-  --mk-soft2: #ddd6fe;
-  --mk-heading: #1e1b2e;
-  --mk-body: #5b5675;
-  /* #6b6585 on white = 5.3:1 (AA for body text) */
-  --mk-muted: #6b6585;
-  --mk-border: #e9e4f5;
+  --mk-bg-alt: #fafafa;
+  --mk-bg-alt2: #f4f4f5;
+  --mk-primary: #4f46e5;
+  --mk-primary-hover: #4338ca;
+  --mk-soft: #eef2ff;
+  --mk-soft2: #e0e7ff;
+  --mk-heading: #09090b;
+  --mk-body: #3f3f46;
+  /* #52525b on white = 7.7:1 */
+  --mk-muted: #52525b;
+  --mk-border: #e4e4e7;
   --mk-wa: #25d366;
   --mk-success: #15803d;
   --mk-warn: #b45309;
   --mk-error: #b91c1c;
-  --mk-shadow: 0 10px 40px -12px rgba(124, 58, 237, 0.25);
-  --mk-shadow-lg: 0 24px 60px -20px rgba(124, 58, 237, 0.35);
+  --mk-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 16px -8px rgba(9, 9, 11, 0.08);
+  --mk-shadow-lg: 0 1px 3px rgba(9, 9, 11, 0.06), 0 16px 40px -16px rgba(9, 9, 11, 0.16);
 
   color-scheme: light;
   background: var(--mk-bg);
@@ -469,7 +474,8 @@ body:has(.mk) {
 .mk h2,
 .mk h3 {
   color: var(--mk-heading);
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
@@ -486,13 +492,10 @@ body:has(.mk) {
 }
 
 .mk-lift {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.15s ease;
 }
 .mk-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--mk-shadow-lg);
+  border-color: #d4d4d8;
 }
 
 @keyframes mk-marquee {
@@ -510,31 +513,15 @@ body:has(.mk) {
   animation-play-state: paused;
 }
 
-@keyframes mk-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-.mk-float {
-  animation: mk-float 6s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mk-reveal {
     transition: none;
   }
-  .mk-marquee-track,
-  .mk-float {
+  .mk-marquee-track {
     animation: none;
   }
-  .mk-lift,
-  .mk-lift:hover {
+  .mk-lift {
     transition: none;
-    transform: none;
   }
 }
 

@@ -92,12 +92,12 @@ export default async function SolutionPage({
           {page.problems.map((p) => (
             <div
               key={p.title}
-              className="border-mk-border rounded-2xl border bg-white p-6"
+              className="border-mk-border rounded-xl border bg-white p-6"
             >
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-red-50 text-red-600">
                 <X aria-hidden className="h-4 w-4" />
               </span>
-              <h3 className="mt-4 font-bold">{p.title}</h3>
+              <h3 className="mt-4 font-semibold">{p.title}</h3>
               <p className="text-mk-body mt-2 text-sm">{p.desc}</p>
             </div>
           ))}

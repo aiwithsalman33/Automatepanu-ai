@@ -7,9 +7,6 @@ import {
   Bot,
   CheckCheck,
   Clock,
-  Megaphone,
-  Sparkles,
-  Workflow,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -25,9 +22,6 @@ export interface HeroMockLabels {
   aiDraft: string;
   assignedTo: string;
   windowLeft: string;
-  cardDeal: string;
-  cardBroadcast: string;
-  cardFlow: string;
 }
 
 function Avatar({
@@ -40,7 +34,7 @@ function Avatar({
   return (
     <span
       className={cn(
-        'bg-mk-soft text-mk-primary-hover inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+        'bg-mk-soft text-mk-primary-hover inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
         className
       )}
     >
@@ -77,13 +71,10 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
   ];
   return (
     <div aria-hidden className="relative mx-auto w-full max-w-140">
-      <div className="border-mk-border shadow-mk-lg overflow-hidden rounded-2xl border bg-white">
+      <div className="border-mk-border shadow-mk-lg overflow-hidden rounded-xl border bg-white">
         {/* window bar */}
         <div className="border-mk-border bg-mk-bg-alt flex items-center gap-1.5 border-b px-4 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-          <span className="text-mk-muted ml-3 text-xs font-semibold">
+          <span className="text-mk-muted text-xs font-medium">
             {l.inboxLabel}
           </span>
         </div>
@@ -133,8 +124,8 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
               <BubbleOut>{l.msgOut1}</BubbleOut>
               <BubbleIn>{l.msgIn2}</BubbleIn>
               <div className="border-mk-soft2 mt-auto rounded-xl border bg-white p-2.5">
-                <span className="bg-mk-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white">
-                  <Sparkles className="h-3 w-3" /> {l.aiBadge}
+                <span className="bg-mk-soft text-mk-primary-hover inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold">
+                  <Bot className="h-3 w-3" /> {l.aiBadge}
                 </span>
                 <p className="text-mk-heading mt-1.5 text-xs">{l.aiDraft}</p>
               </div>
@@ -147,23 +138,6 @@ export function HeroInboxMock({ l }: { l: HeroMockLabels }) {
         </div>
       </div>
 
-      {/* floating mini-cards */}
-      <div className="mk-float border-mk-border text-mk-heading shadow-mk absolute bottom-20 -left-8 hidden rounded-xl border bg-white px-3 py-2 text-xs font-semibold md:block">
-        <span className="bg-mk-primary mr-1.5 inline-block h-2 w-2 rounded-full" />
-        {l.cardDeal}
-      </div>
-      <div
-        className="mk-float border-mk-border text-mk-heading shadow-mk absolute -top-5 -right-6 hidden items-center gap-1.5 rounded-xl border bg-white px-3 py-2 text-xs font-semibold md:flex"
-        style={{ animationDelay: '1.5s' }}
-      >
-        <Megaphone className="text-mk-primary h-3.5 w-3.5" /> {l.cardBroadcast}
-      </div>
-      <div
-        className="mk-float border-mk-border text-mk-heading shadow-mk absolute right-10 -bottom-6 hidden items-center gap-1.5 rounded-xl border bg-white px-3 py-2 text-xs font-semibold md:flex"
-        style={{ animationDelay: '3s' }}
-      >
-        <Workflow className="text-mk-primary h-3.5 w-3.5" /> {l.cardFlow}
-      </div>
     </div>
   );
 }
@@ -186,7 +160,7 @@ export function MiniMock({ kind }: { kind: string }) {
               <span className={cn(bar, 'flex-1')} />
               <span
                 className={cn(
-                  'h-5 w-5 rounded-full text-center text-[9px] leading-5 font-bold',
+                  'h-5 w-5 rounded-full text-center text-[9px] leading-5 font-semibold',
                   n === 0
                     ? 'bg-mk-primary text-white'
                     : 'bg-mk-soft text-mk-primary-hover'
@@ -311,7 +285,7 @@ export function MiniMock({ kind }: { kind: string }) {
           aria-hidden
           className="border-mk-soft2 rounded-lg border bg-white p-2 shadow-sm"
         >
-          <span className="bg-mk-primary inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white">
+          <span className="bg-mk-primary inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold text-white">
             <Bot className="h-2.5 w-2.5" /> AI
           </span>
           <span className={cn(bar, 'mt-1.5 block w-full')} />
@@ -358,7 +332,7 @@ export function DeepDiveVisual({
 }: {
   kind: 'inbox' | 'automations' | 'ai' | 'broadcasts';
 }) {
-  const frame = 'rounded-2xl border border-mk-border bg-white p-5 shadow-mk';
+  const frame = 'rounded-2xl border border-mk-border bg-white p-5';
   if (kind === 'inbox') {
     return (
       <div aria-hidden className={frame}>
@@ -389,7 +363,7 @@ export function DeepDiveVisual({
     return (
       <div aria-hidden className={frame}>
         <div className="flex flex-col items-center gap-2 text-xs font-semibold">
-          <span className="bg-mk-primary shadow-mk rounded-xl px-4 py-2 text-white">
+          <span className="bg-mk-primary rounded-xl px-4 py-2 text-white">
             Keyword: “price”
           </span>
           <span className="bg-mk-soft2 h-4 w-px" />
@@ -422,8 +396,8 @@ export function DeepDiveVisual({
           <BubbleIn>Do you ship to Coimbatore?</BubbleIn>
         </div>
         <div className="border-mk-soft2 mt-3 rounded-xl border bg-white p-3">
-          <span className="bg-mk-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold text-white">
-            <Sparkles className="h-3 w-3" /> AI draft · from your knowledge base
+          <span className="bg-mk-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white">
+            <Bot className="h-3 w-3" /> AI draft · from your knowledge base
           </span>
           <p className="text-mk-heading mt-2 text-sm">
             Yes! We deliver to Coimbatore in 2–4 working days. Want the tracking
@@ -446,7 +420,7 @@ export function DeepDiveVisual({
   }
   return (
     <div aria-hidden className={frame}>
-      <p className="text-mk-heading text-sm font-bold">
+      <p className="text-mk-heading text-sm font-semibold">
         Diwali offer · template
       </p>
       <p className="text-mk-muted mt-1 text-xs">
@@ -460,7 +434,7 @@ export function DeepDiveVisual({
           ['Replied', '312'],
         ].map(([k, v]) => (
           <div key={k} className="bg-mk-bg-alt rounded-xl p-2">
-            <p className="text-mk-heading text-sm font-bold">{v}</p>
+            <p className="text-mk-heading text-sm font-semibold">{v}</p>
             <p className="text-mk-muted text-[10px] font-semibold">{k}</p>
           </div>
         ))}

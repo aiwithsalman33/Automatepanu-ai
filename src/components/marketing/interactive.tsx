@@ -140,9 +140,9 @@ export function UseCaseTabs() {
           role="tabpanel"
           aria-labelledby={`mk-uc-tab-${id}`}
           hidden={active !== id}
-          className="border-mk-border shadow-mk mx-auto max-w-3xl rounded-2xl border bg-white p-6 sm:p-10"
+          className="border-mk-border mx-auto max-w-3xl rounded-xl border bg-white p-6 sm:p-10"
         >
-          <h3 className="text-2xl font-bold">
+          <h3 className="text-2xl font-semibold">
             {t(`useCases.tabs.${id}.title`)}
           </h3>
           <p className="text-mk-body mt-3">{t(`useCases.tabs.${id}.body`)}</p>

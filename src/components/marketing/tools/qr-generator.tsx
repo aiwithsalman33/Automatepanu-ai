@@ -198,7 +198,7 @@ export function QrGenerator() {
       </ToolPanel>
 
       <ToolPanel className="bg-mk-bg-alt2 flex flex-col items-center">
-        <h2 className="self-start text-xl font-bold">Your QR code</h2>
+        <h2 className="self-start text-xl font-semibold">Your QR code</h2>
         {value ? (
           <>
             <div className="mt-5 rounded-2xl bg-white p-4 shadow-sm">

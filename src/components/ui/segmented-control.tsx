@@ -46,7 +46,7 @@ export function SegmentedControl<T extends string>({
       onValueChange={(v) => onValueChange(v as T)}
       className={cn(
         "inline-flex w-fit items-center",
-        chips ? "gap-1.5" : "gap-0.5 rounded-xl bg-muted p-1",
+        chips ? "gap-1" : "gap-0.5 rounded-lg bg-muted p-0.5",
         className
       )}
       {...aria}
@@ -57,15 +57,15 @@ export function SegmentedControl<T extends string>({
           value={o.value}
           disabled={o.disabled}
           className={cn(
-            "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+            "inline-flex items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
             chips
-              ? "bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft-2 data-checked:bg-primary data-checked:text-primary-foreground"
+              ? "border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground data-checked:border-border data-checked:bg-background data-checked:text-foreground data-checked:shadow-xs"
               : "text-muted-foreground hover:text-foreground data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm",
             size === "sm"
               ? "h-(--control-h-sm) min-h-7"
               : chips
                 ? "h-(--control-h-sm)"
-                : "h-[calc(var(--control-h)-0.5rem)]"
+                : "h-[calc(var(--control-h)-0.25rem)]"
           )}
         >
           {o.icon}

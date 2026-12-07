@@ -1,7 +1,8 @@
 /**
  * Marketing primitives: Container, Section, SectionHeader, Badge,
  * MkButton (link-styled buttons), JsonLd. Server components; tokens from
- * the `.mk` scope in globals.css (white + light purple, light only).
+ * the `.mk` scope in globals.css (white, neutral greys, indigo accent;
+ * light only).
  */
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
@@ -65,13 +66,13 @@ export function Badge({
   const tones = {
     soft: 'bg-mk-soft text-mk-primary-hover',
     solid: 'bg-mk-primary text-white',
-    outline: 'border border-mk-soft2 bg-white text-mk-primary-hover',
+    outline: 'border border-mk-border bg-white text-mk-body',
     muted: 'bg-mk-bg-alt2 text-mk-muted',
   };
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide',
+        'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium',
         tones[tone],
         className
       )}
@@ -101,8 +102,10 @@ export function SectionHeader({
         align === 'center' ? 'mx-auto text-center' : ''
       )}
     >
-      {eyebrow && <Badge>{eyebrow}</Badge>}
-      <h2 id={id} className="mt-4 text-h1 font-bold sm:text-display">
+      {eyebrow && (
+        <p className="text-mk-primary text-sm font-medium">{eyebrow}</p>
+      )}
+      <h2 id={id} className="mt-2 text-h1 sm:text-[2.25rem] sm:leading-[2.75rem]">
         {title}
       </h2>
       {subtitle && <p className="text-mk-body mt-4 text-lg">{subtitle}</p>}
@@ -111,19 +114,19 @@ export function SectionHeader({
 }
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-150 whitespace-nowrap';
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 whitespace-nowrap';
 const BUTTON_VARIANTS = {
-  primary: 'bg-mk-primary text-white shadow-mk hover:bg-mk-primary-hover',
+  primary: 'bg-mk-primary text-white hover:bg-mk-primary-hover',
   secondary:
-    'border border-mk-soft2 bg-white text-mk-heading hover:border-mk-primary hover:text-mk-primary-hover',
-  ghost: 'text-mk-heading hover:bg-mk-soft hover:text-mk-primary-hover',
-  white: 'bg-white text-mk-primary-hover hover:bg-mk-soft',
-  outlineWhite: 'border border-white/60 text-white hover:bg-white/10',
+    'border border-mk-border bg-white text-mk-heading hover:border-zinc-300 hover:bg-mk-bg-alt',
+  ghost: 'text-mk-heading hover:bg-mk-bg-alt2',
+  white: 'bg-white text-mk-heading hover:bg-zinc-100',
+  outlineWhite: 'border border-white/25 text-white hover:bg-white/10',
 } as const;
 const BUTTON_SIZES = {
-  sm: 'h-9 px-4 text-sm',
-  md: 'h-11 px-5 text-sm',
-  lg: 'h-12 px-6 text-base',
+  sm: 'h-9 px-3.5 text-sm',
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-11 px-5 text-[15px]',
 } as const;
 
 export function mkButtonClass(

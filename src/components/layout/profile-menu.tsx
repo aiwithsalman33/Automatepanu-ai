@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, Settings, ShieldCheck, User } from "lucide-react";
+import { ChevronsUpDown, LogOut, Settings, ShieldCheck, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -44,25 +44,31 @@ export function WorkspaceLine() {
 }
 
 /**
- * The account menu at the bottom of the rail: who you are, which
+ * The account menu at the bottom of the sidebar: who you are, which
  * workspace and role, then Profile, Settings, Admin panel (platform
- * admins only) and Sign out.
+ * admins only) and Sign out. The trigger is a full-width row with the
+ * avatar, name and workspace.
  */
 export function ProfileMenu() {
   const t = useTranslations("Sidebar");
   const tShell = useTranslations("Shell");
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, account, signOut } = useAuth();
   const name = profile?.full_name ?? user?.name ?? t("defaultUser");
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={tShell("profile.menu")}
-        className="flex size-12 items-center justify-center rounded-full transition-colors hover:bg-muted data-popup-open:bg-muted"
+        className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent"
       >
         <PersonAvatar name={name} src={profile?.avatar_url} size="sm" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-foreground">{name}</span>
+          {account?.name ? <span className="block truncate text-xs text-muted-foreground">{account.name}</span> : null}
+        </span>
+        <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="end" sideOffset={10} className="w-64">
+      <DropdownMenuContent side="top" align="start" sideOffset={6} className="w-(--anchor-width) min-w-56">
         <div className="flex items-center gap-3 px-2 py-2">
           <PersonAvatar name={name} src={profile?.avatar_url} size="md" />
           <div className="min-w-0 flex-1">
