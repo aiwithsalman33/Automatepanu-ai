@@ -22,6 +22,7 @@ import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { AutoAssignSettings } from '@/components/settings/auto-assign-settings';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
+import { AiModelSettings } from '@/components/settings/ai-model-settings';
 import {
   resolveSection,
   type SettingsSection,
@@ -79,6 +80,7 @@ function SettingsPageInner() {
     security: <SecurityPanel />,
     whatsapp: <WhatsAppConfig />,
     meta: <MetaAdsConfig />,
+    'ai-model': <AiModelSettings />,
     templates: <TemplateManager />,
     'quick-replies': <QuickRepliesManager />,
     fields: <FieldsAndTagsPanel />,

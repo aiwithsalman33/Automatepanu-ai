@@ -7,6 +7,7 @@ import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
+import { shouldAgentAnswer } from './trigger'
 import {
   engineSendText,
   loadAccountMetaCredentials,
@@ -41,6 +42,8 @@ interface DispatchArgs {
  *   - a human agent is assigned (they own the thread)
  *   - auto-reply was disabled for this conversation (prior handoff)
  *   - the per-conversation reply cap is reached
+ *   - the agent's trigger doesn't cover this chat (new chats only, or
+ *     keywords) and the agent hasn't replied in it yet
  *   - there's nothing to reply to
  *
  * The 24h WhatsApp session window is inherently open here — we're
@@ -96,6 +99,29 @@ export async function dispatchInboundToAiReply(
     const messages = await buildConversationContext(db, conversationId)
     if (messages.length === 0) return
 
+    // The agent's trigger (any chat / new chats only / keyword). A chat
+    // the agent already replied in keeps going whatever the mode.
+    if (config.triggerMode !== 'any' && !(conv.ai_reply_count > 0)) {
+      let messagesInConversation = Number.POSITIVE_INFINITY
+      if (config.triggerMode === 'new_conversation') {
+        const { count, error: countErr } = await db
+          .from('messages')
+          .select('id', { count: 'exact', head: true })
+          .eq('conversation_id', conversationId)
+        // On a failed count, stay quiet rather than answer a chat that
+        // may not be new.
+        if (!countErr && typeof count === 'number') messagesInConversation = count
+      }
+      const answer = shouldAgentAnswer({
+        mode: config.triggerMode,
+        keywords: config.triggerKeywords,
+        aiReplyCount: conv.ai_reply_count ?? 0,
+        messagesInConversation,
+        latestCustomerText: latestUserMessage(messages),
+      })
+      if (!answer) return
+    }
+
     // Account-wide throttle on the shared BYO key. The per-conversation
     // cap bounds one thread; this bounds a burst across many threads (a
     // marketing blast landing 200 replies at once) so we never run the
@@ -132,6 +158,7 @@ export async function dispatchInboundToAiReply(
 
     const systemPrompt = buildSystemPrompt({
       userPrompt: config.systemPrompt,
+      agentName: config.agentName,
       mode: 'auto_reply',
       knowledge,
     })

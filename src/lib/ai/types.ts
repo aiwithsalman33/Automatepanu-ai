@@ -6,6 +6,8 @@
 // whether the account is on OpenAI or Anthropic.
 // ============================================================
 
+import type { AiTriggerMode } from './trigger'
+
 export type AiProvider = 'openai' | 'anthropic' | 'openai_compatible'
 
 /**
@@ -31,6 +33,12 @@ export interface AiConfig {
    *  knowledge base is embedded and semantic retrieval turns on; when
    *  null, retrieval falls back to lexical full-text search. */
   embeddingsApiKey: string | null
+  /** What the agent calls itself in replies; null when unnamed. */
+  agentName: string | null
+  /** When the agent starts answering a chat (see ./trigger). */
+  triggerMode: AiTriggerMode
+  /** Words for 'keyword' mode, lower-cased. */
+  triggerKeywords: string[]
 }
 
 /** A single conversation turn in the shape both providers accept. */

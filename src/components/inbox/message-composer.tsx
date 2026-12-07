@@ -555,7 +555,8 @@ export function MessageComposer({
   // ---- Render --------------------------------------------------------
 
   return (
-    <div className="border-t border-border bg-card px-4 py-3 sm:px-5">
+    // A floating card over the chat background rather than a docked bar.
+    <div className="mx-3 mb-3 rounded-2xl bg-card px-3 py-3 shadow-pop ring-1 ring-border sm:mx-5 sm:mb-4 sm:px-4">
       {replyTo && (
         <div className="mb-2">
           <ReplyQuote
@@ -766,7 +767,7 @@ export function MessageComposer({
               // the placeholder also states the read-only case.
               title={readOnly ? t("readOnlyTitle") : undefined}
               className={cn(
-                "min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-input bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring",
+                "min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-transparent bg-card-2 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:bg-card",
                 (sessionExpired || readOnly) && "cursor-not-allowed opacity-60"
               )}
             />

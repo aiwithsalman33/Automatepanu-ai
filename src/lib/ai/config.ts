@@ -1,6 +1,7 @@
 import type { DbClient } from '@/lib/db/types'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import type { AiConfig } from './types'
+import { isAiTriggerMode } from './trigger'
 
 interface AiConfigRow {
   provider: 'openai' | 'anthropic' | 'openai_compatible'
@@ -13,10 +14,13 @@ interface AiConfigRow {
   auto_reply_max_per_conversation: number
   handoff_agent_id: string | null
   embeddings_api_key: string | null
+  agent_name: string | null
+  trigger_mode: string | null
+  trigger_keywords: string[] | null
 }
 
 const CONFIG_COLUMNS =
-  'provider, model, base_url, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key'
+  'provider, model, base_url, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key, agent_name, trigger_mode, trigger_keywords'
 
 /**
  * Load and decrypt the account's AI config for *use* (draft or
@@ -81,6 +85,11 @@ export async function loadAiConfig(
     autoReplyMaxPerConversation: row.auto_reply_max_per_conversation,
     handoffAgentId: row.handoff_agent_id,
     embeddingsApiKey,
+    agentName: row.agent_name?.trim() || null,
+    // An unknown value (older row, manual edit) falls back to answering
+    // every chat, which is how the agent behaved before triggers existed.
+    triggerMode: isAiTriggerMode(row.trigger_mode) ? row.trigger_mode : 'any',
+    triggerKeywords: Array.isArray(row.trigger_keywords) ? row.trigger_keywords : [],
   }
 }
 

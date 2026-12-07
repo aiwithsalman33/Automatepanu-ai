@@ -148,9 +148,9 @@ function StatusIcon({
     case "sent":
       return <Check className="h-3 w-3 text-muted-foreground" />;
     case "delivered":
-      return <CheckCheck className="h-3 w-3 text-primary-foreground/70" />;
+      return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-sky-200" />;
+      return <CheckCheck className="h-3 w-3 text-sky-600" />;
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
@@ -238,22 +238,17 @@ function MessageContent({
       return <MediaDocumentBubble message={message} t={t} />;
 
     case "template": {
-      // Templates are almost always outbound, where the bubble fill IS
-      // `primary` — so the old `bg-primary/20 text-primary` chip was
-      // primary-on-primary and invisible. Paired with a null
-      // content_text (issue #483) that rendered a bubble with nothing
-      // in it at all. Invert on the primary fill, and fall back to the
-      // template's name when we have no stored body (legacy rows sent
-      // before the fix).
+      // Templates are almost always outbound (the soft indigo bubble).
+      // A null content_text (issue #483) once rendered an empty bubble,
+      // so fall back to the template's name when we have no stored
+      // body (legacy rows sent before the fix).
       const view = templateMessageView(message, template);
       return (
         <div>
           <span
             className={cn(
               "mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
-              isAgent
-                ? "bg-primary-foreground/20 text-primary-foreground"
-                : "bg-primary/20 text-primary",
+              isAgent ? "bg-primary/10 text-primary" : "bg-primary/15 text-primary",
             )}
           >
             <LayoutTemplate className="h-3 w-3" />
@@ -277,7 +272,7 @@ function MessageContent({
             <p
               className={cn(
                 "mt-1 break-words text-[11px]",
-                isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+                "text-muted-foreground",
               )}
             >
               {view.footer}
@@ -287,7 +282,7 @@ function MessageContent({
             <div
               className={cn(
                 "mt-2 flex flex-col border-t",
-                isAgent ? "border-primary-foreground/20" : "border-border",
+                isAgent ? "border-primary/15" : "border-border",
               )}
             >
               {view.buttons.map((button, i) => {
@@ -298,7 +293,7 @@ function MessageContent({
                     className={cn(
                       "flex items-center justify-center gap-1.5 border-t py-1.5 text-sm font-medium first:border-t-0",
                       isAgent
-                        ? "border-primary-foreground/20 text-primary-foreground"
+                        ? "border-primary/15 text-primary"
                         : "border-border text-primary",
                     )}
                   >
@@ -399,7 +394,7 @@ export function MessageBubble({
         className={cn(
           "relative rounded-2xl px-3 py-2",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
+            ? "rounded-br-md bg-primary-soft text-foreground shadow-xs ring-1 ring-primary-soft-2"
             : "rounded-bl-md bg-card text-foreground shadow-xs ring-1 ring-border",
         )}
       >
@@ -429,7 +424,7 @@ export function MessageBubble({
               glance. */}
           {message.ai_generated && (
             <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary-foreground"
+              className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary"
               title={t("aiBadgeTitle")}
             >
               <Bot className="h-2.5 w-2.5" />
@@ -439,11 +434,9 @@ export function MessageBubble({
           <span
             className={cn(
               "text-[10px]",
-              // Outbound bubbles sit on the primary fill, so the
-              // timestamp must read against that (not the neutral
-              // foreground) — otherwise it goes low-contrast in light
-              // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+              // Both bubbles are light surfaces (outbound is a soft
+              // indigo tint), so the muted ink reads on either.
+              "text-muted-foreground",
             )}
           >
             {time}

@@ -12,6 +12,11 @@ import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
 import { getT } from '@/lib/i18n/translate'
+import {
+  MAX_AGENT_NAME_LENGTH,
+  isAiTriggerMode,
+  normalizeTriggerKeywords,
+} from '@/lib/ai/trigger'
 
 const t = getT('Api')
 
@@ -35,7 +40,7 @@ export async function GET() {
       // `api_key` is selected only to derive `has_key` — it is stripped
       // out below and never returned to the client.
       .select(
-        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key',
+        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, agent_name, trigger_mode, trigger_keywords, api_key, embeddings_api_key',
       )
       .eq('account_id', accountId)
       .maybeSingle()
@@ -66,7 +71,9 @@ export async function GET() {
 /**
  * POST /api/ai/config  (admin+)
  *
- * Upsert the account's AI config. Validates the key with the provider
+ * Upsert the account's AI model: provider, model, base URL, API key and
+ * embeddings key (Settings → AI model). Behaviour fields are accepted
+ * too, but only the ones sent are changed. Validates the key with the provider
  * before persisting (mirrors the WhatsApp config verifying with Meta
  * first), then stores the key AES-256-GCM-encrypted. When `api_key` is
  * omitted the existing stored key is reused (the form sends it only
@@ -192,6 +199,9 @@ export async function POST(request: Request) {
           autoReplyMaxPerConversation: maxPer,
           handoffAgentId: null,
           embeddingsApiKey: null,
+          agentName: null,
+          triggerMode: 'any',
+          triggerKeywords: [],
         })
       } catch (err) {
         if (err instanceof AiError) {
@@ -227,11 +237,14 @@ export async function POST(request: Request) {
       provider,
       model,
       base_url: baseUrl,
-      system_prompt: systemPrompt,
-      is_active: isActive,
-      auto_reply_enabled: autoReplyEnabled,
-      auto_reply_max_per_conversation: maxPer,
     }
+    // The agent's behaviour is saved from the AI agent page (PATCH below)
+    // and the model from Settings, so a field the form didn't send is
+    // left as it is. A new row takes the column defaults.
+    if ('system_prompt' in body) shared.system_prompt = systemPrompt
+    if ('is_active' in body) shared.is_active = isActive
+    if ('auto_reply_enabled' in body) shared.auto_reply_enabled = autoReplyEnabled
+    if ('auto_reply_max_per_conversation' in body) shared.auto_reply_max_per_conversation = maxPer
     // Only touch the handoff target when the form actually sent the field,
     // so a partial save (e.g. flipping a toggle) doesn't wipe it.
     if (handoffProvided) shared.handoff_agent_id = handoffAgentId
@@ -269,6 +282,105 @@ export async function POST(request: Request) {
       }
     }
 
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    return toErrorResponse(err)
+  }
+}
+
+/**
+ * PATCH /api/ai/config  (admin+)
+ *
+ * Save the AI agent's profile from the AI agent page: name, trigger,
+ * instructions, switches, reply cap and hand-off target. Only the fields
+ * sent are changed. The model and keys are not touched here (they are
+ * saved from Settings → AI model with POST), so this never calls the
+ * provider. Needs a connected model first.
+ */
+export async function PATCH(request: Request) {
+  try {
+    const { db, accountId, userId } = await requireRole('admin')
+
+    const limit = checkRateLimit(`ai-config:${userId}`, RATE_LIMITS.adminAction)
+    if (!limit.success) return rateLimitResponse(limit)
+
+    const body = await request.json().catch(() => null)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return bad(t('common.invalidRequestBody'))
+    }
+
+    const { data: existing } = await db
+      .from('ai_configs')
+      .select('id, trigger_mode, trigger_keywords')
+      .eq('account_id', accountId)
+      .maybeSingle()
+    if (!existing) {
+      return NextResponse.json(
+        { error: t('ai.connectModelFirst'), code: 'ai_not_configured' },
+        { status: 409 },
+      )
+    }
+
+    const patch: Record<string, unknown> = {}
+
+    if ('agent_name' in body) {
+      const name = typeof body.agent_name === 'string' ? body.agent_name.trim() : ''
+      if (name.length > MAX_AGENT_NAME_LENGTH) return bad(t('ai.agentNameTooLong'))
+      patch.agent_name = name || null
+    }
+    if ('system_prompt' in body) {
+      patch.system_prompt =
+        typeof body.system_prompt === 'string' && body.system_prompt.trim()
+          ? body.system_prompt.trim()
+          : null
+    }
+    if ('is_active' in body) patch.is_active = body.is_active === true
+    if ('auto_reply_enabled' in body) patch.auto_reply_enabled = body.auto_reply_enabled === true
+    if ('auto_reply_max_per_conversation' in body) {
+      let maxPer = Number(body.auto_reply_max_per_conversation)
+      if (!Number.isFinite(maxPer)) maxPer = 3
+      patch.auto_reply_max_per_conversation = Math.min(20, Math.max(1, Math.floor(maxPer)))
+    }
+    if ('handoff_agent_id' in body) {
+      const raw = typeof body.handoff_agent_id === 'string' ? body.handoff_agent_id.trim() : ''
+      if (raw) {
+        const { data: member } = await db
+          .from('profiles')
+          .select('user_id')
+          .eq('account_id', accountId)
+          .eq('user_id', raw)
+          .maybeSingle()
+        if (!member) return bad(t('ai.handoffNotMember'))
+      }
+      patch.handoff_agent_id = raw || null
+    }
+    if ('trigger_mode' in body) {
+      if (!isAiTriggerMode(body.trigger_mode)) return bad(t('ai.triggerModeInvalid'))
+      patch.trigger_mode = body.trigger_mode
+    }
+    if ('trigger_keywords' in body) {
+      const keywords = normalizeTriggerKeywords(body.trigger_keywords)
+      if (!keywords) return bad(t('ai.triggerKeywordsInvalid'))
+      patch.trigger_keywords = keywords
+    }
+
+    // Keyword mode with no keywords would never start the agent.
+    const mode = (patch.trigger_mode ?? existing.trigger_mode) as string
+    const keywords = (patch.trigger_keywords ?? existing.trigger_keywords ?? []) as string[]
+    if (mode === 'keyword' && keywords.length === 0) {
+      return bad(t('ai.triggerKeywordsRequired'))
+    }
+
+    if (Object.keys(patch).length === 0) return NextResponse.json({ success: true })
+
+    const { error: upErr } = await db
+      .from('ai_configs')
+      .update(patch)
+      .eq('account_id', accountId)
+    if (upErr) {
+      console.error('[ai/config PATCH] update error:', upErr)
+      return NextResponse.json({ error: t('ai.saveConfigFailed') }, { status: 500 })
+    }
     return NextResponse.json({ success: true })
   } catch (err) {
     return toErrorResponse(err)

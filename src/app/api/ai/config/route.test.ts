@@ -60,7 +60,7 @@ vi.mock('@/lib/ai/embeddings', () => ({
   embedTexts: async () => [],
 }))
 
-import { POST } from './route'
+import { PATCH, POST } from './route'
 import { __resetRateLimitForTests } from '@/lib/rate-limit'
 
 function post(body: Record<string, unknown>) {
@@ -133,5 +133,70 @@ describe('POST /api/ai/config stored key reuse', () => {
       { provider: 'openai_compatible', apiKey: 'new-key', baseUrl: 'https://1.1.1.1/v1' },
     ])
     expect(h.updates[0]).toMatchObject({ base_url: 'https://1.1.1.1/v1', api_key: 'enc:new-key' })
+  })
+})
+
+function patch(body: Record<string, unknown>) {
+  return PATCH(
+    new Request('http://t/api/ai/config', {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  ) as unknown as Promise<{ status: number; body: Record<string, unknown> }>
+}
+
+describe('POST /api/ai/config leaves the agent alone', () => {
+  it('does not reset behaviour fields the form did not send', async () => {
+    const res = await post({ provider: 'openai_compatible', model: 'm', base_url: 'https://8.8.8.8/v1' })
+    expect(res.status).toBe(200)
+    expect(h.updates[0]).not.toHaveProperty('system_prompt')
+    expect(h.updates[0]).not.toHaveProperty('is_active')
+    expect(h.updates[0]).not.toHaveProperty('auto_reply_enabled')
+    expect(h.updates[0]).not.toHaveProperty('auto_reply_max_per_conversation')
+  })
+})
+
+describe('PATCH /api/ai/config (agent profile)', () => {
+  it('needs a connected model first', async () => {
+    h.stored = null
+    const res = await patch({ agent_name: 'Riya' })
+    expect(res.status).toBe(409)
+    expect(res.body.code).toBe('ai_not_configured')
+    expect(h.updates).toHaveLength(0)
+  })
+
+  it('changes only the fields sent and never touches the key', async () => {
+    h.stored = { id: 'cfg-1', trigger_mode: 'any', trigger_keywords: [] }
+    const res = await patch({
+      agent_name: '  Riya ',
+      trigger_mode: 'keyword',
+      trigger_keywords: ['Price', 'price', ' demo '],
+    })
+    expect(res.status).toBe(200)
+    expect(h.validateCalls).toHaveLength(0)
+    expect(h.updates).toEqual([
+      { agent_name: 'Riya', trigger_mode: 'keyword', trigger_keywords: ['price', 'demo'] },
+    ])
+  })
+
+  it('clamps the reply cap and clears an empty name', async () => {
+    h.stored = { id: 'cfg-1', trigger_mode: 'any', trigger_keywords: [] }
+    const res = await patch({ agent_name: '', auto_reply_max_per_conversation: 99 })
+    expect(res.status).toBe(200)
+    expect(h.updates[0]).toEqual({ agent_name: null, auto_reply_max_per_conversation: 20 })
+  })
+
+  it('refuses keyword mode without keywords', async () => {
+    h.stored = { id: 'cfg-1', trigger_mode: 'any', trigger_keywords: [] }
+    const res = await patch({ trigger_mode: 'keyword' })
+    expect(res.status).toBe(400)
+    expect(h.updates).toHaveLength(0)
+  })
+
+  it('refuses an unknown trigger and an over-long name', async () => {
+    h.stored = { id: 'cfg-1', trigger_mode: 'any', trigger_keywords: [] }
+    expect((await patch({ trigger_mode: 'always' })).status).toBe(400)
+    expect((await patch({ agent_name: 'x'.repeat(61) })).status).toBe(400)
+    expect(h.updates).toHaveLength(0)
   })
 })
