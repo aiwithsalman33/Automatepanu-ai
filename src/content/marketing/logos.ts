@@ -37,4 +37,9 @@ export const LOGOS: MarketingLogo[] = [
   customer('One O One Turf', 'one-o-one-turf.webp'),
   customer('SPM Consultancy', 'spm-consultancy.webp'),
   customer('Sitara', 'sitara.webp'),
+  customer('Grow Apex', 'grow-apex.webp'),
+  customer('grapho', 'grapho.webp'),
+  // White mark drawn for a black background. The company name isn't known
+  // yet; replace this generic label once it is.
+  customer('Customer logo', 'customer-a-mark.webp', '#000000'),
 ];

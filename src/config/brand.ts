@@ -43,9 +43,9 @@ export const brand = {
   ],
 
   logo: {
-    mark: '/brand/logo-mark-512.png',
-    full: '/brand/logo.png',
-    fullOnDark: '/brand/logo-white.png',
+    mark: '/brand/axxeler-mark-512.png',
+    full: '/brand/axxeler-logo.png',
+    fullOnDark: '/brand/axxeler-logo-white.png',
   },
 } as const;
 

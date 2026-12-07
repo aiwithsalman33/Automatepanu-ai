@@ -3,17 +3,17 @@ import { brand } from '@/config/brand';
 import { cn } from '@/lib/utils';
 
 /** Intrinsic size of public/brand/logo*.png (wide lockup). */
-const FULL = { width: 1200, height: 317 } as const;
+const FULL = { width: 886, height: 240 } as const;
 
 type Tone = 'auto' | 'light' | 'dark';
 
 /**
- * The full Automate logo (mark + wordmark + "WhatsApp Automation").
+ * The full axxeler logo (mark + wordmark), on a transparent background.
  *
- * The wordmark's dark ink disappears on dark surfaces, so there are two
- * files: `logo.png` (light surfaces) and `logo-white.png` (dark surfaces).
- *   tone="light" → always the dark-ink file (marketing site, emails)
- *   tone="dark"  → always the white-ink file
+ * Two files: `axxeler-logo.png` (violet ink, light surfaces) and `axxeler-logo-white.png`
+ * (white ink, dark surfaces).
+ *   tone="light" → always the violet file (marketing site, emails)
+ *   tone="dark"  → always the white file
  *   tone="auto"  → follows the app's light/dark mode (`data-mode` on
  *                  <html>; see .brand-logo-* in globals.css)
  *

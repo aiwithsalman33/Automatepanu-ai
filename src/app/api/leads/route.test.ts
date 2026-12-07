@@ -222,6 +222,57 @@ describe('POST /api/leads (add a lead by hand)', () => {
     const { leadId } = await ok.json()
     expect(fake.tables.meta_leads.find((l) => l.id === leadId)?.assigned_to).toBe(AGENT)
   })
+
+  const tagNamesOf = (contactId: string) =>
+    fake.tables.contact_tags
+      .filter((ct) => ct.contact_id === contactId)
+      .map((ct) => fake.tables.tags.find((t) => t.id === ct.tag_id)?.name)
+      .sort()
+
+  it('adds existing tags to the lead’s contact', async () => {
+    const res = await send('POST', { fullName: 'Meena', phone: '98765 43210', tagIds: [TAG_A] })
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.tagsSkipped).toBe(false)
+    expect(tagNamesOf(body.contactId)).toEqual(['hot', 'manual-lead'])
+  })
+
+  it('refuses tags from another workspace or unknown tags', async () => {
+    expect((await send('POST', { fullName: 'Meena', phone: '98765 43210', tagIds: [TAG_B] })).status).toBe(400)
+    expect((await send('POST', { fullName: 'Meena', tagIds: ['nope'] })).status).toBe(400)
+    expect((await send('POST', { fullName: 'Meena', newTags: ['x'.repeat(51)] })).status).toBe(400)
+    expect((await send('POST', { fullName: 'Meena', newTags: 'vip' })).status).toBe(400)
+    expect(fake.tables.meta_leads).toHaveLength(3)
+  })
+
+  it('lets only admins and owners create new tags', async () => {
+    const res = await send('POST', { fullName: 'Meena', phone: '98765 43210', newTags: ['VIP'] })
+    expect(res.status).toBe(403)
+    expect(fake.tables.tags.map((t) => t.name)).not.toContain('VIP')
+    expect(fake.tables.meta_leads).toHaveLength(3)
+  })
+
+  it('creates new tags for an admin, reusing one that exists with the same name', async () => {
+    h.role = 'admin'
+    try {
+      const res = await send('POST', { fullName: 'Meena', phone: '98765 43210', newTags: ['VIP', '  Hot ', 'vip'] })
+      expect(res.status).toBe(201)
+      const body = await res.json()
+      expect(tagNamesOf(body.contactId)).toEqual(['VIP', 'hot', 'manual-lead'])
+      const vip = fake.tables.tags.filter((t) => t.name === 'VIP')
+      expect(vip).toHaveLength(1)
+      expect(vip[0]).toMatchObject({ account_id: 'A' })
+      expect(fake.tables.tags.filter((t) => String(t.name).toLowerCase() === 'hot')).toHaveLength(1)
+    } finally {
+      h.role = 'agent'
+    }
+  })
+
+  it('says when tags could not be kept because there is no contact', async () => {
+    const res = await send('POST', { fullName: 'Meena', tagIds: [TAG_A] })
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ contactId: null, tagsSkipped: true })
+  })
 })
 
 describe('DELETE /api/leads', () => {
@@ -244,6 +295,21 @@ describe('DELETE /api/leads', () => {
     expect(await res.json()).toEqual({ deleted: 1 })
     expect(fake.tables.meta_leads.map((l) => l.id).sort()).toEqual([L2, LB].sort())
     expect(fake.tables.contacts.map((c) => c.id)).toContain(C1)
+  })
+})
+
+describe('GET /api/leads sources', () => {
+  it('filters by source and counts each tab for the caller’s workspace', async () => {
+    fake.tables.meta_leads.push(lead('44444444-aaaa-4444-8444-444444444444', 'A', { source: 'manual', leadgen_id: null, full_name: 'Walk-in' }))
+    fake.tables.meta_leads.push(lead('55555555-aaaa-4555-8555-555555555555', 'B', { source: 'manual', leadgen_id: null }))
+    const all = await (await get()).json()
+    expect(all.counts).toEqual({ all: 3, meta: 2, manual: 1 })
+    expect(all.canCreateTags).toBe(false)
+    const manual = await (await get('source=manual')).json()
+    expect(manual.leads.map((l: { full_name: string }) => l.full_name)).toEqual(['Walk-in'])
+    const meta = await (await get('source=meta')).json()
+    expect(meta.leads.map((l: { full_name: string }) => l.full_name)).toEqual(['Priya', 'Ravi'])
+    expect((await get('source=webhook')).status).toBe(400)
   })
 })
 

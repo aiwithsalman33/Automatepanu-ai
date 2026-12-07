@@ -16,13 +16,16 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   AUTO_MESSAGE_FILTERS,
   isAutoMessageFilter,
+  isLeadSourceFilter,
   isLeadStatus,
   LEAD_STATUSES,
   type AutoMessageFilter,
   type LeadRow,
+  type LeadSourceFilter,
   type LeadStatus,
 } from '@/lib/meta/leads-query'
 import { BROADCAST_PREFILL_KEY } from '@/lib/broadcast-prefill'
@@ -51,9 +54,15 @@ export interface LeadsResponse {
     syncError: string | null
   }[]
   tags: { id: string; name: string; color: string | null }[]
+  /** Tab counts for the whole workspace; null when they couldn't be read. */
+  counts: { all: number; meta: number; manual: number } | null
   canEdit: boolean
   canManage: boolean
+  canCreateTags: boolean
 }
+
+/** All leads · From Meta · Added by hand (the ?source filter). */
+const SOURCE_TABS = ['all', 'meta', 'manual'] as const
 
 const RANGES = ['all', '7', '30', '90'] as const
 type Range = (typeof RANGES)[number]
@@ -89,6 +98,8 @@ export function LeadsView() {
   const rawRange = params.get('range')
   const range: Range = (RANGES as readonly string[]).includes(rawRange ?? '') ? (rawRange as Range) : 'all'
   const openLead = params.get('lead')
+  const sourceParam = params.get('source')
+  const source: LeadSourceFilter | null = isLeadSourceFilter(sourceParam) ? sourceParam : null
 
   const [data, setData] = useState<LeadsResponse | null>(null)
   const [extra, setExtra] = useState<LeadListItem[]>([])
@@ -128,11 +139,12 @@ export function LeadsView() {
     if (campaign) sp.set('campaign', campaign)
     if (pageFilter) sp.set('page', pageFilter)
     if (auto) sp.set('auto_message', auto)
+    if (source) sp.set('source', source)
     const from = rangeFrom(range)
     if (from) sp.set('from', from)
     sp.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone)
     return sp.toString()
-  }, [q, status, form, campaign, pageFilter, auto, range])
+  }, [q, status, form, campaign, pageFilter, auto, source, range])
 
   const load = useCallback(async () => {
     const id = ++requestRef.current
@@ -300,6 +312,8 @@ export function LeadsView() {
       open={addOpen}
       onOpenChange={setAddOpen}
       members={data?.members ?? []}
+      tags={data?.tags ?? []}
+      canCreateTags={data?.canCreateTags ?? false}
       onAdded={(id) => {
         void load()
         setParams({ lead: id })
@@ -324,7 +338,7 @@ export function LeadsView() {
 
   if (failed && !data) return <ErrorState onRetry={() => void load()} />
 
-  if (data && leads.length === 0 && !filtered && (data.connection === 'not_connected' || data.pages.length === 0)) {
+  if (data && leads.length === 0 && !filtered && !source && (data.connection === 'not_connected' || data.pages.length === 0)) {
     const kind = data.connection === 'not_connected' ? 'notConnected' : 'noPages'
     return (
       <>
@@ -356,6 +370,22 @@ export function LeadsView() {
 
   return (
     <div className="space-y-4">
+      {/* Where leads came from: every lead, Meta lead forms, or added by hand */}
+      <Tabs value={source ?? 'all'} onValueChange={(v) => setParams({ source: v === 'all' ? null : String(v) })}>
+        <TabsList aria-label={t('tabs.label')}>
+          {SOURCE_TABS.map((k) => (
+            <TabsTrigger key={k} value={k} className="group gap-1.5 px-3">
+              {t(`tabs.${k}`)}
+              {data?.counts ? (
+                <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold text-muted-foreground tabular-nums group-data-active:bg-primary/10 group-data-active:text-primary">
+                  {data.counts[k].toLocaleString()}
+                </span>
+              ) : null}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
       {/* Filters: one row above the list (two columns on phones) */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-64">
@@ -587,6 +617,13 @@ export function LeadsView() {
         ) : leads.length === 0 ? (
           filtered ? (
             <EmptyState compact icon={Search} title={t('empty.noMatch.title')} description={t('empty.noMatch.description')} />
+          ) : source === 'manual' ? (
+            <EmptyState
+              icon={Plus}
+              title={t('empty.noManual.title')}
+              description={t('empty.noManual.description')}
+              action={addButton('outline') ?? undefined}
+            />
           ) : (
             <EmptyState
               icon={Magnet}

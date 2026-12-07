@@ -1,7 +1,7 @@
 import { BrandLogo, BrandMark } from '@/components/brand-logo';
 import { cn } from '@/lib/utils';
 
-/** The square brand icon (public/brand/logo-mark-512.png). */
+/** The square brand icon (public/brand/axxeler-mark-512.png). */
 export function LogoMark({ className }: { className?: string }) {
   return <BrandMark className={className} />;
 }

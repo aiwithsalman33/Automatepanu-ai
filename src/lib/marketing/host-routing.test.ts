@@ -45,7 +45,7 @@ describe('static assets and metadata routes pass through', () => {
     '/sitemap.xml',
     '/icon.png',
     '/apple-icon.png',
-    '/brand/logo.png',
+    '/brand/axxeler-logo.png',
     '/opus/encoderWorker.min.js',
     '/opengraph-image',
     '/tools/whatsapp-link-generator/opengraph-image',

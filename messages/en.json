@@ -3299,7 +3299,9 @@
       "noPages": "Pick a Facebook Page for lead capture in Settings → Meta Ads & Leads first.",
       "manualNeedsContact": "Enter a name, phone number or email.",
       "invalidEmail": "That email address doesn’t look right.",
-      "invalidPhone": "That phone number doesn’t look right. Include the country code, e.g. +91 98765 43210."
+      "invalidPhone": "That phone number doesn’t look right. Include the country code, e.g. +91 98765 43210.",
+      "unknownTag": "One of the tags doesn’t exist in this workspace.",
+      "createTagNeedsAdmin": "Only admins and owners can create new tags. Pick an existing tag instead."
     }
   },
   "Marketing": {
@@ -3961,6 +3963,10 @@
       "noMatch": {
         "title": "No leads match",
         "description": "Try a different search or clear the filters."
+      },
+      "noManual": {
+        "title": "No leads added by hand yet",
+        "description": "Add a lead from a call, a walk-in or a referral. It shows up here."
       }
     },
     "drawer": {
@@ -4034,7 +4040,20 @@
       "cancel": "Cancel",
       "needsContact": "Enter a name, phone number or email.",
       "added": "Lead added",
-      "failed": "Couldn’t add the lead. Please try again."
+      "failed": "Couldn’t add the lead. Please try again.",
+      "tags": "Tags",
+      "tagsChosen": "Chosen tags",
+      "tagsPlaceholder": "Search tags",
+      "tagsPlaceholderCreate": "Search or type a new tag",
+      "createTag": "Create tag “{name}”",
+      "removeTag": "Remove {name}",
+      "newTagBadge": "new",
+      "newTagHint": "Created when you save the lead",
+      "noTagMatch": "No tag with that name.",
+      "noTagMatchAgent": "No tag with that name. Ask an admin to create it.",
+      "tagsHint": "Tags go on the lead’s contact. Press Enter to create a new one.",
+      "tagsHintAgent": "Tags go on the lead’s contact. Only admins and owners can create new tags.",
+      "tagsSkipped": "The lead was added without tags: tags are kept on contacts, and this lead has no phone number or matching contact."
     },
     "delete": {
       "action": "Delete",
@@ -4102,6 +4121,12 @@
         "failed": "Failed",
         "skipped": "Skipped"
       }
+    },
+    "tabs": {
+      "label": "Lead source",
+      "all": "All leads",
+      "meta": "From Meta",
+      "manual": "Added by hand"
     }
   },
   "WhatsAppSendErrors": {

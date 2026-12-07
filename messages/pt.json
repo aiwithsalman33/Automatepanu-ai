@@ -3299,7 +3299,9 @@
       "noPages": "Primeiro escolha uma Página do Facebook para captar leads em Configurações → Meta Ads e leads.",
       "manualNeedsContact": "Informe um nome, telefone ou e-mail.",
       "invalidEmail": "Esse e-mail não parece correto.",
-      "invalidPhone": "Esse telefone não parece correto. Inclua o código do país, ex.: +91 98765 43210."
+      "invalidPhone": "Esse telefone não parece correto. Inclua o código do país, ex.: +91 98765 43210.",
+      "unknownTag": "Uma das tags não existe neste espaço de trabalho.",
+      "createTagNeedsAdmin": "Só administradores e proprietários podem criar novas tags. Escolha uma tag existente."
     }
   },
   "Marketing": {
@@ -3961,6 +3963,10 @@
       "noMatch": {
         "title": "Nenhum lead encontrado",
         "description": "Tente outra busca ou limpe os filtros."
+      },
+      "noManual": {
+        "title": "Ainda não há leads adicionados manualmente",
+        "description": "Adicione um lead de uma ligação, visita ou indicação. Ele aparece aqui."
       }
     },
     "drawer": {
@@ -4034,7 +4040,20 @@
       "cancel": "Cancelar",
       "needsContact": "Informe um nome, telefone ou e-mail.",
       "added": "Lead adicionado",
-      "failed": "Não foi possível adicionar o lead. Tente novamente."
+      "failed": "Não foi possível adicionar o lead. Tente novamente.",
+      "tags": "Tags",
+      "tagsChosen": "Tags escolhidas",
+      "tagsPlaceholder": "Buscar tags",
+      "tagsPlaceholderCreate": "Busque ou digite uma nova tag",
+      "createTag": "Criar tag “{name}”",
+      "removeTag": "Remover {name}",
+      "newTagBadge": "nova",
+      "newTagHint": "Criada quando você salvar o lead",
+      "noTagMatch": "Nenhuma tag com esse nome.",
+      "noTagMatchAgent": "Nenhuma tag com esse nome. Peça a um administrador para criá-la.",
+      "tagsHint": "As tags vão para o contato do lead. Pressione Enter para criar uma nova.",
+      "tagsHintAgent": "As tags vão para o contato do lead. Só administradores e proprietários podem criar novas tags.",
+      "tagsSkipped": "O lead foi adicionado sem tags: as tags ficam nos contatos, e este lead não tem telefone nem contato correspondente."
     },
     "delete": {
       "action": "Excluir",
@@ -4102,6 +4121,12 @@
         "failed": "Falhou",
         "skipped": "Ignorada"
       }
+    },
+    "tabs": {
+      "label": "Origem do lead",
+      "all": "Todos os leads",
+      "meta": "Da Meta",
+      "manual": "Adicionados manualmente"
     }
   },
   "WhatsAppSendErrors": {
