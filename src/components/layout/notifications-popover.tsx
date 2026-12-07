@@ -4,13 +4,13 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { Bell, CheckCheck, Magnet, UserPlus } from "lucide-react";
+import { Bell, CheckCheck, Magnet, UserCheck, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/data/client";
-import { notificationHref } from "@/lib/notifications/display";
+import { notificationHref, notificationText } from "@/lib/notifications/display";
 import type { Notification } from "@/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -24,6 +24,7 @@ const LIMIT = 8;
 const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   conversation_assigned: UserPlus,
   lead_received: Magnet,
+  lead_assigned: UserCheck,
 };
 
 /**
@@ -152,7 +153,7 @@ export function NotificationsPopover({ unread }: { unread: number }) {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium text-foreground">
-                          {n.type === "lead_received" ? tn("leadReceived", { name: n.title }) : n.title}
+                          {notificationText(n, tn)}
                         </span>
                         {n.body ? (
                           <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{n.body}</span>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
-import { Briefcase, MessageSquare, Trash2, User } from 'lucide-react'
+import { Briefcase, MessageSquare, Trash2, User, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { DealForm } from '@/components/pipelines/deal-form'
@@ -15,13 +15,18 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Skeleton } from '@/components/ui/skeleton'
 import type { LeadRow, LeadStatus } from '@/lib/meta/leads-query'
 import type { Contact, PipelineStage } from '@/types'
+import { tagChipStyle } from '@/lib/inbox/display'
 import { cn } from '@/lib/utils'
 import { LeadStatusBadge, LeadStatusSelect } from './lead-status'
+import { TagMenu } from './tag-menu'
+import type { PickerTag } from './tag-picker'
 
 interface LeadDetail {
   lead: LeadRow
   form: { form_id: string; name: string | null } | null
   contact: { id: string; name: string | null; phone: string; email: string | null; company: string | null } | null
+  /** The contact's tags (tags belong to contacts). */
+  tags: PickerTag[]
   conversationId: string | null
   event: { status: string; attempts: number; last_error: string | null; received_at: string; source: string } | null
   autoMessage: { id: string; status: string; sentAt: string } | null
@@ -73,6 +78,9 @@ const UNASSIGNED = '__none__'
 export function LeadDrawer({
   leadId,
   members,
+  tags = [],
+  canCreateTags = false,
+  onTagCreated,
   onClose,
   onChange,
   canDelete = false,
@@ -80,6 +88,12 @@ export function LeadDrawer({
 }: {
   leadId: string | null
   members: { userId: string; name: string | null }[]
+  /** The workspace's tags, for "Add tag". */
+  tags?: PickerTag[]
+  /** Admin/owner: "Add tag" can create a new tag. */
+  canCreateTags?: boolean
+  /** A new tag was created: refresh the workspace's tag list. */
+  onTagCreated?: () => void
   onClose: () => void
   onChange: (id: string, patch: { status?: LeadStatus; assignedTo?: string | null }) => Promise<boolean>
   /** Owner/admin: show "Delete lead". */
@@ -91,6 +105,7 @@ export function LeadDrawer({
   const [detail, setDetail] = useState<LeadDetail | null>(null)
   const [failed, setFailed] = useState(false)
   const [dealOpen, setDealOpen] = useState(false)
+  const [tagBusy, setTagBusy] = useState(false)
 
   const load = useCallback(async (id: string) => {
     setFailed(false)
@@ -124,6 +139,28 @@ export function LeadDrawer({
             }
           : d,
       )
+    }
+  }
+
+  /** Add (POST) or remove (DELETE) a tag on the lead's contact. */
+  const changeTags = async (method: 'POST' | 'DELETE', body: Record<string, unknown>, done: string) => {
+    if (!lead) return
+    setTagBusy(true)
+    try {
+      const res = await fetch(`/api/leads/${lead.id}/tags`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const out = (await res.json().catch(() => ({}))) as { tags?: PickerTag[]; error?: string }
+      if (!res.ok || !out.tags) throw new Error(out.error)
+      setDetail((d) => (d && d.lead.id === lead.id ? { ...d, tags: out.tags! } : d))
+      toast.success(done)
+      if (Array.isArray(body.newTags) && body.newTags.length > 0) onTagCreated?.()
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : t('drawer.tagFailed'))
+    } finally {
+      setTagBusy(false)
     }
   }
 
@@ -220,6 +257,58 @@ export function LeadDrawer({
               {!detail.contact ? (
                 <p className="text-sm text-muted-foreground">{t(detail.lead.phone ? 'drawer.contactUnlinked' : 'drawer.noContact')}</p>
               ) : null}
+
+              {/* Tags live on the lead's contact. */}
+              <section className="space-y-2" aria-busy={tagBusy}>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-foreground">{t('drawer.tags')}</h3>
+                  {detail.canEdit && detail.contact && (tags.length > 0 || canCreateTags) ? (
+                    <TagMenu
+                      tags={tags}
+                      exclude={detail.tags.map((tag) => tag.id)}
+                      canCreate={canCreateTags}
+                      disabled={tagBusy}
+                      size="xs"
+                      align="end"
+                      label={t('drawer.addTag')}
+                      onPick={(tagId) => void changeTags('POST', { tagIds: [tagId] }, t('drawer.tagAdded'))}
+                      onCreate={(name) => void changeTags('POST', { newTags: [name] }, t('drawer.tagAdded'))}
+                    />
+                  ) : null}
+                </div>
+                {!detail.contact ? (
+                  <p className="text-xs text-muted-foreground">{t('drawer.tagsNeedContact')}</p>
+                ) : detail.tags.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">{t('drawer.noTags')}</p>
+                ) : (
+                  <ul className="flex flex-wrap gap-1.5">
+                    {detail.tags.map((tag) => (
+                      <li key={tag.id}>
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1 rounded-md py-0.5 text-xs font-medium',
+                            detail.canEdit ? 'pr-1 pl-2' : 'px-2',
+                          )}
+                          style={tagChipStyle(tag.color ?? '#64748b')}
+                        >
+                          {tag.name}
+                          {detail.canEdit ? (
+                            <button
+                              type="button"
+                              disabled={tagBusy}
+                              onClick={() => void changeTags('DELETE', { tagId: tag.id }, t('drawer.tagRemoved'))}
+                              aria-label={t('add.removeTag', { name: tag.name })}
+                              className="rounded p-0.5 hover:bg-black/10 disabled:opacity-50"
+                            >
+                              <X className="size-3" aria-hidden />
+                            </button>
+                          ) : null}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
 
               <Section title={t('drawer.details')}>
                 <Field label={t('drawer.phone')} value={lead.phone ?? lead.phone_raw} />

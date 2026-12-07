@@ -82,6 +82,8 @@ export interface LeadsQuery {
   autoMessage: AutoMessageFilter | null
   /** meta = from a lead form (webhook, check or backfill); manual = added by hand. */
   source: LeadSourceFilter | null
+  /** A member's user id, or 'none' for unassigned leads. */
+  assignee: string | null
   /** Inclusive dates (YYYY-MM-DD), compared with created_time in `tz`. */
   from: string | null
   to: string | null
@@ -119,8 +121,13 @@ export function decodeLeadCursor(raw: string | null): LeadsQuery['cursor'] {
   }
 }
 
-/** null = a parameter is malformed (callers answer 400). */
-export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
+/**
+ * null = a parameter is malformed (callers answer 400).
+ *
+ * `assigned` is a member's user id, `none` (unassigned) or `me`; `me`
+ * needs `opts.userId` (signed-in pages), so it's invalid for API keys.
+ */
+export function parseLeadsQuery(params: URLSearchParams, opts: { userId?: string } = {}): LeadsQuery | null {
   const rawStatus = params.get('status')
   const statuses = rawStatus ? rawStatus.split(',').filter(Boolean) : []
   if (!statuses.every(isLeadStatus)) return null
@@ -135,6 +142,16 @@ export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
   if (autoMessage && !isAutoMessageFilter(autoMessage)) return null
   const source = params.get('source') || null
   if (source && !isLeadSourceFilter(source)) return null
+  const rawAssigned = params.get('assigned') || null
+  let assignee: string | null = null
+  if (rawAssigned === 'me') {
+    if (!opts.userId || !UUID.test(opts.userId)) return null
+    assignee = opts.userId
+  } else if (rawAssigned === 'none') assignee = 'none'
+  else if (rawAssigned) {
+    if (!UUID.test(rawAssigned)) return null
+    assignee = rawAssigned
+  }
 
   const from = params.get('from') || null
   const to = params.get('to') || null
@@ -153,6 +170,7 @@ export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
     pageId,
     autoMessage: autoMessage as AutoMessageFilter | null,
     source: source as LeadSourceFilter | null,
+    assignee,
     from,
     to,
     limit,
@@ -208,6 +226,8 @@ export function applyLeadFilters(query: Builder, accountId: string, f: LeadsQuer
   if (f.pageId) q = q.eq('page_id', f.pageId)
   if (f.autoMessage === 'none') q = q.is('auto_message_status', null)
   else if (f.autoMessage) q = q.eq('auto_message_status', f.autoMessage)
+  if (f.assignee === 'none') q = q.is('assigned_to', null)
+  else if (f.assignee) q = q.eq('assigned_to', f.assignee)
   if (f.source === 'manual') q = q.eq('source', 'manual')
   else if (f.source === 'meta') q = q.neq('source', 'manual')
   if (f.from) q = q.gte('created_time', dayStartIso(f.from, tz))

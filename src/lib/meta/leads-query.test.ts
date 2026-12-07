@@ -14,7 +14,7 @@ const qs = (s: string) => parseLeadsQuery(new URLSearchParams(s))
 
 describe('parseLeadsQuery', () => {
   it('reads filters with defaults', () => {
-    expect(qs('')).toEqual({ q: null, statuses: [], formId: null, campaignId: null, pageId: null, autoMessage: null, source: null, from: null, to: null, limit: 50, cursor: null })
+    expect(qs('')).toEqual({ q: null, statuses: [], formId: null, campaignId: null, pageId: null, autoMessage: null, source: null, assignee: null, from: null, to: null, limit: 50, cursor: null })
     expect(qs('status=new,contacted,new&form=12&campaign_id=34&from=2026-11-01&to=2026-11-30&limit=500&q=priya')).toMatchObject({
       statuses: ['new', 'contacted'],
       formId: '12',
@@ -30,6 +30,17 @@ describe('parseLeadsQuery', () => {
     expect(qs('page=111&auto_message=failed')).toMatchObject({ pageId: '111', autoMessage: 'failed' })
     expect(qs('page_id=222&auto_message=none')).toMatchObject({ pageId: '222', autoMessage: 'none' })
     expect(qs('status=won,lost,invalid')?.statuses).toEqual(['won', 'lost', 'invalid'])
+  })
+
+  it('reads the assignee filter', () => {
+    const me = '11111111-1111-4111-8111-111111111111'
+    const other = '22222222-2222-4222-8222-222222222222'
+    expect(parseLeadsQuery(new URLSearchParams('assigned=me'), { userId: me })?.assignee).toBe(me)
+    expect(qs(`assigned=${other}`)?.assignee).toBe(other)
+    expect(qs('assigned=none')?.assignee).toBe('none')
+    // No signed-in user (API keys): "me" means nothing.
+    expect(qs('assigned=me')).toBeNull()
+    expect(qs('assigned=bob')).toBeNull()
   })
 
   it('reads the source filter (Meta form or added by hand)', () => {

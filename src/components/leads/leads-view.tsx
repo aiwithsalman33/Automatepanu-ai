@@ -35,6 +35,7 @@ import { AutoMessageStatusIcon } from './auto-message-status'
 import { ExportMenu } from './export-menu'
 import { LeadDrawer } from './lead-drawer'
 import { LeadStatusBadge, LeadStatusSelect } from './lead-status'
+import { TagMenu } from './tag-menu'
 
 export type LeadListItem = LeadRow & { form_name: string | null }
 
@@ -67,6 +68,12 @@ const SOURCE_TABS = ['all', 'meta', 'manual'] as const
 const RANGES = ['all', '7', '30', '90'] as const
 type Range = (typeof RANGES)[number]
 const UNASSIGNED = '__none__'
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** ?assigned: 'me', 'none' (unassigned) or a member's user id. */
+function readAssigned(v: string | null): string | null {
+  return v === 'me' || v === 'none' || (v && UUID.test(v)) ? v : null
+}
 
 function rangeFrom(range: Range): string | null {
   if (range === 'all') return null
@@ -75,8 +82,8 @@ function rangeFrom(range: Range): string | null {
 }
 
 /**
- * The Leads page. Filters live in the URL (?q, status, form, campaign,
- * page, auto, range, lead) so a filtered view can be shared and the drawer survives
+ * The Leads page. Filters live in the URL (?q, status, assigned, form,
+ * campaign, page, auto, range, lead) so a filtered view can be shared and the drawer survives
  * a reload. Newest first; "Load more" follows the keyset cursor.
  */
 export function LeadsView() {
@@ -100,6 +107,7 @@ export function LeadsView() {
   const openLead = params.get('lead')
   const sourceParam = params.get('source')
   const source: LeadSourceFilter | null = isLeadSourceFilter(sourceParam) ? sourceParam : null
+  const assigned = readAssigned(params.get('assigned'))
 
   const [data, setData] = useState<LeadsResponse | null>(null)
   const [extra, setExtra] = useState<LeadListItem[]>([])
@@ -135,6 +143,7 @@ export function LeadsView() {
     const sp = new URLSearchParams()
     if (q) sp.set('q', q)
     if (status) sp.set('status', status)
+    if (assigned) sp.set('assigned', assigned)
     if (form) sp.set('form', form)
     if (campaign) sp.set('campaign', campaign)
     if (pageFilter) sp.set('page', pageFilter)
@@ -144,7 +153,7 @@ export function LeadsView() {
     if (from) sp.set('from', from)
     sp.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone)
     return sp.toString()
-  }, [q, status, form, campaign, pageFilter, auto, source, range])
+  }, [q, status, assigned, form, campaign, pageFilter, auto, source, range])
 
   const load = useCallback(async () => {
     const id = ++requestRef.current
@@ -203,7 +212,7 @@ export function LeadsView() {
   }
 
   const leads = useMemo(() => [...(data?.leads ?? []), ...extra], [data, extra])
-  const filtered = Boolean(q || status || form || campaign || pageFilter || auto || range !== 'all')
+  const filtered = Boolean(q || status || assigned || form || campaign || pageFilter || auto || range !== 'all')
   const memberName = useMemo(() => new Map((data?.members ?? []).map((m) => [m.userId, m.name])), [data])
 
   const update = async (ids: string[], patch: { status?: LeadStatus; assignedTo?: string | null }) => {
@@ -235,7 +244,8 @@ export function LeadsView() {
     }
   }
 
-  const addTag = async (tagId: string) => {
+  /** Tag the selected leads' contacts with an existing tag, or a new one (admins). */
+  const addTag = async (tag: { tagId: string } | { newTag: string }) => {
     const ids = [...selected]
     if (!leads.some((l) => ids.includes(l.id) && l.contact_id)) {
       toast.error(t('bulk.noContacts'))
@@ -246,13 +256,15 @@ export function LeadsView() {
       const res = await fetch('/api/leads', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids, addTagId: tagId }),
+        body: JSON.stringify('tagId' in tag ? { ids, addTagId: tag.tagId } : { ids, newTag: tag.newTag }),
       })
-      if (!res.ok) throw new Error()
-      const body = (await res.json()) as { tagged?: number }
+      const body = (await res.json().catch(() => ({}))) as { tagged?: number; error?: string }
+      if (!res.ok) throw new Error(body.error)
       toast.success(t('bulk.tagged', { count: body.tagged ?? 0 }))
-    } catch {
-      toast.error(t('bulk.tagFailed'))
+      // A new tag: refresh the list so it shows up in the pickers.
+      if ('newTag' in tag) void load()
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : t('bulk.tagFailed'))
     } finally {
       setBusy(false)
     }
@@ -411,6 +423,29 @@ export function LeadsView() {
             ))}
           </SelectContent>
         </Select>
+        <Select value={assigned ?? 'all'} onValueChange={(v) => setParams({ assigned: v === 'all' ? null : v })}>
+          <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-44" aria-label={t('filters.assignee')}>
+            <SelectValue>
+              {assigned === 'me'
+                ? t('filters.assignedToMe')
+                : assigned === 'none'
+                  ? t('unassigned')
+                  : assigned
+                    ? (memberName.get(assigned) ?? '—')
+                    : t('filters.anyAssignee')}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('filters.anyAssignee')}</SelectItem>
+            <SelectItem value="me">{t('filters.assignedToMe')}</SelectItem>
+            <SelectItem value="none">{t('unassigned')}</SelectItem>
+            {(data?.members ?? []).map((m) => (
+              <SelectItem key={m.userId} value={m.userId}>
+                {m.name ?? m.userId}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {data && data.forms.length > 0 ? (
           <Select value={form ?? 'all'} onValueChange={(v) => setParams({ form: v === 'all' ? null : v })}>
             <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-48" aria-label={t('filters.form')}>
@@ -495,7 +530,7 @@ export function LeadsView() {
             size="sm"
             onClick={() => {
               setSearch('')
-              setParams({ q: null, status: null, form: null, campaign: null, page: null, auto: null, range: null })
+              setParams({ q: null, status: null, assigned: null, form: null, campaign: null, page: null, auto: null, range: null })
             }}
           >
             <X aria-hidden /> {t('filters.clear')}
@@ -572,20 +607,15 @@ export function LeadsView() {
               ))}
             </SelectContent>
           </Select>
-          {data && data.tags.length > 0 ? (
-            <Select value="" onValueChange={(v) => v && void addTag(v)} disabled={busy}>
-              <SelectTrigger className="h-8 w-40" aria-label={t('bulk.addTag')}>
-                <SelectValue>{t('bulk.addTag')}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {data.tags.map((tag) => (
-                  <SelectItem key={tag.id} value={tag.id}>
-                    <span className="size-2 rounded-full" style={{ background: tag.color ?? 'var(--muted-foreground)' }} aria-hidden />
-                    {tag.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {data && (data.tags.length > 0 || data.canCreateTags) ? (
+            <TagMenu
+              tags={data.tags}
+              canCreate={data.canCreateTags}
+              disabled={busy}
+              label={t('bulk.addTag')}
+              onPick={(tagId) => void addTag({ tagId })}
+              onCreate={(name) => void addTag({ newTag: name })}
+            />
           ) : null}
           <Button variant="outline" size="sm" onClick={sendTemplate} disabled={busy}>
             <Megaphone aria-hidden /> {t('bulk.sendTemplate')}
@@ -753,6 +783,9 @@ export function LeadsView() {
       <LeadDrawer
         leadId={openLead}
         members={data?.members ?? []}
+        tags={data?.tags ?? []}
+        canCreateTags={data?.canCreateTags ?? false}
+        onTagCreated={() => void load()}
         onClose={() => setParams({ lead: null })}
         onChange={async (id, patch) => update([id], patch)}
         canDelete={Boolean(data?.canManage)}

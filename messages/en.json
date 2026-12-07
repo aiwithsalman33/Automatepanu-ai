@@ -2270,7 +2270,8 @@
         "location": "📍 Location",
         "template": "📋 Template",
         "lead": "New Meta lead",
-        "leadFrom": "New lead from {form}"
+        "leadFrom": "New lead from {form}",
+        "leadAssigned": "Lead assigned to you"
       }
     },
     "apiKeys": {
@@ -2647,7 +2648,8 @@
     "groupEarlier": "Earlier",
     "allCaughtUp": "You are all caught up",
     "loadFailed": "Could not load notifications",
-    "leadReceived": "New lead: {name}"
+    "leadReceived": "New lead: {name}",
+    "leadAssigned": "Lead assigned to you: {name}"
   },
   "Agents": {
     "title": "AI Agents",
@@ -3301,7 +3303,11 @@
       "invalidEmail": "That email address doesn’t look right.",
       "invalidPhone": "That phone number doesn’t look right. Include the country code, e.g. +91 98765 43210.",
       "unknownTag": "One of the tags doesn’t exist in this workspace.",
-      "createTagNeedsAdmin": "Only admins and owners can create new tags. Pick an existing tag instead."
+      "createTagNeedsAdmin": "Only admins and owners can create new tags. Pick an existing tag instead.",
+      "unnamedLead": "Unnamed lead",
+      "assignedManyTitle": "{count, plural, one {# lead was assigned to you} other {# leads were assigned to you}}",
+      "assignedBy": "Assigned by {name}",
+      "tagsNeedContact": "This lead isn’t linked to a contact, so it can’t have tags. Tags are kept on contacts."
     }
   },
   "Marketing": {
@@ -3903,7 +3909,10 @@
       "page": "Page",
       "allPages": "All Pages",
       "autoMessage": "Auto-message",
-      "allAutoMessages": "Any auto-message"
+      "allAutoMessages": "Any auto-message",
+      "assignee": "Assigned to",
+      "anyAssignee": "Any assignee",
+      "assignedToMe": "Assigned to me"
     },
     "lastChecked": "Checked with Meta {time}",
     "syncError": "Couldn’t read leads from {page}: {reason}",
@@ -3925,7 +3934,8 @@
       "tagged": "{count, plural, one {Tag added to # contact.} other {Tag added to # contacts.}}",
       "tagFailed": "Couldn’t add the tag.",
       "noContacts": "None of the selected leads has a WhatsApp contact.",
-      "sendTemplate": "Send template"
+      "sendTemplate": "Send template",
+      "tagSearch": "Search tags"
     },
     "table": {
       "lead": "Lead",
@@ -4008,7 +4018,14 @@
       "noPipeline": "Create a pipeline first to add deals.",
       "dealTitle": "Lead: {name}",
       "delete": "Delete lead",
-      "origin": "Origin"
+      "origin": "Origin",
+      "tags": "Tags",
+      "noTags": "No tags yet.",
+      "addTag": "Add tag",
+      "tagsNeedContact": "Tags are kept on contacts. This lead isn’t linked to a contact, so it can’t be tagged.",
+      "tagAdded": "Tag added",
+      "tagRemoved": "Tag removed",
+      "tagFailed": "Couldn’t update the tags."
     },
     "autoMessage": {
       "title": "WhatsApp auto-message",

@@ -8,6 +8,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 import { crossOriginRefused, metaErrorResponse } from '@/lib/meta/route-helpers'
 import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
 import { createManualLead, ManualLeadError } from '@/lib/meta/lead-ingest'
+import { ensureTags, parseTagIds, parseTagNames, tagsBelongToAccount } from '@/lib/meta/lead-tags'
 import {
   applyLeadFilters,
   encodeLeadCursor,
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
     if (!limit.success) return rateLimitResponse(limit)
 
     const params = new URL(request.url).searchParams
-    const query = parseLeadsQuery(params)
+    const query = parseLeadsQuery(params, { userId })
     if (!query) return NextResponse.json({ error: t('invalidQuery') }, { status: 400 })
     const tz = validTz(params.get('tz'))
 
@@ -131,23 +132,6 @@ function sourceCounts(all: { count?: number | null; error?: unknown }, manual: {
   return { all: all.count, meta: all.count - manual.count, manual: manual.count }
 }
 
-const MAX_TAGS = 20
-const MAX_NEW_TAGS = 10
-
-/** null = malformed. Trimmed, de-duplicated (ignoring case), 1–50 characters each. */
-function tagNames(v: unknown): string[] | null {
-  if (v === undefined || v === null) return []
-  if (!Array.isArray(v) || v.length > MAX_NEW_TAGS) return null
-  const out = new Map<string, string>()
-  for (const raw of v) {
-    if (typeof raw !== 'string') return null
-    const name = raw.trim().replace(/\s+/g, ' ')
-    if (!name || name.length > 50) return null
-    if (!out.has(name.toLowerCase())) out.set(name.toLowerCase(), name)
-  }
-  return [...out.values()]
-}
-
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const text = (v: unknown, max: number): string | null | undefined => {
   if (v === undefined || v === null) return null
@@ -214,17 +198,10 @@ export async function POST(request: Request) {
       assignedTo = body.assignedTo
     }
 
-    const rawTagIds = body.tagIds === undefined || body.tagIds === null ? [] : body.tagIds
-    if (!Array.isArray(rawTagIds) || rawTagIds.length > MAX_TAGS || !rawTagIds.every((id) => typeof id === 'string' && UUID.test(id))) {
-      return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
-    }
-    const tagIds = [...new Set(rawTagIds as string[])]
-    if (tagIds.length > 0) {
-      const { data: owned } = await db.from('tags').select('id').eq('account_id', accountId).in('id', tagIds)
-      if ((owned ?? []).length !== tagIds.length) return NextResponse.json({ error: t('unknownTag') }, { status: 400 })
-    }
-    const newTags = tagNames(body.newTags)
-    if (!newTags) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    const tagIds = parseTagIds(body.tagIds)
+    const newTags = parseTagNames(body.newTags)
+    if (!tagIds || !newTags) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    if (!(await tagsBelongToAccount(db, accountId, tagIds))) return NextResponse.json({ error: t('unknownTag') }, { status: 400 })
     if (newTags.length > 0 && !hasMinRole(role, 'admin')) {
       return NextResponse.json({ error: t('createTagNeedsAdmin') }, { status: 403 })
     }
@@ -292,7 +269,11 @@ export async function DELETE(request: Request) {
 }
 
 /**
- * PATCH /api/leads  { ids: uuid[], status?: LeadStatus, assignedTo?: uuid | null, addTagId?: uuid }
+ * PATCH /api/leads  { ids: uuid[], status?: LeadStatus, assignedTo?: uuid | null, addTagId?: uuid, newTag?: string }
+ *
+ * newTag creates a tag (or reuses one with the same name) and adds it like
+ * addTagId: admin or owner only. Assigning a lead to someone else tells
+ * them with a lead_assigned notification.
  *
  * Bulk status change / assignment (also used for a single lead from the
  * drawer), and tagging the leads' contacts. Agent or above. Writes with the service role, scoped by the
@@ -301,8 +282,8 @@ export async function DELETE(request: Request) {
 export async function PATCH(request: Request) {
   if (!isSameOrigin(request)) return crossOriginRefused()
   try {
-    const { accountId } = await requireRole('agent')
-    let body: { ids?: unknown; status?: unknown; assignedTo?: unknown; addTagId?: unknown }
+    const { accountId, userId, role } = await requireRole('agent')
+    let body: { ids?: unknown; status?: unknown; assignedTo?: unknown; addTagId?: unknown; newTag?: unknown }
     try {
       body = await request.json()
     } catch {
@@ -346,7 +327,27 @@ export async function PATCH(request: Request) {
       if (!tag) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
       tagId = body.addTagId
     }
+    if (body.newTag !== undefined) {
+      const names = typeof body.newTag === 'string' ? parseTagNames([body.newTag]) : null
+      if (!names || names.length !== 1 || tagId) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+      if (!hasMinRole(role, 'admin')) return NextResponse.json({ error: t('createTagNeedsAdmin') }, { status: 403 })
+      ;[tagId] = await ensureTags(db, accountId, userId, names)
+    }
     if (Object.keys(patch).length === 0 && !tagId) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+
+    // Who held these leads before, to tell a new assignee only about leads that changed hands.
+    let reassigned: { id: string; title: string }[] = []
+    if (typeof patch.assigned_to === 'string' && patch.assigned_to !== userId) {
+      const { data: before, error } = await db
+        .from('meta_leads')
+        .select('id, full_name, phone, email, assigned_to')
+        .eq('account_id', accountId)
+        .in('id', ids as string[])
+      if (error) throw new Error(error.message)
+      reassigned = ((before ?? []) as { id: string; full_name: string | null; phone: string | null; email: string | null; assigned_to: string | null }[])
+        .filter((l) => l.assigned_to !== patch.assigned_to)
+        .map((l) => ({ id: l.id, title: l.full_name ?? l.phone ?? l.email ?? t('unnamedLead') }))
+    }
 
     let updated = 0
     if (Object.keys(patch).length > 0) {
@@ -358,6 +359,9 @@ export async function PATCH(request: Request) {
         .select('id')
       if (error) throw new Error(error.message)
       updated = (data ?? []).length
+    }
+    if (reassigned.length > 0 && typeof patch.assigned_to === 'string') {
+      await notifyAssignee(db, accountId, userId, patch.assigned_to, reassigned)
     }
 
     let tagged = 0
@@ -375,8 +379,44 @@ export async function PATCH(request: Request) {
         tagged++
       }
     }
-    return NextResponse.json(tagId ? { updated, tagged } : { updated })
+    return NextResponse.json(tagId ? { updated, tagged, tagId } : { updated })
   } catch (err) {
     return metaErrorResponse(err, 'leads PATCH')
+  }
+}
+
+/**
+ * Tell a teammate that leads were assigned to them. One lead: a
+ * notification that opens it. Several at once: one notification for the
+ * batch, which opens their leads. Best effort: the assignment is saved.
+ */
+async function notifyAssignee(
+  db: ReturnType<typeof serviceDb>,
+  accountId: string,
+  actorId: string,
+  assigneeId: string,
+  leads: { id: string; title: string }[],
+) {
+  try {
+    const { data: actor } = await db
+      .from('account_members')
+      .select('full_name')
+      .eq('account_id', accountId)
+      .eq('user_id', actorId)
+      .maybeSingle()
+    const by = (actor as { full_name?: string | null } | null)?.full_name ?? null
+    const single = leads.length === 1
+    const { error } = await db.from('notifications').insert({
+      account_id: accountId,
+      user_id: assigneeId,
+      actor_user_id: actorId,
+      type: 'lead_assigned',
+      lead_id: single ? leads[0].id : null,
+      title: (single ? leads[0].title : t('assignedManyTitle', { count: leads.length })).slice(0, 200),
+      body: by ? t('assignedBy', { name: by }).slice(0, 300) : null,
+    })
+    if (error) console.warn('[leads] assignment notification failed:', error.message)
+  } catch (err) {
+    console.warn('[leads] assignment notification failed:', err instanceof Error ? err.message : err)
   }
 }

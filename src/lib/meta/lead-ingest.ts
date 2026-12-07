@@ -21,6 +21,7 @@ import { getAccountAppSecret } from './connection'
 import { explainMetaAdsError } from './errors'
 import { cleanMapping, mapLeadFields, parseConsent, toE164, type LeadQuestion, type MappedLead } from './lead-fields'
 import { fetchForm, fetchLead, type MetaLead, type MetaLeadForm } from './leads-graph'
+import { addTagsToContact, ensureTags } from './lead-tags'
 
 export type LeadSource = 'webhook' | 'reconcile' | 'backfill'
 // 'manual' leads are created by createManualLead, never ingested from Meta.
@@ -491,19 +492,9 @@ async function linkContact(
   return { id: created.id, created: true }
 }
 
-/** Colours for tags created from the Add lead dialog, picked by name. */
-const NEW_TAG_COLORS = ['#2563eb', '#0d9488', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#ca8a04', '#475569']
-
-export function newTagColor(name: string): string {
-  let h = 0
-  for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return NEW_TAG_COLORS[h % NEW_TAG_COLORS.length]
-}
-
 /**
  * The tags picked in the Add lead dialog: existing ones by id, new ones by
- * name (an existing tag with the same name, ignoring case, is reused).
- * Best effort: the lead is already stored.
+ * name (see lead-tags.ts). Best effort: the lead is already stored.
  */
 async function tagManualLeadContact(
   db: DbClient,
@@ -513,34 +504,13 @@ async function tagManualLeadContact(
   tagIds: string[],
   newTags: string[],
 ) {
-  const ids = new Set(tagIds)
-  if (newTags.length > 0) {
-    const { data } = await db.from('tags').select('id, name').eq('account_id', accountId).limit(2000)
-    const byName = new Map(((data ?? []) as { id: string; name: string }[]).map((t) => [t.name.trim().toLowerCase(), t.id]))
-    for (const name of newTags) {
-      const found = byName.get(name.toLowerCase())
-      if (found) {
-        ids.add(found)
-        continue
-      }
-      const { data: created, error } = await db
-        .from('tags')
-        .insert({ account_id: accountId, user_id: userId, name, color: newTagColor(name) })
-        .select('id')
-        .maybeSingle<{ id: string }>()
-      if (created) {
-        ids.add(created.id)
-        byName.set(name.toLowerCase(), created.id)
-      } else console.warn('[leads] creating a tag failed:', error?.message ?? 'no row')
-    }
+  let ids = [...tagIds]
+  try {
+    ids = [...ids, ...(await ensureTags(db, accountId, userId, newTags))]
+  } catch (err) {
+    console.warn('[leads] creating a tag failed:', err instanceof Error ? err.message : err)
   }
-  for (const tagId of ids) {
-    try {
-      await addContactTagIfAbsent(db, { accountId, contactId, tagId })
-    } catch (err) {
-      console.warn('[leads] adding a tag failed:', err instanceof Error ? err.message : err)
-    }
-  }
+  await addTagsToContact(db, accountId, contactId, ids)
 }
 
 async function findOrCreateTag(db: DbClient, accountId: string, auditUserId: string, name: string): Promise<string | null> {
