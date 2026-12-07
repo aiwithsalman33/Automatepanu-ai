@@ -23,6 +23,14 @@ export function isAutoMessageFilter(v: unknown): v is AutoMessageFilter {
   return typeof v === 'string' && (AUTO_MESSAGE_FILTERS as readonly string[]).includes(v)
 }
 
+/** Where a lead came from: a Meta lead form, or added by hand on the Leads page. */
+export const LEAD_SOURCE_FILTERS = ['meta', 'manual'] as const
+export type LeadSourceFilter = (typeof LEAD_SOURCE_FILTERS)[number]
+
+export function isLeadSourceFilter(v: unknown): v is LeadSourceFilter {
+  return typeof v === 'string' && (LEAD_SOURCE_FILTERS as readonly string[]).includes(v)
+}
+
 export const LEAD_COLUMNS =
   'id, leadgen_id, page_id, form_id, ad_id, ad_name, adset_id, adset_name, campaign_id, campaign_name, platform, is_organic, ' +
   'created_time, full_name, email, phone, phone_raw, city, company, answers, contact_id, contact_created, status, status_changed_at, ' +
@@ -72,6 +80,8 @@ export interface LeadsQuery {
   campaignId: string | null
   pageId: string | null
   autoMessage: AutoMessageFilter | null
+  /** meta = from a lead form (webhook, check or backfill); manual = added by hand. */
+  source: LeadSourceFilter | null
   /** Inclusive dates (YYYY-MM-DD), compared with created_time in `tz`. */
   from: string | null
   to: string | null
@@ -123,6 +133,8 @@ export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
   if (pageId && !META_ID.test(pageId)) return null
   const autoMessage = params.get('auto_message') || null
   if (autoMessage && !isAutoMessageFilter(autoMessage)) return null
+  const source = params.get('source') || null
+  if (source && !isLeadSourceFilter(source)) return null
 
   const from = params.get('from') || null
   const to = params.get('to') || null
@@ -140,6 +152,7 @@ export function parseLeadsQuery(params: URLSearchParams): LeadsQuery | null {
     campaignId,
     pageId,
     autoMessage: autoMessage as AutoMessageFilter | null,
+    source: source as LeadSourceFilter | null,
     from,
     to,
     limit,
@@ -195,6 +208,8 @@ export function applyLeadFilters(query: Builder, accountId: string, f: LeadsQuer
   if (f.pageId) q = q.eq('page_id', f.pageId)
   if (f.autoMessage === 'none') q = q.is('auto_message_status', null)
   else if (f.autoMessage) q = q.eq('auto_message_status', f.autoMessage)
+  if (f.source === 'manual') q = q.eq('source', 'manual')
+  else if (f.source === 'meta') q = q.neq('source', 'manual')
   if (f.from) q = q.gte('created_time', dayStartIso(f.from, tz))
   if (f.to) {
     const next = new Date(Date.parse(`${f.to}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10)

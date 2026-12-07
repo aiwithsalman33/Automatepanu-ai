@@ -49,7 +49,7 @@ export async function GET(request: Request) {
     if (!query) return NextResponse.json({ error: t('invalidQuery') }, { status: 400 })
     const tz = validTz(params.get('tz'))
 
-    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes, metaCampaignsRes] = await Promise.all([
+    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes, metaCampaignsRes, allCountRes, manualCountRes] = await Promise.all([
       applyLeadFilters(db.from('meta_leads').select(LEAD_COLUMNS), accountId, query, tz).limit(query.limit + 1),
       db.from('meta_lead_forms').select('form_id, name, page_id').eq('account_id', accountId).order('name'),
       db
@@ -69,6 +69,9 @@ export async function GET(request: Request) {
       db.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
       // Every campaign of the ad accounts (paused ones too), not only those with leads.
       db.from('meta_campaigns').select('campaign_id, name').eq('account_id', accountId).order('name').limit(1000),
+      // Tab counts (All · From Meta · Added by hand), for the whole workspace.
+      db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId),
+      db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId).eq('source', 'manual'),
     ])
     if (leadsRes.error) throw new Error(leadsRes.error.message)
 
@@ -110,7 +113,9 @@ export async function GET(request: Request) {
           syncError: p.leads_sync_error,
         })),
         tags: (tagsRes.data ?? []) as { id: string; name: string; color: string | null }[],
+        counts: sourceCounts(allCountRes, manualCountRes),
         canEdit: hasMinRole(role, 'agent'),
+        canCreateTags: hasMinRole(role, 'admin'),
         canManage: canEditSettings(role),
       },
       { headers: { 'Cache-Control': 'private, no-store' } },
@@ -118,6 +123,29 @@ export async function GET(request: Request) {
   } catch (err) {
     return metaErrorResponse(err, 'leads GET')
   }
+}
+
+/** null when a count failed: the tabs then show no numbers. */
+function sourceCounts(all: { count?: number | null; error?: unknown }, manual: { count?: number | null; error?: unknown }) {
+  if (all.error || manual.error || typeof all.count !== 'number' || typeof manual.count !== 'number') return null
+  return { all: all.count, meta: all.count - manual.count, manual: manual.count }
+}
+
+const MAX_TAGS = 20
+const MAX_NEW_TAGS = 10
+
+/** null = malformed. Trimmed, de-duplicated (ignoring case), 1–50 characters each. */
+function tagNames(v: unknown): string[] | null {
+  if (v === undefined || v === null) return []
+  if (!Array.isArray(v) || v.length > MAX_NEW_TAGS) return null
+  const out = new Map<string, string>()
+  for (const raw of v) {
+    if (typeof raw !== 'string') return null
+    const name = raw.trim().replace(/\s+/g, ' ')
+    if (!name || name.length > 50) return null
+    if (!out.has(name.toLowerCase())) out.set(name.toLowerCase(), name)
+  }
+  return [...out.values()]
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -130,17 +158,22 @@ const text = (v: unknown, max: number): string | null | undefined => {
 }
 
 /**
- * POST /api/leads  { fullName?, phone?, email?, city?, company?, notes?, status?, assignedTo? }
+ * POST /api/leads  { fullName?, phone?, email?, city?, company?, notes?, status?, assignedTo?, tagIds?, newTags? }
  *
  * Add a lead by hand (a call, a walk-in). Agent or above. Needs a name, a
  * phone number or an email. Linked to a contact like a Meta lead; no
  * automation or auto-message runs. Service role, scoped by the caller's
  * account.
+ *
+ * Tags go on the linked contact (tags belong to contacts): `tagIds` are
+ * existing tags of this workspace; `newTags` are names to create, which
+ * needs admin or owner, the same rule as creating tags anywhere else. A
+ * name that already exists (ignoring case) reuses that tag.
  */
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return crossOriginRefused()
   try {
-    const { accountId, userId } = await requireRole('agent')
+    const { accountId, userId, role } = await requireRole('agent')
     const limit = checkRateLimit(`leads-write:${userId}`, RATE_LIMITS.leadsWrite)
     if (!limit.success) return rateLimitResponse(limit)
 
@@ -181,6 +214,21 @@ export async function POST(request: Request) {
       assignedTo = body.assignedTo
     }
 
+    const rawTagIds = body.tagIds === undefined || body.tagIds === null ? [] : body.tagIds
+    if (!Array.isArray(rawTagIds) || rawTagIds.length > MAX_TAGS || !rawTagIds.every((id) => typeof id === 'string' && UUID.test(id))) {
+      return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    }
+    const tagIds = [...new Set(rawTagIds as string[])]
+    if (tagIds.length > 0) {
+      const { data: owned } = await db.from('tags').select('id').eq('account_id', accountId).in('id', tagIds)
+      if ((owned ?? []).length !== tagIds.length) return NextResponse.json({ error: t('unknownTag') }, { status: 400 })
+    }
+    const newTags = tagNames(body.newTags)
+    if (!newTags) return NextResponse.json({ error: t('invalidBody') }, { status: 400 })
+    if (newTags.length > 0 && !hasMinRole(role, 'admin')) {
+      return NextResponse.json({ error: t('createTagNeedsAdmin') }, { status: 403 })
+    }
+
     try {
       const created = await createManualLead(db, accountId, userId, {
         fullName: fullName ?? null,
@@ -191,6 +239,8 @@ export async function POST(request: Request) {
         notes: notes ?? null,
         status,
         assignedTo,
+        tagIds,
+        newTags,
       })
       return NextResponse.json(created, { status: 201 })
     } catch (err) {

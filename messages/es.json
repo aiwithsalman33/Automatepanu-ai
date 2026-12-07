@@ -3299,7 +3299,9 @@
       "noPages": "Primero elige una página de Facebook para captar leads en Ajustes → Meta Ads y leads.",
       "manualNeedsContact": "Escribe un nombre, un teléfono o un correo.",
       "invalidEmail": "Ese correo no parece correcto.",
-      "invalidPhone": "Ese teléfono no parece correcto. Incluye el código de país, p. ej. +91 98765 43210."
+      "invalidPhone": "Ese teléfono no parece correcto. Incluye el código de país, p. ej. +91 98765 43210.",
+      "unknownTag": "Una de las etiquetas no existe en este espacio de trabajo.",
+      "createTagNeedsAdmin": "Solo los administradores y propietarios pueden crear etiquetas nuevas. Elige una etiqueta existente."
     }
   },
   "Marketing": {
@@ -3961,6 +3963,10 @@
       "noMatch": {
         "title": "Ningún lead coincide",
         "description": "Prueba otra búsqueda o borra los filtros."
+      },
+      "noManual": {
+        "title": "Aún no hay leads añadidos a mano",
+        "description": "Añade un lead de una llamada, una visita o una recomendación. Aparecerá aquí."
       }
     },
     "drawer": {
@@ -4034,7 +4040,20 @@
       "cancel": "Cancelar",
       "needsContact": "Escribe un nombre, un teléfono o un correo.",
       "added": "Lead añadido",
-      "failed": "No se pudo añadir el lead. Inténtalo de nuevo."
+      "failed": "No se pudo añadir el lead. Inténtalo de nuevo.",
+      "tags": "Etiquetas",
+      "tagsChosen": "Etiquetas elegidas",
+      "tagsPlaceholder": "Buscar etiquetas",
+      "tagsPlaceholderCreate": "Busca o escribe una etiqueta nueva",
+      "createTag": "Crear etiqueta «{name}»",
+      "removeTag": "Quitar {name}",
+      "newTagBadge": "nueva",
+      "newTagHint": "Se crea al guardar el lead",
+      "noTagMatch": "No hay ninguna etiqueta con ese nombre.",
+      "noTagMatchAgent": "No hay ninguna etiqueta con ese nombre. Pide a un administrador que la cree.",
+      "tagsHint": "Las etiquetas se aplican al contacto del lead. Pulsa Intro para crear una nueva.",
+      "tagsHintAgent": "Las etiquetas se aplican al contacto del lead. Solo los administradores y propietarios pueden crear etiquetas nuevas.",
+      "tagsSkipped": "El lead se añadió sin etiquetas: las etiquetas se guardan en los contactos y este lead no tiene teléfono ni un contacto que coincida."
     },
     "delete": {
       "action": "Eliminar",
@@ -4102,6 +4121,12 @@
         "failed": "Falló",
         "skipped": "Omitido"
       }
+    },
+    "tabs": {
+      "label": "Origen del lead",
+      "all": "Todos los leads",
+      "meta": "De Meta",
+      "manual": "Añadidos a mano"
     }
   },
   "WhatsAppSendErrors": {

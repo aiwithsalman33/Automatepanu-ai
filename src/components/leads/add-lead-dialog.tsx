@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import type { LeadStatus } from '@/lib/meta/leads-query'
 import { LeadStatusSelect } from './lead-status'
+import { EMPTY_TAG_SELECTION, TagPicker, type PickerTag, type TagSelection } from './tag-picker'
 
 const UNASSIGNED = '__none__'
 const EMPTY = { fullName: '', phone: '', email: '', city: '', company: '', notes: '' }
@@ -25,17 +26,22 @@ export function AddLeadDialog({
   open,
   onOpenChange,
   members,
+  tags,
+  canCreateTags,
   onAdded,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   members: { userId: string; name: string | null }[]
+  tags: PickerTag[]
+  canCreateTags: boolean
   onAdded: (leadId: string) => void
 }) {
   const t = useTranslations('Leads.add')
   const [form, setForm] = useState(EMPTY)
   const [status, setStatus] = useState<LeadStatus>('new')
   const [assignedTo, setAssignedTo] = useState<string | null>(null)
+  const [tagSel, setTagSel] = useState<TagSelection>(EMPTY_TAG_SELECTION)
   const [saving, setSaving] = useState(false)
 
   const set = (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -45,6 +51,7 @@ export function AddLeadDialog({
     setForm(EMPTY)
     setStatus('new')
     setAssignedTo(null)
+    setTagSel(EMPTY_TAG_SELECTION)
   }
 
   const submit = async (e: React.FormEvent) => {
@@ -58,11 +65,12 @@ export function AddLeadDialog({
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, status, assignedTo }),
+        body: JSON.stringify({ ...form, status, assignedTo, tagIds: tagSel.tagIds, newTags: tagSel.newTags }),
       })
-      const body = (await res.json().catch(() => ({}))) as { leadId?: string; error?: string }
+      const body = (await res.json().catch(() => ({}))) as { leadId?: string; error?: string; tagsSkipped?: boolean }
       if (!res.ok || !body.leadId) throw new Error(body.error || t('failed'))
       toast.success(t('added'))
+      if (body.tagsSkipped) toast.info(t('tagsSkipped'))
       reset()
       onOpenChange(false)
       onAdded(body.leadId)
@@ -80,7 +88,7 @@ export function AddLeadDialog({
         if (!saving) onOpenChange(next)
       }}
     >
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>{t('title')}</DialogTitle>
@@ -140,6 +148,10 @@ export function AddLeadDialog({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <span className="text-sm font-medium">{t('tags')}</span>
+              <TagPicker tags={tags} value={tagSel} onChange={setTagSel} canCreate={canCreateTags} />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="lead-notes">{t('notes')}</Label>

@@ -208,6 +208,10 @@ export interface ManualLeadInput {
   status: string
   /** Already checked to be a non-viewer member of the account. */
   assignedTo: string | null
+  /** Existing tags of this account (already checked), for the linked contact. */
+  tagIds?: string[]
+  /** Tag names to find or create (caller already checked the role), for the linked contact. */
+  newTags?: string[]
 }
 
 export class ManualLeadError extends Error {
@@ -229,7 +233,7 @@ export async function createManualLead(
   userId: string,
   input: ManualLeadInput,
   now: Date = new Date(),
-): Promise<{ leadId: string; contactId: string | null; contactCreated: boolean }> {
+): Promise<{ leadId: string; contactId: string | null; contactCreated: boolean; tagsSkipped: boolean }> {
   let phone: string | null = null
   if (input.phone) {
     phone = toE164(input.phone, await accountCountryCode(db, accountId))
@@ -271,6 +275,7 @@ export async function createManualLead(
     .single<{ id: string }>()
   if (error || !data) throw new ManualLeadError('store_failed', error?.message)
 
+  const chosen = (input.tagIds?.length ?? 0) + (input.newTags?.length ?? 0)
   if (contact) {
     try {
       const tagId = await findOrCreateTag(db, accountId, userId, MANUAL_LEAD_TAG)
@@ -278,8 +283,15 @@ export async function createManualLead(
     } catch (err) {
       console.warn('[leads] manual lead tagging failed:', err instanceof Error ? err.message : err)
     }
+    if (chosen > 0) await tagManualLeadContact(db, accountId, userId, contact.id, input.tagIds ?? [], input.newTags ?? [])
   }
-  return { leadId: data.id, contactId: contact?.id ?? null, contactCreated: contact?.created ?? false }
+  return {
+    leadId: data.id,
+    contactId: contact?.id ?? null,
+    contactCreated: contact?.created ?? false,
+    // Tags live on contacts: with no contact (no phone, no matching email) they can't be kept.
+    tagsSkipped: chosen > 0 && !contact,
+  }
 }
 
 class IngestError extends Error {
@@ -477,6 +489,58 @@ async function linkContact(
     throw new IngestError('contact_failed', error.message)
   }
   return { id: created.id, created: true }
+}
+
+/** Colours for tags created from the Add lead dialog, picked by name. */
+const NEW_TAG_COLORS = ['#2563eb', '#0d9488', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#ca8a04', '#475569']
+
+export function newTagColor(name: string): string {
+  let h = 0
+  for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return NEW_TAG_COLORS[h % NEW_TAG_COLORS.length]
+}
+
+/**
+ * The tags picked in the Add lead dialog: existing ones by id, new ones by
+ * name (an existing tag with the same name, ignoring case, is reused).
+ * Best effort: the lead is already stored.
+ */
+async function tagManualLeadContact(
+  db: DbClient,
+  accountId: string,
+  userId: string,
+  contactId: string,
+  tagIds: string[],
+  newTags: string[],
+) {
+  const ids = new Set(tagIds)
+  if (newTags.length > 0) {
+    const { data } = await db.from('tags').select('id, name').eq('account_id', accountId).limit(2000)
+    const byName = new Map(((data ?? []) as { id: string; name: string }[]).map((t) => [t.name.trim().toLowerCase(), t.id]))
+    for (const name of newTags) {
+      const found = byName.get(name.toLowerCase())
+      if (found) {
+        ids.add(found)
+        continue
+      }
+      const { data: created, error } = await db
+        .from('tags')
+        .insert({ account_id: accountId, user_id: userId, name, color: newTagColor(name) })
+        .select('id')
+        .maybeSingle<{ id: string }>()
+      if (created) {
+        ids.add(created.id)
+        byName.set(name.toLowerCase(), created.id)
+      } else console.warn('[leads] creating a tag failed:', error?.message ?? 'no row')
+    }
+  }
+  for (const tagId of ids) {
+    try {
+      await addContactTagIfAbsent(db, { accountId, contactId, tagId })
+    } catch (err) {
+      console.warn('[leads] adding a tag failed:', err instanceof Error ? err.message : err)
+    }
+  }
 }
 
 async function findOrCreateTag(db: DbClient, accountId: string, auditUserId: string, name: string): Promise<string | null> {

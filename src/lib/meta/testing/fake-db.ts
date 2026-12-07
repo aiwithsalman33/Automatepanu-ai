@@ -95,6 +95,8 @@ export interface FakeDb {
 
 export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Record<string, unknown> | undefined) => unknown> = {}): FakeDb {
   let seq = 0
+  // UUID-shaped, like Postgres ids: code under test may check the shape.
+  const newId = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`
   const rpcCalls: FakeDb['rpcCalls'] = []
 
   function builder(table: string) {
@@ -165,7 +167,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
         return { data: returning ? targets : null, error: null }
       }
       if (op === 'insert') {
-        const made = inserted.map((r) => ({ id: `id-${++seq}`, is_selected: false, ...r }))
+        const made = inserted.map((r) => ({ id: newId(), is_selected: false, ...r }))
         rows().push(...made)
         return { data: made, error: null }
       }
@@ -177,7 +179,7 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
           Object.assign(hit, r)
           written.push(hit)
         } else {
-          const made = { id: `id-${++seq}`, is_selected: false, leadgen_subscribed_at: null, last_error: null, ...r }
+          const made = { id: newId(), is_selected: false, leadgen_subscribed_at: null, last_error: null, ...r }
           rows().push(made)
           written.push(made)
         }
