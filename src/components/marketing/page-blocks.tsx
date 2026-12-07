@@ -86,7 +86,7 @@ export function Breadcrumbs({
     <nav aria-label="Breadcrumb" className="text-mk-muted text-sm">
       <ol className="flex flex-wrap items-center gap-1">
         <li>
-          <Link href="/" className="hover:text-mk-primary-hover">
+          <Link href="/" className="hover:text-mk-link">
             Home
           </Link>
         </li>
@@ -94,7 +94,7 @@ export function Breadcrumbs({
           <li key={it.label} className="flex items-center gap-1">
             <ChevronRight aria-hidden className="h-3.5 w-3.5" />
             {it.href ? (
-              <Link href={it.href} className="hover:text-mk-primary-hover">
+              <Link href={it.href} className="hover:text-mk-link">
                 {it.label}
               </Link>
             ) : (
@@ -137,12 +137,8 @@ export function PageHero({
       >
         <div className={cn(!visual && 'max-w-3xl')}>
           <Breadcrumbs items={crumbs} />
-          {eyebrow && (
-            <p className="text-mk-primary mt-6 text-sm font-medium">
-              {eyebrow}
-            </p>
-          )}
-          <h1 className="mt-3 text-4xl sm:text-5xl">{title}</h1>
+          {eyebrow && <p className="mk-eyebrow mt-8">{eyebrow}</p>}
+          <h1 className="mt-5 text-4xl sm:text-[3.5rem] sm:leading-[1.05]">{title}</h1>
           {subtitle && (
             <p className="text-mk-body mt-5 max-w-2xl text-lg">{subtitle}</p>
           )}
@@ -172,7 +168,7 @@ export function PageVisual({ visual }: { visual: Visual }) {
   if (visual.kind === 'api') return <ApiVisual />;
   if (visual.kind === 'contacts') return <WorkspaceVisual />;
   return (
-    <div className="border-mk-border shadow-mk-lg rounded-xl border bg-white p-6">
+    <div className="border-mk-border shadow-mk-lg rounded-xl border bg-mk-surface p-6">
       <div className="bg-mk-bg-alt2 rounded-2xl p-6 [&_*]:max-w-full">
         <div className="mx-auto max-w-sm origin-top scale-110 py-6">
           <MiniMock kind={visual.kind} />
@@ -201,7 +197,7 @@ export function PointGrid({
         return (
           <div
             key={p.title}
-            className="mk-lift border-mk-border rounded-xl border bg-white p-6"
+            className="mk-lift border-mk-border rounded-xl border bg-mk-surface p-6"
           >
             <span className="border-mk-border text-mk-heading inline-flex h-9 w-9 items-center justify-center rounded-lg border">
               <Icon aria-hidden className="h-4 w-4" />
@@ -222,7 +218,7 @@ export function Steps({ steps }: { steps: Step[] }) {
       {steps.map((s, i) => (
         <li
           key={s.title}
-          className="border-mk-border relative rounded-xl border bg-white p-6"
+          className="border-mk-border relative rounded-xl border bg-mk-surface p-6"
         >
           <span className="border-mk-border text-mk-heading inline-flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-semibold tabular-nums">
             {i + 1}
@@ -247,13 +243,13 @@ export function LinkCards({
         <Link
           key={it.href}
           href={it.href}
-          className="mk-lift group border-mk-border rounded-xl border bg-white p-6"
+          className="mk-lift group border-mk-border rounded-xl border bg-mk-surface p-6"
         >
-          <h3 className="group-hover:text-mk-primary-hover font-semibold">
+          <h3 className="group-hover:text-mk-link font-semibold">
             {it.title}
           </h3>
           <p className="text-mk-body mt-2 text-sm">{it.desc}</p>
-          <span className="text-mk-primary-hover mt-4 inline-flex items-center gap-1 text-sm font-semibold">
+          <span className="text-mk-link mt-4 inline-flex items-center gap-1 text-sm font-semibold">
             Learn more <ArrowRight aria-hidden className="h-4 w-4" />
           </span>
         </Link>
@@ -265,7 +261,7 @@ export function LinkCards({
 /** Long-form text page body (legal, docs). */
 export function Prose({ children }: { children: ReactNode }) {
   return (
-    <div className="text-mk-body [&_a]:text-mk-primary-hover [&_h2]:text-mk-heading [&_h3]:text-mk-heading max-w-3xl space-y-4 text-base leading-7 [&_a]:font-medium [&_a]:underline [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_strong]:text-mk-heading [&_ul]:list-disc [&_ul]:space-y-2">
+    <div className="text-mk-body [&_a]:text-mk-link [&_h2]:text-mk-heading [&_h3]:text-mk-heading max-w-3xl space-y-4 text-base leading-7 [&_a]:font-medium [&_a]:underline [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_strong]:text-mk-heading [&_ul]:list-disc [&_ul]:space-y-2">
       {children}
     </div>
   );

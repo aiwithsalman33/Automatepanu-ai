@@ -71,7 +71,7 @@ Rules:
 
 What was checked when the font changed (Google Sans → Inter, with the move to a neutral palette and the labelled sidebar):
 - Widths: 1440 px and 390 px.
-- Modes: light and dark wherever the surface has both. Marketing and the user panel are light-only; admin has both.
+- Modes: light and dark wherever the surface has both. The marketing site is dark-only, the user panel is light-only (the sign-in pages pair the form with a dark brand panel), and admin has both.
 - Method: a headless-Chrome audit that lists every font file requested and flags visible text whose computed weight is outside 400–700, sideways scrolling, and clipped `.truncate` text.
 
 | Area | Routes |

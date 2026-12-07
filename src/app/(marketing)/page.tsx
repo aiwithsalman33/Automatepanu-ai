@@ -126,21 +126,25 @@ export default async function HomePage() {
       />
 
       {/* Announcement + hero (no Reveal above the fold: LCP) */}
-      <section className="bg-mk-bg">
-        <Container className="grid items-center gap-14 pt-12 pb-20 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:pb-28">
+      <section className="mk-hero-wash">
+        <Container className="grid items-center gap-14 pt-14 pb-20 sm:pt-24 lg:grid-cols-[1.1fr_1fr] lg:pb-32">
           <div>
             <Link
               href="/changelog"
-              className="border-mk-border text-mk-heading inline-flex items-center gap-2 rounded-lg border bg-white py-1 pr-3 pl-1 text-sm hover:border-zinc-300"
+              className="border-mk-border text-mk-heading bg-mk-surface/60 inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm hover:border-mk-border-strong"
             >
-              <Badge tone="solid">{t('announcement.label')}</Badge>
+              <Badge tone="solid" className="rounded-full font-mono tracking-wider uppercase">
+                {t('announcement.label')}
+              </Badge>
               <span className="font-medium">{t('announcement.text')}</span>
               <ArrowRight aria-hidden className="text-mk-muted h-4 w-4" />
             </Link>
-            <h1 className="mt-6 text-4xl sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
-              {t('hero.title')}
+            <h1 className="mt-7 text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem] lg:leading-[1.02]">
+              {t.rich('hero.title', {
+                hl: (chunks) => <span className="mk-gradient-text">{chunks}</span>,
+              })}
             </h1>
-            <p className="text-mk-body mt-5 max-w-xl text-lg">
+            <p className="text-mk-body mt-6 max-w-xl text-lg sm:text-xl sm:leading-relaxed">
               {t('hero.subtitle')}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -152,7 +156,7 @@ export default async function HomePage() {
                 {t('hero.secondaryCta')}
               </MkButton>
             </div>
-            <ul className="text-mk-body mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <ul className="text-mk-muted mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
               {(['official', 'byok', 'roles'] as const).map((k) => (
                 <li key={k} className="flex items-center gap-1.5">
                   <Check aria-hidden className="text-mk-success h-4 w-4" />{' '}
@@ -204,12 +208,10 @@ export default async function HomePage() {
         <Section key={k} bg={i % 2 ? 'alt' : 'white'} labelledBy={`mk-dd-${k}`}>
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <Reveal className={i % 2 ? 'lg:order-2' : ''}>
-              <p className="text-mk-primary text-sm font-medium">
-                {t(`deepDive.${k}.eyebrow`)}
-              </p>
+              <p className="mk-eyebrow">{t(`deepDive.${k}.eyebrow`)}</p>
               <h2
                 id={`mk-dd-${k}`}
-                className="mt-2 text-3xl sm:text-4xl"
+                className="mt-5 text-3xl sm:text-[2.75rem] sm:leading-[1.1]"
               >
                 {t(`deepDive.${k}.title`)}
               </h2>

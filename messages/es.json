@@ -84,8 +84,6 @@
       "viewAll": "Ver todo →",
       "noActivity": "Aún no hay actividad",
       "noActivityHint": "La actividad de mensajes, negocios, difusiones y automatizaciones aparecerá aquí.",
-      "showingOf": "Mostrando {visible} de {totalLoaded}{plus}",
-      "show": "Mostrar",
       "timeS": "hace {sec}s",
       "timeM": "hace {min}min",
       "timeH": "hace {hr}h",
@@ -110,7 +108,9 @@
         "unknown": "Desconocido",
         "aContact": "un contacto",
         "automationFallback": "Automatización"
-      }
+      },
+      "showMore": "Mostrar más",
+      "showLess": "Mostrar menos"
     },
     "emptyState": {
       "title": "Aún no hay datos suficientes"
@@ -149,15 +149,12 @@
         "unavailable": "No se pudo comprobar tu número"
       },
       "attention": {
-        "waiting": "Esperan respuesta",
-        "waitingMeta": "El más antiguo {wait} · {count} por encima del objetivo",
-        "waitingNone": "Todos tienen respuesta",
-        "unassigned": "Sin asignar",
-        "onlineNow": "{count, plural, =0 {Ningún compañero conectado} =1 {1 compañero conectado} other {# compañeros conectados}}",
-        "closing": "Ventanas de respuesta a punto de cerrar",
-        "closingMeta": "Las respuestas gratuitas terminan en menos de 2 horas",
-        "failed": "Mensajes fallidos",
-        "failedMeta": "Últimas 24 horas · ver por qué"
+        "title": "Requiere atención",
+        "waitingCount": "{count, plural, one {# chat espera respuesta} other {# chats esperan respuesta}}",
+        "oldest": "el más antiguo {wait}",
+        "unassignedCount": "{count} sin asignar",
+        "closingCount": "{count, plural, one {# ventana de respuesta por cerrar} other {# ventanas de respuesta por cerrar}}",
+        "failedCount": "{count, plural, one {# mensaje fallido} other {# mensajes fallidos}}"
       },
       "failedDialog": {
         "title": "Mensajes fallidos",
@@ -177,10 +174,6 @@
         "resolvedInfo": "Conversaciones cerradas en este periodo.",
         "dealsWon": "Negocios ganados",
         "dealsWonInfo": "Negocios marcados como ganados en este periodo y su valor total.",
-        "readRate": "Tasa de lectura de difusiones",
-        "readRateInfo": "Mensajes leídos entre mensajes entregados, para las difusiones enviadas en este periodo.",
-        "readOfDelivered": "{read} leídos de {delivered} entregados",
-        "noBroadcasts": "No hay difusiones en este periodo",
         "none": "—",
         "vsPrevious": {
           "1": "frente a ayer",
@@ -220,7 +213,6 @@
         "title": "Cola de respuestas",
         "description": "Primero quien más espera",
         "openInbox": "Abrir bandeja de entrada",
-        "empty": "Estás al día",
         "emptyHint": "Ningún cliente espera respuesta.",
         "unknownContact": "Contacto desconocido",
         "noPreview": "Sin vista previa",
@@ -353,11 +345,10 @@
         "noChange": "Sin cambios frente a los 7 días anteriores",
         "awaiting": "{count, plural, one {# lead sigue} other {# leads siguen}} como Nuevo",
         "empty": "Aún no hay leads. Los nuevos aparecen aquí en cuanto alguien completa tu formulario.",
-        "today": "Hoy",
         "thisWeek": "Últimos 7 días",
         "costPerLead": "Costo por lead",
-        "responseRate": "Respondieron por WhatsApp",
-        "responseRateHint": "{replied} de {total} en los últimos 7 días"
+        "responseRate": "Respondieron",
+        "responseRateHint": "{replied} de {total}"
       }
     }
   },
@@ -3445,7 +3436,7 @@
       }
     },
     "hero": {
-      "title": "Run your WhatsApp business from one shared inbox.",
+      "title": "Run your WhatsApp business from <hl>one shared inbox.</hl>",
       "subtitle": "Reply as a team, follow up on every lead, send personalised broadcasts and let automations and AI handle the repetitive work — all on your own WhatsApp number.",
       "primaryCta": "Start free",
       "secondaryCta": "Ver funciones",
@@ -3682,9 +3673,6 @@
           "desc": "Add a click-to-chat button to your website."
         }
       }
-    },
-    "quickLinks": {
-      "label": "Free tools"
     },
     "footer": {
       "tagline": "The WhatsApp CRM for teams that sell and support on chat.",

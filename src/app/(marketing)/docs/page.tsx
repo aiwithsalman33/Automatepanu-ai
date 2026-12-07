@@ -42,7 +42,7 @@ export default function DocsPage() {
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className="text-mk-body hover:text-mk-primary-hover"
+                    className="text-mk-body hover:text-mk-link"
                   >
                     {label}
                   </a>

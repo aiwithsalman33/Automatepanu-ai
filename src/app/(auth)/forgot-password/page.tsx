@@ -54,8 +54,8 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-card-2 px-4 py-10">
-        <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4">
+      <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
+        <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <CheckCircle className="h-6 w-6 text-primary" />
@@ -88,10 +88,10 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-card-2 px-4 py-10">
-      <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
+      <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
         <CardHeader className="items-center text-center">
-          <BrandLogo className="mx-auto mb-3 h-12" priority />
+          <div className="lg:hidden"><BrandLogo className="mx-auto mb-3 h-12" priority /></div>
           <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">{t("title")}</CardTitle>
           <CardDescription className="text-muted-foreground">
             {t("desc")}

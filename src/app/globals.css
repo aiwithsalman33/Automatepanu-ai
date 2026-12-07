@@ -188,9 +188,7 @@ html[data-mode="dark"] {
   --overlay: color-mix(in oklab, var(--background) 10%, transparent);
 }
 
-html[data-mode="light"],
-/* the marketing site is always light, whatever the app mode is */
-.mk {
+html[data-mode="light"] {
   --background: oklch(0.99 0.002 260);
   --foreground: oklch(0.21 0.01 260);
   --card: oklch(1 0 0);
@@ -232,6 +230,36 @@ html[data-mode="light"],
   --control-h-lg: 2.25rem;
   --control-px: 0.625rem;
   --overlay: color-mix(in oklab, var(--background) 10%, transparent);
+}
+
+/* The marketing site is always dark, whatever the app mode is: these
+ * are the shared component tokens (inputs, buttons, menus) inside .mk. */
+.mk {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-2: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --secondary: #1f1f23;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #1f1f23;
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --border: #27272a;
+  --input: #3f3f46;
+  --radius: 0.5rem;
+  --status-good: #4ade80;
+  --status-warning: #fbbf24;
+  --status-serious: #fb923c;
+  --status-critical: #f87171;
+  --status-good-text: var(--status-good);
+  --surface-ring: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --elev-card: 0 0 #0000;
+  --elev-pop: 0 8px 24px -8px rgb(0 0 0 / 0.6);
 }
 
 /* ---- ACCENT: primary color ---- */
@@ -406,7 +434,8 @@ html[data-theme="violet"],
   }
 }
 /* =====================================================================
-   Marketing site (src/app/(marketing)) — white, neutral greys and the indigo accent, light only.
+   Marketing site (src/app/(marketing)) — dark: near-black surfaces, zinc
+   greys, the indigo accent and one brand gradient for display type.
    Scoped to .mk so the CRM app's themes are untouched.
    ===================================================================== */
 @theme inline {
@@ -421,6 +450,10 @@ html[data-theme="violet"],
   --color-mk-body: var(--mk-body);
   --color-mk-muted: var(--mk-muted);
   --color-mk-border: var(--mk-border);
+  --color-mk-border-strong: var(--mk-border-strong);
+  --color-mk-surface: var(--mk-surface);
+  --color-mk-surface-2: var(--mk-surface-2);
+  --color-mk-link: var(--mk-link);
   --color-mk-wa: var(--mk-wa);
   --color-mk-success: var(--mk-success);
   --color-mk-warn: var(--mk-warn);
@@ -431,26 +464,33 @@ html[data-theme="violet"],
 }
 
 .mk {
-  --mk-bg: #ffffff;
-  --mk-bg-alt: #fafafa;
-  --mk-bg-alt2: #f4f4f5;
+  --mk-bg: #09090b;
+  --mk-bg-alt: #0c0c0f;
+  --mk-bg-alt2: #18181b;
+  /* Cards and panels sit one step above the page. */
+  --mk-surface: #111113;
+  --mk-surface-2: #18181b;
+  /* Fills (buttons, solid badges): white text on #4f46e5 is 6.3:1. */
   --mk-primary: #4f46e5;
   --mk-primary-hover: #4338ca;
-  --mk-soft: #eef2ff;
-  --mk-soft2: #e0e7ff;
-  --mk-heading: #09090b;
-  --mk-body: #3f3f46;
-  /* #52525b on white = 7.7:1 */
-  --mk-muted: #52525b;
-  --mk-border: #e4e4e7;
+  /* Indigo as text on the dark page: #a5b4fc on #09090b is 10.9:1. */
+  --mk-link: #a5b4fc;
+  --mk-soft: rgb(99 102 241 / 0.14);
+  --mk-soft2: rgb(99 102 241 / 0.3);
+  --mk-heading: #fafafa;
+  /* #a1a1aa on #09090b = 7.8:1; #8b8b94 = 5.9:1 */
+  --mk-body: #a1a1aa;
+  --mk-muted: #8b8b94;
+  --mk-border: #232327;
+  --mk-border-strong: #3f3f46;
   --mk-wa: #25d366;
-  --mk-success: #15803d;
-  --mk-warn: #b45309;
-  --mk-error: #b91c1c;
-  --mk-shadow: 0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 16px -8px rgba(9, 9, 11, 0.08);
-  --mk-shadow-lg: 0 1px 3px rgba(9, 9, 11, 0.06), 0 16px 40px -16px rgba(9, 9, 11, 0.16);
+  --mk-success: #4ade80;
+  --mk-warn: #fbbf24;
+  --mk-error: #f87171;
+  --mk-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --mk-shadow-lg: 0 24px 64px -24px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.04);
 
-  color-scheme: light;
+  color-scheme: dark;
   background: var(--mk-bg);
   color: var(--mk-body);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
@@ -460,8 +500,8 @@ html[data-theme="violet"],
 /* Page background behind the marketing wrapper (overscroll etc.). */
 html:has(.mk),
 body:has(.mk) {
-  background: #ffffff;
-  color-scheme: light;
+  background: #09090b;
+  color-scheme: dark;
 }
 
 .mk :focus-visible {
@@ -477,6 +517,51 @@ body:has(.mk) {
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.15;
+}
+/* Display headings (hero and section titles) are heavier and tighter. */
+.mk h1,
+.mk h2 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+/* One brand gradient, for a highlighted phrase in display headings. */
+.mk-gradient-text {
+  background: linear-gradient(90deg, #818cf8 0%, #c084fc 55%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Mono label above section titles ("eyebrow"). */
+.mk-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--mk-border);
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mk-body);
+}
+.mk-eyebrow::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: var(--mk-link);
+}
+
+/* Soft colour wash behind the hero: indigo top right, a hint of
+   WhatsApp green bottom left. */
+.mk-hero-wash {
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgb(99 102 241 / 0.18), transparent 70%),
+    radial-gradient(45% 45% at 5% 95%, rgb(37 211 102 / 0.08), transparent 70%),
+    var(--mk-bg);
 }
 
 /* Scroll reveal (progressive enhancement, see <Reveal>): visible by
@@ -495,7 +580,7 @@ body:has(.mk) {
   transition: border-color 0.15s ease;
 }
 .mk-lift:hover {
-  border-color: #d4d4d8;
+  border-color: var(--mk-border-strong);
 }
 
 @keyframes mk-marquee {

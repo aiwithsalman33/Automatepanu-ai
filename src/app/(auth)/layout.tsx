@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { IntlProvider } from "@/components/intl-provider";
 import { SurfaceSync } from "@/components/layout/surface-sync";
+import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 
 // Shared metadata for auth pages (login / signup / forgot-password).
 // None of these should be indexed — they'd compete with the marketing
@@ -25,7 +26,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <IntlProvider>
       <SurfaceSync value="app" />
-      {children}
+      {/* Brand panel on the left (lg and up), the form on the right. */}
+      <div className="grid min-h-dvh lg:grid-cols-2">
+        <AuthBrandPanel />
+        <div className="min-w-0">{children}</div>
+      </div>
     </IntlProvider>
   );
 }

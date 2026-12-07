@@ -49,8 +49,8 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
 
   if (sentLink) {
     return (
-      <div className="border-mk-border rounded-xl border bg-white p-8 text-center">
-        <CheckCircle2 aria-hidden className="text-mk-primary mx-auto h-12 w-12" />
+      <div className="border-mk-border rounded-xl border bg-mk-surface p-8 text-center">
+        <CheckCircle2 aria-hidden className="text-mk-link mx-auto h-12 w-12" />
         <h2 className="mt-4 text-2xl font-semibold">Almost done!</h2>
         <p className="text-mk-body mt-2">
           Your message is ready in WhatsApp. Just press <strong>Send</strong>{' '}
@@ -78,7 +78,7 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="border-mk-border space-y-5 rounded-xl border bg-white p-6 sm:p-8"
+      className="border-mk-border space-y-5 rounded-xl border bg-mk-surface p-6 sm:p-8"
       noValidate={false}
     >
       <div
@@ -101,7 +101,7 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
             className={cn(
               'rounded-full px-4 py-2 text-sm font-semibold',
               topic === id
-                ? 'text-mk-primary-hover bg-white shadow-sm'
+                ? 'text-mk-link bg-mk-surface shadow-sm'
                 : 'text-mk-body'
             )}
           >
@@ -150,7 +150,7 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {error}
         </p>
       )}

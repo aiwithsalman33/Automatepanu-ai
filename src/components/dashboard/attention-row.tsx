@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
-import { Skeleton } from '@/components/ui/skeleton'
 import type { DashboardOverview } from '@/lib/dashboard/overview'
 import { minutesBetween } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
@@ -13,92 +12,79 @@ import { useFormatDuration } from './use-format-duration'
 
 type Tone = 'critical' | 'serious' | 'calm'
 
-/** Meta-line colour: what needs acting on reads orange/red, the rest muted. */
-const META_TONE: Record<Tone, string> = {
-  critical: 'text-status-critical',
-  serious: 'text-status-serious',
-  calm: 'text-muted-foreground',
+const DOT: Record<Tone, string> = {
+  critical: 'bg-status-critical',
+  serious: 'bg-status-serious',
+  calm: 'bg-muted-foreground/50',
 }
 
-const CARD_CLASS =
-  'group flex w-full flex-col rounded-2xl border border-border bg-card px-4 py-3.5 text-left sm:px-5 sm:py-4 shadow-card transition-colors hover:border-primary/40 hover:bg-primary-soft/30'
+const ITEM_CLASS =
+  'inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-sm text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
-function CardBody({ label, value, meta, tone }: { label: string; value: number; meta: ReactNode; tone: Tone }) {
+function Item({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <>
-      <span className="line-clamp-2 text-sm text-muted-foreground">{label}</span>
-      <span className="mt-1 text-3xl leading-tight font-bold text-foreground tabular-nums">{value}</span>
-      <span className={cn('mt-1 line-clamp-2 text-sm font-medium', META_TONE[tone])}>{meta}</span>
+      <span className={cn('size-2 shrink-0 rounded-full', DOT[tone])} aria-hidden />
+      <span className="tabular-nums">{children}</span>
     </>
   )
 }
 
 /**
- * The four "needs attention" cards (docs/design/home.png): waiting for a
- * reply, unassigned, reply windows closing, failed messages. Each opens
- * the matching inbox view; Failed opens the error-code dialog.
+ * "Needs attention" strip: chats waiting for a reply, unassigned chats,
+ * reply windows closing and failed messages. Only the non-zero ones are
+ * listed, and the strip is hidden when there is nothing to act on (the
+ * header line already says nobody is waiting). Each item opens the
+ * matching inbox view; failed messages open the error-code dialog.
  */
-export function AttentionRow({
-  data,
-  now,
-  onlineCount,
-}: {
-  data: DashboardOverview | null
-  now: number
-  onlineCount: number
-}) {
+export function AttentionRow({ data, now }: { data: DashboardOverview | null; now: number }) {
   const t = useTranslations('Dashboard.overview.attention')
   const formatDuration = useFormatDuration()
   const [failedOpen, setFailedOpen] = useState(false)
 
-  if (!data) {
-    return (
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-busy="true">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[116px] rounded-2xl bg-card" />
-        ))}
-      </div>
-    )
-  }
-
+  if (!data) return null
   const a = data.attention
+  if (a.waiting + a.unassigned + a.windowsClosing + a.failed === 0) return null
+
   const oldest = a.oldestWaitingSince ? formatDuration(minutesBetween(a.oldestWaitingSince, now)) : null
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-      <Link href="/inbox?filter=waiting" className={CARD_CLASS}>
-        <CardBody
-          label={t('waiting')}
-          value={a.waiting}
-          tone={a.waitingOverTarget > 0 ? 'critical' : a.waiting > 0 ? 'serious' : 'calm'}
-          meta={oldest ? t('waitingMeta', { wait: oldest, count: a.waitingOverTarget }) : t('waitingNone')}
-        />
-      </Link>
-      <Link href="/inbox?filter=unassigned" className={CARD_CLASS}>
-        <CardBody label={t('unassigned')} value={a.unassigned} tone="calm" meta={t('onlineNow', { count: onlineCount })} />
-      </Link>
-      <Link href="/inbox?filter=expiring" className={CARD_CLASS}>
-        <CardBody
-          label={t('closing')}
-          value={a.windowsClosing}
-          tone={a.windowsClosing > 0 ? 'serious' : 'calm'}
-          meta={t('closingMeta')}
-        />
-      </Link>
-      <button type="button" className={CARD_CLASS} onClick={() => setFailedOpen(true)} aria-haspopup="dialog">
-        <CardBody
-          label={t('failed')}
-          value={a.failed}
-          tone={a.failed > 0 ? 'critical' : 'calm'}
-          meta={t('failedMeta')}
-        />
-      </button>
-      <FailedMessagesDialog
-        open={failedOpen}
-        onOpenChange={setFailedOpen}
-        messages={a.failedMessages}
-        total={a.failed}
-      />
-    </div>
+    <section
+      aria-label={t('title')}
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5"
+    >
+      <h2 className="px-1 text-sm font-medium text-muted-foreground">{t('title')}</h2>
+      {a.waiting > 0 ? (
+        <Link href="/inbox?filter=waiting" className={ITEM_CLASS}>
+          <Item tone={a.waitingOverTarget > 0 ? 'critical' : 'serious'}>
+            {t('waitingCount', { count: a.waiting })}
+            {oldest ? <span className="text-muted-foreground"> · {t('oldest', { wait: oldest })}</span> : null}
+          </Item>
+        </Link>
+      ) : null}
+      {a.unassigned > 0 ? (
+        <Link href="/inbox?filter=unassigned" className={ITEM_CLASS}>
+          <Item tone="calm">{t('unassignedCount', { count: a.unassigned })}</Item>
+        </Link>
+      ) : null}
+      {a.windowsClosing > 0 ? (
+        <Link href="/inbox?filter=expiring" className={ITEM_CLASS}>
+          <Item tone="serious">{t('closingCount', { count: a.windowsClosing })}</Item>
+        </Link>
+      ) : null}
+      {a.failed > 0 ? (
+        <>
+          <button type="button" className={ITEM_CLASS} onClick={() => setFailedOpen(true)} aria-haspopup="dialog">
+            <Item tone="critical">{t('failedCount', { count: a.failed })}</Item>
+          </button>
+          <FailedMessagesDialog
+            open={failedOpen}
+            onOpenChange={setFailedOpen}
+            messages={a.failedMessages}
+            total={a.failed}
+          />
+        </>
+      ) : null}
+    </section>
   )
 }

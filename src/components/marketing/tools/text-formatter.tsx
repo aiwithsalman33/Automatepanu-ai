@@ -111,7 +111,7 @@ export function TextFormatter() {
         <div
           role="toolbar"
           aria-label="Formatting"
-          className="border-mk-border mt-4 flex flex-wrap gap-1 rounded-xl border bg-white p-1.5"
+          className="border-mk-border mt-4 flex flex-wrap gap-1 rounded-xl border bg-mk-surface p-1.5"
         >
           {ACTIONS.map(({ label, icon: Icon, action }) => (
             <button
@@ -120,7 +120,7 @@ export function TextFormatter() {
               title={label}
               aria-label={label}
               onClick={() => apply(action)}
-              className="text-mk-heading hover:bg-mk-soft hover:text-mk-primary-hover inline-flex h-9 w-9 items-center justify-center rounded-lg"
+              className="text-mk-heading hover:bg-mk-soft hover:text-mk-link inline-flex h-9 w-9 items-center justify-center rounded-lg"
             >
               <Icon aria-hidden className="h-4 w-4" />
             </button>
