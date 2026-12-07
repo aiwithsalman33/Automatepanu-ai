@@ -2,7 +2,7 @@
   "name": "automatepanu-ai",
   "version": "0.8.0",
   "private": true,
-  "description": "Automate Panu AI — multi-tenant WhatsApp CRM: shared inbox, contacts, pipelines, broadcasts, automations, chatbot flows and an AI reply assistant. Built on wacrm (MIT).",
+  "description": "Ax Chat — multi-tenant WhatsApp CRM: shared inbox, contacts, pipelines, broadcasts, automations, chatbot flows and an AI reply assistant. Built on wacrm (MIT).",
   "license": "MIT",
   "author": "Aiwithsalman",
   "homepage": "https://automatepanuai.axxeler.in",

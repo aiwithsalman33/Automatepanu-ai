@@ -38,7 +38,7 @@ for (const [key, check] of Object.entries(REQUIRED)) {
 }
 if (process.env.SMTP_HOST && !process.env.SMTP_FROM) {
   problems.push(
-    'SMTP_FROM is not set (e.g. "Automate Panu AI <no-reply@your-domain>")'
+    'SMTP_FROM is not set (e.g. "Ax Chat <no-reply@your-domain>")'
   );
 }
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/brand/logo.png" alt="Automate Panu AI" width="420">
+  <img src="./public/brand/logo.png" alt="Ax Chat" width="420">
 </p>
 
 <p align="center">
