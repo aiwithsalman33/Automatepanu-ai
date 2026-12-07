@@ -26,6 +26,7 @@ import type { Automation } from "@/types"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
 import { EmptyState } from "@/components/ui/empty-state"
+import { IconTile, type IconTileTone } from "@/components/ui/icon-tile"
 import { SkeletonCard } from "@/components/ui/skeleton"
 import { GatedButton } from "@/components/ui/gated-button"
 import { Switch } from "@/components/ui/switch"
@@ -62,6 +63,15 @@ const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
   lead_qualifier: Users,
   follow_up_reminder: PhoneCall,
   welcome_meta_leads: Magnet,
+}
+
+// Tones only tell the starters apart; they carry no status meaning.
+const TEMPLATE_TONE: Record<TemplateSlug, IconTileTone> = {
+  welcome_message: "indigo",
+  out_of_office: "sky",
+  lead_qualifier: "violet",
+  follow_up_reminder: "amber",
+  welcome_meta_leads: "emerald",
 }
 
 export default function AutomationsPage() {
@@ -186,7 +196,7 @@ export default function AutomationsPage() {
 
       {showTemplates && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{t("templatesTitle")}</h2>
+          <h2 className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">{t("templatesTitle")}</h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {TEMPLATE_ORDER.map((slug) => {
               const t = AUTOMATION_TEMPLATES[slug]
@@ -195,11 +205,9 @@ export default function AutomationsPage() {
                 <button
                   key={slug}
                   onClick={() => startFromTemplate(slug)}
-                  className="group flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors hover:bg-card-2"
+                  className="group flex flex-col items-start rounded-xl bg-card p-4 text-left shadow-card ring-1 ring-border transition-colors hover:bg-card-2 hover:ring-primary-soft-2"
                 >
-                  <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground group-hover:text-foreground">
-                    <Icon className="h-4 w-4" />
-                  </div>
+                  <IconTile icon={Icon} tone={TEMPLATE_TONE[slug]} size="lg" className="mb-3" />
                   <div className="text-sm font-semibold text-foreground">{t.name}</div>
                   <p className="mt-1 text-xs text-muted-foreground">{t.description}</p>
                 </button>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LeadsStats } from './leads-stats'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
@@ -385,6 +386,8 @@ export function LeadsView() {
 
   return (
     <div className="space-y-4">
+      <LeadsStats total={data?.counts?.all ?? null} />
+
       {/* Where leads came from: every lead, Meta lead forms, or added by hand */}
       <Tabs value={source ?? 'all'} onValueChange={(v) => setParams({ source: v === 'all' ? null : String(v) })}>
         <TabsList aria-label={t('tabs.label')}>
@@ -401,8 +404,8 @@ export function LeadsView() {
         </TabsList>
       </Tabs>
 
-      {/* Filters: one row above the list (two columns on phones) */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Filters: one toolbar card above the list (two columns on phones) */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card p-3 shadow-card ring-1 ring-border">
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input

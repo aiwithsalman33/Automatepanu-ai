@@ -1,10 +1,12 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { Info } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { StatTile, type StatDelta } from '@/components/ui/stat-tile'
+import { IconTile, type IconTileTone } from '@/components/ui/icon-tile'
+import { Skeleton } from '@/components/ui/skeleton'
+import { DeltaPill, type StatDelta } from '@/components/ui/stat-tile'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { Change } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
@@ -27,13 +29,16 @@ function useDelta(change: Change): StatDelta {
 }
 
 /**
- * One Home KPI on the kit StatTile: label with an info tooltip, value,
- * change vs the previous period, and a footer (sparkline, target bar
- * or a note).
+ * One cell of the Home KPI panel: icon tile, uppercase label with an
+ * info tooltip, the value, the change vs the previous period, and a
+ * footer (sparkline, target bar or a note). The panel (KpiRow) draws the
+ * card and the dividers.
  */
 export function KpiTile({
   title,
   info,
+  icon,
+  tone,
   value,
   unit,
   change,
@@ -42,6 +47,8 @@ export function KpiTile({
 }: {
   title: string
   info: string
+  icon: ComponentType<{ className?: string }>
+  tone: IconTileTone
   value: ReactNode
   unit?: ReactNode
   change: Change
@@ -50,9 +57,10 @@ export function KpiTile({
 }) {
   const delta = useDelta(change)
   return (
-    <StatTile
-      label={title}
-      info={
+    <div className="flex min-w-0 flex-col gap-2 bg-card p-5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <IconTile icon={icon} tone={tone} size="sm" />
+        <span className="truncate text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">{title}</span>
         <Tooltip>
           <TooltipTrigger
             className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
@@ -62,18 +70,56 @@ export function KpiTile({
           </TooltipTrigger>
           <TooltipContent>{info}</TooltipContent>
         </Tooltip>
-      }
-      value={value}
-      unit={unit}
-      delta={delta}
-      comparison={comparisonLabel}
-      footer={footer}
-    />
+      </div>
+      <p className="flex items-baseline gap-1.5">
+        <span className="text-3xl leading-tight font-semibold tracking-tight text-foreground tabular-nums">{value}</span>
+        {unit ? <span className="text-sm text-muted-foreground tabular-nums">{unit}</span> : null}
+      </p>
+      <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <DeltaPill delta={delta} />
+        <span className="truncate">{comparisonLabel}</span>
+      </div>
+      <div className="mt-auto">{footer}</div>
+    </div>
   )
 }
 
 export function KpiTileSkeleton() {
-  return <StatTile label="" value="" loading spark={[]} />
+  return (
+    <div className="space-y-3 bg-card p-5">
+      <Skeleton className="h-7 w-32" />
+      <Skeleton className="h-8 w-20" />
+      <Skeleton className="h-4 w-36" />
+      <Skeleton className="h-8 w-full" />
+    </div>
+  )
+}
+
+/**
+ * The panel around the cells: one card, hairline dividers (the 1px gap
+ * shows the border colour). `columns` sets the grid; keep the cell count
+ * a multiple of it so no empty slot shows.
+ */
+export function KpiPanel({
+  children,
+  busy,
+  columns = 'sm:grid-cols-2 lg:grid-cols-4',
+}: {
+  children: ReactNode
+  busy?: boolean
+  columns?: string
+}) {
+  return (
+    <div
+      aria-busy={busy || undefined}
+      className={cn(
+        'grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-border shadow-card ring-1 ring-border',
+        columns
+      )}
+    >
+      {children}
+    </div>
+  )
 }
 
 /** Median first reply against the account's target (left half = on target). */

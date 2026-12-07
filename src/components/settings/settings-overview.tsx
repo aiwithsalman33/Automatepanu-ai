@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { CURRENCIES } from '@/lib/currency';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
+import { IconTile } from '@/components/ui/icon-tile';
 import { cn } from '@/lib/utils';
 
 import { SECTION_META, type SettingsSection } from './settings-sections';
@@ -249,13 +250,11 @@ export function SettingsOverview({
               type="button"
               onClick={() => onSelect(section)}
               className={cn(
-                'group flex items-start gap-3.5 rounded-xl border border-border bg-card p-4 text-left transition-colors',
-                'hover:border-primary-soft-2 hover:bg-card-2',
+                'group flex items-center gap-3.5 rounded-xl bg-card p-4 text-left shadow-card ring-1 ring-border transition-colors',
+                'hover:bg-card-2 hover:ring-primary-soft-2',
               )}
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
-                <Icon className="size-4" />
-              </span>
+              <IconTile icon={Icon} size="lg" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">
                   {tSections(section)}

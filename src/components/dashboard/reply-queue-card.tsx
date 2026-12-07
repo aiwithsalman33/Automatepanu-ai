@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, Clock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -41,7 +41,10 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
   return (
     <Card className="h-full rounded-2xl">
       <CardHeader>
-        <CardTitle className="font-semibold">{t('title')}</CardTitle>
+        <CardTitle className="flex items-center gap-2 font-semibold">
+          <Clock className="size-4 text-primary" aria-hidden />
+          {t('title')}
+        </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
           <Link href="/inbox?filter=waiting" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>

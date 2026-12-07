@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { MessageSquare } from 'lucide-react'
+import { MessageSquare, BarChart3 } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { BarChart } from '@/components/tremor/bar-chart'
@@ -70,7 +70,10 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
   return (
     <Card className="h-full rounded-2xl">
       <CardHeader>
-        <CardTitle className="font-semibold">{t('title')}</CardTitle>
+        <CardTitle className="flex items-center gap-2 font-semibold">
+          <BarChart3 className="size-4 text-primary" aria-hidden />
+          {t('title')}
+        </CardTitle>
         <CardDescription>{view === 'time' ? t('description') : t('hoursDescription')}</CardDescription>
         <CardAction>
           <Tabs value={view} onValueChange={(v) => setView(v as View)}>

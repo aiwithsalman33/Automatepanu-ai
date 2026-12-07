@@ -349,6 +349,32 @@
         "costPerLead": "리드당 비용",
         "responseRate": "답장함",
         "responseRateHint": "{total}명 중 {replied}명"
+      },
+      "sections": {
+        "performance": {
+          "eyebrow": "성과 개요",
+          "title": "한눈에 보기",
+          "hint": "이전 기간과 비교"
+        },
+        "conversations": {
+          "eyebrow": "대화",
+          "title": "받은편지함 활동"
+        },
+        "pipeline": {
+          "eyebrow": "파이프라인",
+          "title": "리드, 거래 및 캠페인"
+        },
+        "workspace": {
+          "eyebrow": "워크스페이스",
+          "title": "활동 및 바로가기"
+        }
+      },
+      "quickActions": {
+        "title": "빠른 작업",
+        "contact": "연락처 추가",
+        "broadcast": "새 브로드캐스트",
+        "automation": "새 자동화",
+        "deal": "새 거래"
       }
     }
   },
@@ -3771,7 +3797,10 @@
     "profile": {
       "menu": "내 계정",
       "workspace": "워크스페이스"
-    }
+    },
+    "collapse": "접기",
+    "collapseSidebar": "사이드바 접기",
+    "expandSidebar": "사이드바 펼치기"
   },
   "Ads": {
     "subtitle": "Meta 광고의 지출, 잠재 고객, 잠재 고객당 비용을 확인하세요.",
@@ -4158,6 +4187,12 @@
       "all": "전체 리드",
       "meta": "Meta에서",
       "manual": "직접 추가"
+    },
+    "stats": {
+      "total": "전체 리드",
+      "last7": "최근 7일 신규",
+      "stillNew": "아직 신규 상태",
+      "replied": "WhatsApp 답장 (7일)"
     }
   },
   "WhatsAppSendErrors": {

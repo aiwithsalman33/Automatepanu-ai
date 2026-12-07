@@ -92,3 +92,13 @@ Manual spot check after any font or type-scale change:
 1. `/dev/ui-kit`: headings, buttons, chips, stat tiles and the command palette keep their heights, and numbers in tiles and tables line up.
 2. The sidebar at 1440 px in each locale (`NEXT_PUBLIC_APP_LOCALE`): no label ends in "…".
 3. DevTools → Network → Font: only Inter and JetBrains Mono files load.
+
+## 9. Collapsible sidebar
+
+The sidebar collapses to icons from the "Collapse" button at its foot. The choice is stored in `localStorage` under `rail-collapsed`, and the root boot script sets `data-rail="collapsed"` on `<html>` before first paint, so the page never jumps.
+
+Check after changing the shell:
+1. Collapse at 1440 px: only icons show, each has a tooltip, the Inbox unread badge sits on the icon, and page content moves left to fill the space.
+2. Reload: the sidebar stays collapsed with no flash of the wide version.
+3. A screen reader still reads every section name and the group labels while collapsed.
+4. Below `lg` the sidebar is hidden and the bottom tab bar is unchanged.

@@ -9,6 +9,7 @@ import {
   Radio,
   Zap,
   Inbox,
+  Activity,
 } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { ActivityItem, ActivityKind } from '@/lib/dashboard/types'
@@ -42,7 +43,10 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-card">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold text-foreground">{t('title')}</h2>
+        <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+          <Activity className="size-4 text-primary" aria-hidden />
+          {t('title')}
+        </h2>
         <Link
           href="/inbox"
           className="text-sm font-medium text-primary hover:underline"

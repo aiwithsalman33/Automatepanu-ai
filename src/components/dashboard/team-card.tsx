@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Bot } from 'lucide-react'
+import { Bot, Users } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -39,7 +39,10 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
   return (
     <Card className="h-full rounded-2xl">
       <CardHeader>
-        <CardTitle className="font-semibold">{t('title')}</CardTitle>
+        <CardTitle className="flex items-center gap-2 font-semibold">
+          <Users className="size-4 text-primary" aria-hidden />
+          {t('title')}
+        </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
           <Link href="/settings?tab=members" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>

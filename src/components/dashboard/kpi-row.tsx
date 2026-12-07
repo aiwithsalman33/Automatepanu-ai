@@ -4,7 +4,8 @@ import { useFormatter, useTranslations } from 'next-intl'
 
 import { formatCurrency } from '@/lib/currency'
 import { compare, seriesValues, type DashboardOverview } from '@/lib/dashboard/overview'
-import { KpiTile, KpiTileSkeleton, TargetBar } from './kpi-tile'
+import { CheckCircle2, MessageSquarePlus, Timer, Trophy } from 'lucide-react'
+import { KpiPanel, KpiTile, KpiTileSkeleton, TargetBar } from './kpi-tile'
 import { Sparkline } from '@/components/ui/sparkline'
 import { useFormatDuration } from './use-format-duration'
 
@@ -26,11 +27,11 @@ export function KpiRow({
 
   if (!data) {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <KpiPanel busy>
         {Array.from({ length: 4 }).map((_, i) => (
           <KpiTileSkeleton key={i} />
         ))}
-      </div>
+      </KpiPanel>
     )
   }
 
@@ -38,9 +39,11 @@ export function KpiRow({
   const comparisonLabel = t(`vsPrevious.${data.days}`)
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <KpiPanel>
       <KpiTile
         title={t('newConversations')}
+        icon={MessageSquarePlus}
+        tone="indigo"
         info={t('newConversationsInfo')}
         value={format.number(kpis.newConversations)}
         change={compare(kpis.newConversations, kpis.newConversationsPrevious)}
@@ -49,6 +52,8 @@ export function KpiRow({
       />
       <KpiTile
         title={t('medianReply')}
+        icon={Timer}
+        tone="sky"
         info={t('medianReplyInfo')}
         value={replies.medianHuman == null ? t('none') : formatDuration(replies.medianHuman)}
         change={compare(replies.medianHuman, replies.medianHumanPrevious, true)}
@@ -57,6 +62,8 @@ export function KpiRow({
       />
       <KpiTile
         title={t('resolved')}
+        icon={CheckCircle2}
+        tone="emerald"
         info={t('resolvedInfo')}
         value={format.number(kpis.resolved)}
         change={compare(kpis.resolved, kpis.resolvedPrevious)}
@@ -65,6 +72,8 @@ export function KpiRow({
       />
       <KpiTile
         title={t('dealsWon')}
+        icon={Trophy}
+        tone="amber"
         info={t('dealsWonInfo')}
         value={format.number(kpis.dealsWon)}
         unit={formatCurrency(kpis.dealsWonValue, currency)}
@@ -72,6 +81,6 @@ export function KpiRow({
         comparisonLabel={comparisonLabel}
         footer={<Sparkline values={seriesValues(volume.series, 'dealsWon')} />}
       />
-    </div>
+    </KpiPanel>
   )
 }

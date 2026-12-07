@@ -349,6 +349,32 @@
         "costPerLead": "Custo por lead",
         "responseRate": "Responderam",
         "responseRateHint": "{replied} de {total}"
+      },
+      "sections": {
+        "performance": {
+          "eyebrow": "Visão geral de desempenho",
+          "title": "Em resumo",
+          "hint": "Comparado com o período anterior"
+        },
+        "conversations": {
+          "eyebrow": "Conversas",
+          "title": "Atividade da caixa de entrada"
+        },
+        "pipeline": {
+          "eyebrow": "Funil",
+          "title": "Leads, negócios e campanhas"
+        },
+        "workspace": {
+          "eyebrow": "Espaço de trabalho",
+          "title": "Atividade e atalhos"
+        }
+      },
+      "quickActions": {
+        "title": "Ações rápidas",
+        "contact": "Adicionar contato",
+        "broadcast": "Nova transmissão",
+        "automation": "Nova automação",
+        "deal": "Novo negócio"
       }
     }
   },
@@ -3771,7 +3797,10 @@
     "profile": {
       "menu": "Sua conta",
       "workspace": "Espaço de trabalho"
-    }
+    },
+    "collapse": "Recolher",
+    "collapseSidebar": "Recolher a barra lateral",
+    "expandSidebar": "Expandir a barra lateral"
   },
   "Ads": {
     "subtitle": "Investimento, leads e custo por lead dos seus anúncios da Meta.",
@@ -4158,6 +4187,12 @@
       "all": "Todos os leads",
       "meta": "Da Meta",
       "manual": "Adicionados manualmente"
+    },
+    "stats": {
+      "total": "Total de leads",
+      "last7": "Novos nos últimos 7 dias",
+      "stillNew": "Ainda marcados como Novo",
+      "replied": "Responderam no WhatsApp (7 dias)"
     }
   },
   "WhatsAppSendErrors": {

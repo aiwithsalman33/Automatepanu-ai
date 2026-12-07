@@ -30,14 +30,14 @@ export function EmptyState({
         "flex flex-col items-center justify-center text-center",
         compact
           ? "gap-2 px-4 py-8"
-          : "min-h-48 gap-3 rounded-xl border border-dashed border-border px-6 py-10",
+          : "min-h-48 gap-3 rounded-xl border border-dashed border-border bg-card/60 px-6 py-10",
         className
       )}
     >
       <div
         className={cn(
-          "flex items-center justify-center rounded-lg border border-border bg-background text-muted-foreground",
-          compact ? "size-9" : "size-10"
+          "flex items-center justify-center rounded-xl bg-primary-soft text-primary ring-1 ring-primary-soft-2 ring-inset",
+          compact ? "size-9" : "size-12"
         )}
       >
         <Icon className={compact ? "size-4" : "size-5"} aria-hidden />
