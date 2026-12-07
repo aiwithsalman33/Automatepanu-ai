@@ -5,6 +5,7 @@ import { getT } from '@/lib/i18n/translate'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { metaErrorResponse } from '@/lib/meta/route-helpers'
 import { LEAD_COLUMNS, type LeadRow } from '@/lib/meta/leads-query'
+import { listContactTags } from '@/lib/meta/lead-tags'
 
 const t = getT('Api.leads')
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -13,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  * GET /api/leads/:id — everything the lead drawer shows: the lead, its
  * form's questions (to label raw answers), the linked contact and its
  * conversation (for "Open chat"), the auto-message (for the timeline) and
- * the first pipeline (for "Create deal"). Admins also see the capture event.
+ * the first pipeline (for "Create deal"), and the contact's tags. Admins also see the capture event.
  * RLS client: another workspace's lead is a plain 404.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -34,7 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!lead) return NextResponse.json({ error: t('notFound') }, { status: 404 })
     const row = lead as unknown as LeadRow & { field_data: unknown; auto_message_id: string | null }
 
-    const [form, contact, conversation, event, autoMessage, pipeline] = await Promise.all([
+    const [form, contact, conversation, event, autoMessage, pipeline, tags] = await Promise.all([
       row.form_id
         ? db.from('meta_lead_forms').select('form_id, name, questions').eq('account_id', accountId).eq('form_id', row.form_id).maybeSingle()
         : Promise.resolve({ data: null }),
@@ -78,6 +79,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             .order('created_at')
             .limit(1)
         : Promise.resolve({ data: [] }),
+      // Tags belong to contacts: a lead's tags are its contact's.
+      row.contact_id ? listContactTags(db, accountId, row.contact_id).catch(() => []) : Promise.resolve([]),
     ])
     const am = autoMessage.data as { id: string; status: string; created_at: string } | null
     const pl = ((pipeline.data ?? []) as {
@@ -91,6 +94,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         lead: row,
         form: form.data ?? null,
         contact: contact.data ?? null,
+        tags,
         conversationId: ((conversation.data ?? []) as { id: string }[])[0]?.id ?? null,
         event: event.data ?? null,
         autoMessage: am ? { id: am.id, status: am.status, sentAt: am.created_at } : null,

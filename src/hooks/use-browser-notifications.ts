@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/data/client";
 import { changeFeed } from "@/lib/data/realtime";
+import { notificationHref } from "@/lib/notifications/display";
 import type { Message, Notification as AppNotification } from "@/types";
 import {
   DEFAULT_NOTIFICATION_LABELS,
@@ -60,8 +61,11 @@ export function useBrowserNotifications(): void {
   const labelsRef = useRef<NotificationLabels>(DEFAULT_NOTIFICATION_LABELS);
   // New Meta lead (from the lead_received in-app notification).
   const leadLabelRef = useRef<(form: string | null) => string>(() => "New Meta lead");
+  // A lead assigned to the signed-in user (lead_assigned).
+  const assignedLabelRef = useRef<string>("Lead assigned to you");
   useEffect(() => {
     leadLabelRef.current = (form) => (form ? t("leadFrom", { form }) : t("lead"));
+    assignedLabelRef.current = t("leadAssigned");
     labelsRef.current = {
       fallbackTitle: t("fallbackTitle"),
       image: t("image"),
@@ -145,6 +149,30 @@ export function useBrowserNotifications(): void {
       )
       .subscribe();
 
+    // Leads assigned to the signed-in user: one lead opens it, a batch
+    // opens their leads.
+    const showAssigned = (n: AppNotification) => {
+      if (document.visibilityState === "visible") return;
+      const seenKey = `lead-assigned:${n.id}`;
+      if (seenRef.current.has(seenKey)) return;
+      seenRef.current.set(seenKey, Date.now());
+      const href = notificationHref(n) ?? "/leads?assigned=me";
+      try {
+        const shown = new window.Notification(assignedLabelRef.current, {
+          body: n.title,
+          tag: seenKey,
+          icon: "/icon",
+        });
+        shown.onclick = () => {
+          window.focus();
+          router.push(href);
+          shown.close();
+        };
+      } catch (err) {
+        console.error("[useBrowserNotifications] failed to show assignment:", err);
+      }
+    };
+
     // New Meta lead. RLS limits notification rows to the signed-in user,
     // so this only fires for leads they were notified about.
     const leadChannel = changeFeed("browser-notifications-leads")
@@ -153,6 +181,10 @@ export function useBrowserNotifications(): void {
         (payload) => {
           if (getNotificationPermission() !== "granted") return;
           const n = payload.new as AppNotification;
+          if (n.type === "lead_assigned") {
+            showAssigned(n);
+            return;
+          }
           if (n.type !== "lead_received" || !n.lead_id) return;
           if (document.visibilityState === "visible" && window.location.pathname === "/leads") return;
           const seenKey = `lead:${n.id}`;

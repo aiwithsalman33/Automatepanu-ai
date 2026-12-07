@@ -2270,7 +2270,8 @@
         "location": "📍 Ubicación",
         "template": "📋 Plantilla",
         "lead": "Nuevo lead de Meta",
-        "leadFrom": "Nuevo lead de {form}"
+        "leadFrom": "Nuevo lead de {form}",
+        "leadAssigned": "Lead asignado a ti"
       }
     },
     "apiKeys": {
@@ -2647,7 +2648,8 @@
     "groupEarlier": "Anteriores",
     "allCaughtUp": "Estás al día",
     "loadFailed": "No se pudieron cargar las notificaciones",
-    "leadReceived": "Nuevo lead: {name}"
+    "leadReceived": "Nuevo lead: {name}",
+    "leadAssigned": "Lead asignado a ti: {name}"
   },
   "Agents": {
     "title": "Agentes de IA",
@@ -3301,7 +3303,11 @@
       "invalidEmail": "Ese correo no parece correcto.",
       "invalidPhone": "Ese teléfono no parece correcto. Incluye el código de país, p. ej. +91 98765 43210.",
       "unknownTag": "Una de las etiquetas no existe en este espacio de trabajo.",
-      "createTagNeedsAdmin": "Solo los administradores y propietarios pueden crear etiquetas nuevas. Elige una etiqueta existente."
+      "createTagNeedsAdmin": "Solo los administradores y propietarios pueden crear etiquetas nuevas. Elige una etiqueta existente.",
+      "unnamedLead": "Lead sin nombre",
+      "assignedManyTitle": "{count, plural, one {Se te asignó # lead} other {Se te asignaron # leads}}",
+      "assignedBy": "Asignado por {name}",
+      "tagsNeedContact": "Este lead no está vinculado a un contacto, así que no puede tener etiquetas. Las etiquetas se guardan en los contactos."
     }
   },
   "Marketing": {
@@ -3903,7 +3909,10 @@
       "page": "Página",
       "allPages": "Todas las páginas",
       "autoMessage": "Mensaje automático",
-      "allAutoMessages": "Cualquier mensaje automático"
+      "allAutoMessages": "Cualquier mensaje automático",
+      "assignee": "Asignado a",
+      "anyAssignee": "Cualquier responsable",
+      "assignedToMe": "Asignados a mí"
     },
     "lastChecked": "Revisado con Meta {time}",
     "syncError": "No se pudieron leer los leads de {page}: {reason}",
@@ -3925,7 +3934,8 @@
       "tagged": "{count, plural, one {Etiqueta agregada a # contacto.} other {Etiqueta agregada a # contactos.}}",
       "tagFailed": "No se pudo agregar la etiqueta.",
       "noContacts": "Ninguno de los leads seleccionados tiene un contacto de WhatsApp.",
-      "sendTemplate": "Enviar plantilla"
+      "sendTemplate": "Enviar plantilla",
+      "tagSearch": "Buscar etiquetas"
     },
     "table": {
       "lead": "Lead",
@@ -4008,7 +4018,14 @@
       "noPipeline": "Primero crea un embudo para agregar negocios.",
       "dealTitle": "Lead: {name}",
       "delete": "Eliminar lead",
-      "origin": "Origen"
+      "origin": "Origen",
+      "tags": "Etiquetas",
+      "noTags": "Aún no tiene etiquetas.",
+      "addTag": "Añadir etiqueta",
+      "tagsNeedContact": "Las etiquetas se guardan en los contactos. Este lead no está vinculado a un contacto, así que no se puede etiquetar.",
+      "tagAdded": "Etiqueta añadida",
+      "tagRemoved": "Etiqueta quitada",
+      "tagFailed": "No se pudieron actualizar las etiquetas."
     },
     "autoMessage": {
       "title": "Mensaje automático de WhatsApp",

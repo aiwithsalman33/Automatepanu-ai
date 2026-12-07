@@ -2270,7 +2270,8 @@
         "location": "📍 위치",
         "template": "📋 템플릿",
         "lead": "새 Meta 리드",
-        "leadFrom": "{form}에서 새 리드"
+        "leadFrom": "{form}에서 새 리드",
+        "leadAssigned": "회원님에게 리드가 배정되었습니다"
       }
     },
     "apiKeys": {
@@ -2647,7 +2648,8 @@
     "groupEarlier": "이전",
     "allCaughtUp": "모두 확인했습니다",
     "loadFailed": "알림을 불러오지 못했습니다",
-    "leadReceived": "새 리드: {name}"
+    "leadReceived": "새 리드: {name}",
+    "leadAssigned": "회원님에게 배정된 리드: {name}"
   },
   "Agents": {
     "title": "AI 에이전트",
@@ -3301,7 +3303,11 @@
       "invalidEmail": "이메일 주소가 올바르지 않은 것 같습니다.",
       "invalidPhone": "전화번호가 올바르지 않은 것 같습니다. 국가 번호를 포함하세요(예: +91 98765 43210).",
       "unknownTag": "태그 중 하나가 이 워크스페이스에 없습니다.",
-      "createTagNeedsAdmin": "새 태그는 관리자와 소유자만 만들 수 있습니다. 기존 태그를 선택하세요."
+      "createTagNeedsAdmin": "새 태그는 관리자와 소유자만 만들 수 있습니다. 기존 태그를 선택하세요.",
+      "unnamedLead": "이름 없는 리드",
+      "assignedManyTitle": "리드 {count}개가 회원님에게 배정되었습니다",
+      "assignedBy": "{name}님이 배정함",
+      "tagsNeedContact": "이 리드는 연락처에 연결되어 있지 않아 태그를 달 수 없습니다. 태그는 연락처에 저장됩니다."
     }
   },
   "Marketing": {
@@ -3903,7 +3909,10 @@
       "page": "페이지",
       "allPages": "모든 페이지",
       "autoMessage": "자동 메시지",
-      "allAutoMessages": "모든 자동 메시지"
+      "allAutoMessages": "모든 자동 메시지",
+      "assignee": "담당자",
+      "anyAssignee": "모든 담당자",
+      "assignedToMe": "나에게 배정됨"
     },
     "lastChecked": "Meta 확인 {time}",
     "syncError": "{page}에서 리드를 읽지 못했습니다: {reason}",
@@ -3925,7 +3934,8 @@
       "tagged": "연락처 {count}명에게 태그를 추가했습니다.",
       "tagFailed": "태그를 추가하지 못했습니다.",
       "noContacts": "선택한 리드 중 WhatsApp 연락처가 있는 리드가 없습니다.",
-      "sendTemplate": "템플릿 보내기"
+      "sendTemplate": "템플릿 보내기",
+      "tagSearch": "태그 검색"
     },
     "table": {
       "lead": "리드",
@@ -4008,7 +4018,14 @@
       "noPipeline": "거래를 추가하려면 먼저 파이프라인을 만드세요.",
       "dealTitle": "리드: {name}",
       "delete": "리드 삭제",
-      "origin": "출처"
+      "origin": "출처",
+      "tags": "태그",
+      "noTags": "아직 태그가 없습니다.",
+      "addTag": "태그 추가",
+      "tagsNeedContact": "태그는 연락처에 저장됩니다. 이 리드는 연락처에 연결되어 있지 않아 태그를 달 수 없습니다.",
+      "tagAdded": "태그를 추가했습니다",
+      "tagRemoved": "태그를 삭제했습니다",
+      "tagFailed": "태그를 업데이트하지 못했습니다."
     },
     "autoMessage": {
       "title": "WhatsApp 자동 메시지",

@@ -12,9 +12,9 @@ import { createClient } from "@/lib/data/client";
 import { changeFeed } from "@/lib/data/realtime";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
-import { notificationHref } from "@/lib/notifications/display";
+import { notificationHref, notificationText } from "@/lib/notifications/display";
 import type { Notification } from "@/types";
-import { Bell, CheckCheck, Loader2, Magnet, UserPlus } from "lucide-react";
+import { Bell, CheckCheck, Loader2, Magnet, UserCheck, UserPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,7 @@ import { useTranslations } from "next-intl";
 const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   conversation_assigned: UserPlus,
   lead_received: Magnet,
+  lead_assigned: UserCheck,
 };
 
 export default function NotificationsPage() {
@@ -252,7 +253,7 @@ export default function NotificationsPage() {
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2">
                             <span className={cn("truncate text-sm", isUnread ? "font-semibold text-foreground" : "font-medium text-foreground")}>
-                              {n.type === "lead_received" ? t("leadReceived", { name: n.title }) : n.title}
+                              {notificationText(n, t)}
                             </span>
                             {isUnread ? (
                               <>

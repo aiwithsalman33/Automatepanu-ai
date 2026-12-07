@@ -201,7 +201,7 @@ export interface Conversation {
 // Notifications (migration 027)
 // ============================================================
 
-export type NotificationType = 'conversation_assigned' | 'lead_received';
+export type NotificationType = 'conversation_assigned' | 'lead_received' | 'lead_assigned';
 
 export interface Notification {
   id: string;
@@ -211,7 +211,7 @@ export interface Notification {
   type: NotificationType;
   conversation_id?: string;
   contact_id?: string;
-  /** lead_received: the captured Meta lead. */
+  /** lead_received: the captured Meta lead. lead_assigned: the lead, when only one was assigned. */
   lead_id?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;

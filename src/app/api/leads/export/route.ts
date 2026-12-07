@@ -52,7 +52,7 @@ export async function GET(request: Request) {
     // The export walks every page itself: an incoming cursor or limit is ignored.
     params.delete('cursor')
     params.delete('limit')
-    const query = parseLeadsQuery(params)
+    const query = parseLeadsQuery(params, { userId })
     if (!query) return NextResponse.json({ error: t('invalidQuery') }, { status: 400 })
     const tz = validTz(params.get('tz'))
 

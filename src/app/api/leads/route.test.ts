@@ -140,7 +140,7 @@ describe('PATCH /api/leads', () => {
 describe('PATCH /api/leads with addTagId', () => {
   it("tags the selected leads' contacts with one of the workspace's tags", async () => {
     const res = await patch({ ids: [L1, L2, LB], addTagId: TAG_A })
-    expect(await res.json()).toEqual({ updated: 0, tagged: 1 })
+    expect(await res.json()).toEqual({ updated: 0, tagged: 1, tagId: TAG_A })
     expect(fake.tables.contact_tags).toEqual([expect.objectContaining({ contact_id: C1, tag_id: TAG_A })])
   })
 
@@ -152,7 +152,7 @@ describe('PATCH /api/leads with addTagId', () => {
 
   it('can change status and tag in one call', async () => {
     const res = await patch({ ids: [L1], status: 'qualified', addTagId: TAG_A })
-    expect(await res.json()).toEqual({ updated: 1, tagged: 1 })
+    expect(await res.json()).toEqual({ updated: 1, tagged: 1, tagId: TAG_A })
   })
 })
 
@@ -324,5 +324,112 @@ describe('GET /api/leads campaigns', () => {
       { campaignId: '2385001', name: 'Kitchen' },
       { campaignId: '2385009', name: 'Paused offer' },
     ])
+  })
+})
+
+describe('PATCH /api/leads with newTag', () => {
+  it('lets only admins and owners create a tag from the bulk bar', async () => {
+    expect((await patch({ ids: [L1], newTag: 'VIP' })).status).toBe(403)
+    expect(fake.tables.tags.map((t) => t.name)).not.toContain('VIP')
+    expect(fake.tables.contact_tags).toEqual([])
+  })
+
+  it('creates the tag for an admin, or reuses one with the same name, and tags the contacts', async () => {
+    h.role = 'admin'
+    try {
+      const res = await patch({ ids: [L1, LB], newTag: '  VIP ' })
+      expect(res.status).toBe(200)
+      const vip = fake.tables.tags.filter((t) => t.name === 'VIP')
+      expect(vip).toEqual([expect.objectContaining({ account_id: 'A' })])
+      expect(await res.json()).toEqual({ updated: 0, tagged: 1, tagId: vip[0].id })
+      expect(fake.tables.contact_tags).toEqual([expect.objectContaining({ contact_id: C1, tag_id: vip[0].id })])
+
+      const again = await (await patch({ ids: [L1], newTag: 'HOT' })).json()
+      expect(again.tagId).toBe(TAG_A)
+      expect(fake.tables.tags).toHaveLength(3)
+    } finally {
+      h.role = 'agent'
+    }
+  })
+
+  it('validates the new tag name', async () => {
+    h.role = 'admin'
+    try {
+      for (const newTag of ['', '   ', 'x'.repeat(51), 42]) {
+        expect((await patch({ ids: [L1], newTag })).status).toBe(400)
+      }
+      expect((await patch({ ids: [L1], newTag: 'VIP', addTagId: TAG_A })).status).toBe(400)
+      expect(fake.tables.tags).toHaveLength(2)
+    } finally {
+      h.role = 'agent'
+    }
+  })
+})
+
+describe('PATCH /api/leads assignment notifications', () => {
+  const ME = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const as = (userId: string) =>
+    h.requireRole.mockImplementationOnce(async () => ({ db: fake.db, accountId: 'A', userId, role: 'agent' }))
+  const notes = () => fake.tables.notifications ?? []
+  const leadRow = (id: string) => fake.tables.meta_leads.find((l) => l.id === id)!
+
+  beforeEach(() => {
+    fake.tables.account_members.push({ account_id: 'A', user_id: ME, full_name: 'Maya', account_role: 'admin' })
+  })
+
+  it('tells the new assignee about one lead, with a link to it', async () => {
+    as(ME)
+    expect((await patch({ ids: [L1], assignedTo: AGENT })).status).toBe(200)
+    expect(notes()).toEqual([
+      expect.objectContaining({
+        account_id: 'A',
+        user_id: AGENT,
+        actor_user_id: ME,
+        type: 'lead_assigned',
+        lead_id: L1,
+        title: 'Priya',
+        body: 'Assigned by Maya',
+      }),
+    ])
+  })
+
+  it('counts only leads that changed hands in this workspace, and sends one notification for a batch', async () => {
+    leadRow(L2).assigned_to = AGENT
+    as(ME)
+    await patch({ ids: [L1, L2, LB], assignedTo: AGENT })
+    // L2 was already theirs and LB is another workspace's: only L1 changed.
+    expect(notes()).toEqual([expect.objectContaining({ lead_id: L1, title: 'Priya' })])
+
+    fake.tables.notifications = []
+    leadRow(L1).assigned_to = null
+    leadRow(L2).assigned_to = null
+    as(ME)
+    await patch({ ids: [L1, L2], assignedTo: AGENT })
+    expect(notes()).toEqual([
+      expect.objectContaining({ user_id: AGENT, type: 'lead_assigned', lead_id: null, title: '2 leads were assigned to you' }),
+    ])
+  })
+
+  it('stays quiet when you assign to yourself, unassign, or the lead was already theirs', async () => {
+    as(AGENT)
+    await patch({ ids: [L1], assignedTo: AGENT })
+    as(ME)
+    await patch({ ids: [L1], assignedTo: null })
+    leadRow(L2).assigned_to = AGENT
+    as(ME)
+    await patch({ ids: [L2], assignedTo: AGENT })
+    expect(notes()).toEqual([])
+  })
+})
+
+describe('GET /api/leads assignee filter', () => {
+  it('filters by me, unassigned or a member', async () => {
+    fake.tables.meta_leads.find((l) => l.id === L1)!.assigned_to = AGENT
+    const ids = async (qs: string) => (await (await get(qs)).json()).leads.map((l: { id: string }) => l.id)
+    h.getCurrentAccount.mockImplementationOnce(async () => ({ db: fake.db, accountId: 'A', userId: AGENT, role: 'agent' }))
+    expect(await ids('assigned=me')).toEqual([L1])
+    expect(await ids('assigned=none')).toEqual([L2])
+    expect(await ids(`assigned=${AGENT}`)).toEqual([L1])
+    expect((await get('assigned=bob')).status).toBe(400)
   })
 })
