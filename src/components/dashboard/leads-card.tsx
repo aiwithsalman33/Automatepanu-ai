@@ -1,5 +1,6 @@
 'use client'
 
+import { Target } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
@@ -58,7 +59,10 @@ export function LeadsCard() {
   return (
     <Card className="h-full rounded-2xl">
       <CardHeader>
-        <CardTitle className="font-semibold">{t('title')}</CardTitle>
+        <CardTitle className="flex items-center gap-2 font-semibold">
+          <Target className="size-4 text-primary" aria-hidden />
+          {t('title')}
+        </CardTitle>
         <CardAction>
           <Link href="/leads" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
             {t('viewAll')}

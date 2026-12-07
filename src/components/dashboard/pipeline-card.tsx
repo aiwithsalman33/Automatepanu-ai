@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { AlertTriangle, GitBranch } from 'lucide-react'
+import { AlertTriangle, GitBranch, Kanban } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -44,7 +44,10 @@ export function PipelineCard({
   return (
     <Card className="h-full rounded-2xl">
       <CardHeader>
-        <CardTitle className="font-semibold">{t('title')}</CardTitle>
+        <CardTitle className="flex items-center gap-2 font-semibold">
+          <Kanban className="size-4 text-primary" aria-hidden />
+          {t('title')}
+        </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
           {pipelines.length > 1 ? (

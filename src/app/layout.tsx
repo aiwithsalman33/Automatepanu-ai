@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { MK_THEME_KEY } from "@/lib/marketing-theme";
+import { RAIL_KEY } from "@/lib/rail-state";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { brand } from "@/config/brand";
@@ -101,6 +102,8 @@ const THEME_BOOT_SCRIPT = `
 
     // Marketing site theme (dark unless the visitor picked light).
     if (localStorage.getItem(${JSON.stringify(MK_THEME_KEY)}) === "light") d.dataset.mkTheme = "light";
+    // Desktop sidebar collapsed to icons.
+    if (localStorage.getItem(${JSON.stringify(RAIL_KEY)}) === "1") d.dataset.rail = "collapsed";
   } catch (_e) {
     d.dataset.theme = ${JSON.stringify(DEFAULT_THEME)};
     d.dataset.mode = ${JSON.stringify(DEFAULT_MODE)};

@@ -349,6 +349,32 @@
         "costPerLead": "Cost per lead",
         "responseRate": "Replied",
         "responseRateHint": "{replied} of {total}"
+      },
+      "sections": {
+        "performance": {
+          "eyebrow": "Performance overview",
+          "title": "At a glance",
+          "hint": "Compared with the previous period"
+        },
+        "conversations": {
+          "eyebrow": "Conversations",
+          "title": "Inbox activity"
+        },
+        "pipeline": {
+          "eyebrow": "Pipeline",
+          "title": "Leads, deals and campaigns"
+        },
+        "workspace": {
+          "eyebrow": "Workspace",
+          "title": "Activity and shortcuts"
+        }
+      },
+      "quickActions": {
+        "title": "Quick actions",
+        "contact": "Add a contact",
+        "broadcast": "New broadcast",
+        "automation": "New automation",
+        "deal": "New deal"
       }
     }
   },
@@ -3771,7 +3797,10 @@
     "profile": {
       "menu": "Your account",
       "workspace": "Workspace"
-    }
+    },
+    "collapse": "Collapse",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "Ads": {
     "subtitle": "Spend, leads and cost per lead from your Meta ads.",
@@ -4158,6 +4187,12 @@
       "all": "All leads",
       "meta": "From Meta",
       "manual": "Added by hand"
+    },
+    "stats": {
+      "total": "Total leads",
+      "last7": "New in the last 7 days",
+      "stillNew": "Still marked New",
+      "replied": "Replied on WhatsApp (7 days)"
     }
   },
   "WhatsAppSendErrors": {

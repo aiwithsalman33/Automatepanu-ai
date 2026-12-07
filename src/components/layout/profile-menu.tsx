@@ -59,16 +59,16 @@ export function ProfileMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={tShell("profile.menu")}
-        className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent"
+        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted data-popup-open:bg-muted in-data-[rail=collapsed]:justify-center in-data-[rail=collapsed]:px-0"
       >
         <PersonAvatar name={name} src={profile?.avatar_url} size="sm" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-foreground">{name}</span>
+        <span className="min-w-0 flex-1 in-data-[rail=collapsed]:sr-only">
+          <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
           {account?.name ? <span className="block truncate text-xs text-muted-foreground">{account.name}</span> : null}
         </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground in-data-[rail=collapsed]:hidden" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" sideOffset={6} className="w-(--anchor-width) min-w-56">
+      <DropdownMenuContent side="top" align="start" sideOffset={6} className="w-(--anchor-width) min-w-60">
         <div className="flex items-center gap-3 px-2 py-2">
           <PersonAvatar name={name} src={profile?.avatar_url} size="md" />
           <div className="min-w-0 flex-1">

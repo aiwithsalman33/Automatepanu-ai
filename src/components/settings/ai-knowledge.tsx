@@ -10,10 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
+import { SectionCardHeader } from '@/components/ui/section-card-header';
 import { useTranslations } from 'next-intl';
 
 interface DocSummary {
@@ -178,16 +176,14 @@ export function AiKnowledgeCard({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <BookOpen className="h-4 w-4 text-primary" /> {t('title')}
-        </CardTitle>
-        <CardDescription>
-          {t('description', {
-            searchType: hasEmbeddingsKey ? t('semanticSearchOn') : t('keywordSearchOn')
-          })}
-        </CardDescription>
-      </CardHeader>
+      <SectionCardHeader
+        icon={BookOpen}
+        tone="emerald"
+        title={t('title')}
+        description={t('description', {
+          searchType: hasEmbeddingsKey ? t('semanticSearchOn') : t('keywordSearchOn'),
+        })}
+      />
       <CardContent className="space-y-4">
         {loading ? (
           <div className="flex items-center py-4 text-sm text-muted-foreground">

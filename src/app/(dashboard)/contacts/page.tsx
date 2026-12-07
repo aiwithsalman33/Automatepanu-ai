@@ -466,7 +466,7 @@ export default function ContactsPage() {
       </Tabs>
 
       {/* Search + tag filter */}
-      <div className="space-y-2">
+      <div className="space-y-2 rounded-xl bg-card p-3 shadow-card ring-1 ring-border">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative w-full max-w-sm">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

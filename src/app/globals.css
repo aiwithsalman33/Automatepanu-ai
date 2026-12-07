@@ -311,7 +311,8 @@ html[data-theme="violet"],
   --background: #ffffff;
   --foreground: #18181b;
   --card: #ffffff;
-  --card-2: #fafafa;
+  /* Page ground behind the white cards and sidebar. */
+  --card-2: #f6f7f9;
   --card-foreground: #18181b;
   --popover: #ffffff;
   --popover-foreground: #18181b;
@@ -340,11 +341,11 @@ html[data-theme="violet"],
   --chart-4: #c7d2fe;
   --chart-5: #e0e7ff;
 
-  --sidebar: #fafafa;
+  --sidebar: #ffffff;
   --sidebar-foreground: #18181b;
   --sidebar-primary: #4f46e5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ededef;
+  --sidebar-accent: #f4f4f5;
   --sidebar-accent-foreground: #18181b;
   --sidebar-border: #e4e4e7;
   --sidebar-ring: #4f46e5;
@@ -372,6 +373,11 @@ html[data-theme="violet"],
   --rail-w: 15rem;
   --topbar-h: 56px;
   --tabbar-h: 64px;
+}
+
+/* Desktop sidebar collapsed to icons (data-rail, see src/lib/rail-state.ts). */
+:root[data-surface="app"][data-rail="collapsed"] {
+  --rail-w: 4.5rem;
 }
 
 @media (pointer: coarse) {

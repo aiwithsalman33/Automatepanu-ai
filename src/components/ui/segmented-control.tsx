@@ -46,7 +46,7 @@ export function SegmentedControl<T extends string>({
       onValueChange={(v) => onValueChange(v as T)}
       className={cn(
         "inline-flex w-fit items-center",
-        chips ? "gap-1" : "gap-0.5 rounded-lg bg-muted p-0.5",
+        chips ? "gap-2" : "gap-0.5 rounded-lg bg-muted p-0.5",
         className
       )}
       {...aria}
@@ -59,7 +59,7 @@ export function SegmentedControl<T extends string>({
           className={cn(
             "inline-flex items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
             chips
-              ? "border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground data-checked:border-border data-checked:bg-background data-checked:text-foreground data-checked:shadow-xs"
+              ? "border border-border bg-card text-foreground/80 hover:bg-muted hover:text-foreground data-checked:border-primary/40 data-checked:bg-primary-soft data-checked:text-primary-soft-foreground"
               : "text-muted-foreground hover:text-foreground data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm",
             size === "sm"
               ? "h-(--control-h-sm) min-h-7"

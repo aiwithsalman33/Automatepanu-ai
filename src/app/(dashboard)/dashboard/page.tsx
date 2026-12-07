@@ -30,6 +30,8 @@ import { PipelineCard } from '@/components/dashboard/pipeline-card'
 import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
 import { SetupBar, SetupChecklist } from '@/components/dashboard/setup-checklist'
 import { TeamCard } from '@/components/dashboard/team-card'
+import { QuickActionsCard } from '@/components/dashboard/quick-actions-card'
+import { SectionHeading } from '@/components/ui/section-heading'
 
 const POLL_MS = 60_000
 const REALTIME_DEBOUNCE_MS = 2_000
@@ -132,10 +134,11 @@ function DashboardPageInner() {
     )
   }
 
-  // Header, setup bar, the attention strip (only when something needs
-  // acting on), four KPI tiles, then volume beside the reply queue,
-  // leads / pipeline / campaigns in one row, and activity (with the
-  // team table once there is more than one member).
+  // Header, setup bar and the attention strip (only when something
+  // needs acting on), then three labelled sections: performance (the KPI
+  // panel), conversations (volume beside the reply queue), pipeline
+  // (leads, deals, campaigns) and workspace (activity beside quick
+  // actions and, once there is a teammate, the team table).
   return (
     <div className="space-y-5">
       <OverviewHeader
@@ -153,25 +156,58 @@ function DashboardPageInner() {
         <>
           {data ? <SetupBar setup={data.setup} /> : null}
           <AttentionRow data={data} now={now} />
-          <KpiRow data={data} currency={defaultCurrency} />
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <MessageVolumeCard data={data} />
-            <ReplyQueueCard data={data} now={now} />
-          </div>
+          <section aria-labelledby="home-performance" className="pt-2">
+            <SectionHeading
+              id="home-performance"
+              eyebrow={t('sections.performance.eyebrow')}
+              title={t('sections.performance.title')}
+              hint={t('sections.performance.hint')}
+            />
+            <KpiRow data={data} currency={defaultCurrency} />
+          </section>
 
-          {/* Leads hides itself for workspaces without Meta leads; the
-              remaining cards then share the row. */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
-            <LeadsCard />
-            <PipelineCard data={data} currency={defaultCurrency} />
-            <CampaignsCard data={data} compact />
-          </div>
+          <section aria-labelledby="home-conversations" className="pt-2">
+            <SectionHeading
+              id="home-conversations"
+              eyebrow={t('sections.conversations.eyebrow')}
+              title={t('sections.conversations.title')}
+            />
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <MessageVolumeCard data={data} />
+              <ReplyQueueCard data={data} now={now} />
+            </div>
+          </section>
 
-          <div className={showTeam ? 'grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : undefined}>
-            <ActivityFeed items={activity} loading={activityLoading} />
-            {showTeam ? <TeamCard data={data} now={now} /> : null}
-          </div>
+          <section aria-labelledby="home-pipeline" className="pt-2">
+            <SectionHeading
+              id="home-pipeline"
+              eyebrow={t('sections.pipeline.eyebrow')}
+              title={t('sections.pipeline.title')}
+            />
+            {/* Leads hides itself for workspaces without Meta leads; the
+                remaining cards then share the row. */}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
+              <LeadsCard />
+              <PipelineCard data={data} currency={defaultCurrency} />
+              <CampaignsCard data={data} compact />
+            </div>
+          </section>
+
+          <section aria-labelledby="home-workspace" className="pt-2">
+            <SectionHeading
+              id="home-workspace"
+              eyebrow={t('sections.workspace.eyebrow')}
+              title={t('sections.workspace.title')}
+            />
+            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <ActivityFeed items={activity} loading={activityLoading} />
+              <div className="flex min-w-0 flex-col gap-5 *:data-[slot=card]:h-auto">
+                <QuickActionsCard />
+                {showTeam ? <TeamCard data={data} now={now} /> : null}
+              </div>
+            </div>
+          </section>
         </>
       )}
     </div>

@@ -2,13 +2,14 @@
 
 import { useTranslations } from 'next-intl'
 
-import { KpiTile, KpiTileSkeleton } from '@/components/dashboard/kpi-tile'
+import { Eye, Gauge, Wallet, MousePointerClick, Target, Users } from 'lucide-react'
+import { KpiPanel, KpiTile, KpiTileSkeleton } from '@/components/dashboard/kpi-tile'
 import { Sparkline } from '@/components/ui/sparkline'
 import { compare } from '@/lib/dashboard/overview'
 import { derive, type AdsReport } from '@/lib/meta/ads-report'
 import { useAdsFormat } from './use-ads-format'
 
-const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6'
+const COLUMNS = 'sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6'
 
 /**
  * Headline numbers for the period, each against the same number of days
@@ -21,11 +22,11 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
 
   if (!report) {
     return (
-      <div className={GRID}>
+      <KpiPanel columns={COLUMNS}>
         {Array.from({ length: 6 }).map((_, i) => (
           <KpiTileSkeleton key={i} />
         ))}
-      </div>
+      </KpiPanel>
     )
   }
 
@@ -43,9 +44,11 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
   const money = currency ? f.money(cur.spend) : '—'
 
   return (
-    <div className={GRID}>
+    <KpiPanel columns={COLUMNS}>
       <KpiTile
         title={t('spend')}
+        icon={Wallet}
+        tone="indigo"
         info={t('spendInfo')}
         value={money}
         change={currency ? c(cur.spend, prev.spend) : compare(null, null)}
@@ -54,6 +57,8 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
       />
       <KpiTile
         title={t('leads')}
+        icon={Users}
+        tone="violet"
         info={t('leadsInfo')}
         value={f.count(cur.leads)}
         change={c(cur.leads, prev.leads)}
@@ -62,6 +67,8 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
       />
       <KpiTile
         title={t('cpl')}
+        icon={Target}
+        tone="sky"
         info={t('cplInfo')}
         value={f.unitMoney(d.cpl)}
         change={currency ? c(d.cpl, dp.cpl, true) : compare(null, null)}
@@ -70,6 +77,8 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
       />
       <KpiTile
         title={t('ctr')}
+        icon={Gauge}
+        tone="emerald"
         info={t('ctrInfo')}
         value={f.percent(d.ctr)}
         change={c(d.ctr, dp.ctr)}
@@ -82,6 +91,8 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
       />
       <KpiTile
         title={t('clicks')}
+        icon={MousePointerClick}
+        tone="amber"
         info={t('clicksInfo')}
         value={f.count(cur.clicks)}
         change={c(cur.clicks, prev.clicks)}
@@ -90,6 +101,8 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
       />
       <KpiTile
         title={t('impressions')}
+        icon={Eye}
+        tone="slate"
         info={t('impressionsInfo')}
         value={f.compact(cur.impressions)}
         change={c(cur.impressions, prev.impressions)}
@@ -100,6 +113,6 @@ export function AdsKpis({ report, currency, days }: { report: AdsReport | null; 
           </p>
         }
       />
-    </div>
+    </KpiPanel>
   )
 }
