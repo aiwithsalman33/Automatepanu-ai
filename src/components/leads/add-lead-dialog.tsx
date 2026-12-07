@@ -28,6 +28,7 @@ export function AddLeadDialog({
   members,
   tags,
   canCreateTags,
+  autoAssign = false,
   onAdded,
 }: {
   open: boolean
@@ -35,6 +36,8 @@ export function AddLeadDialog({
   members: { userId: string; name: string | null }[]
   tags: PickerTag[]
   canCreateTags: boolean
+  /** Settings → Auto-assign is on for leads: leaving this empty picks the next teammate. */
+  autoAssign?: boolean
   onAdded: (leadId: string) => void
 }) {
   const t = useTranslations('Leads.add')
@@ -136,11 +139,11 @@ export function AddLeadDialog({
               <Select value={assignedTo ?? UNASSIGNED} onValueChange={(v) => setAssignedTo(!v || v === UNASSIGNED ? null : v)}>
                 <SelectTrigger aria-label={t('assign')}>
                   <SelectValue>
-                    {assignedTo ? (members.find((m) => m.userId === assignedTo)?.name ?? '—') : t('unassigned')}
+                    {assignedTo ? (members.find((m) => m.userId === assignedTo)?.name ?? '—') : autoAssign ? t('autoAssign') : t('unassigned')}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={UNASSIGNED}>{t('unassigned')}</SelectItem>
+                  <SelectItem value={UNASSIGNED}>{autoAssign ? t('autoAssign') : t('unassigned')}</SelectItem>
                   {members.map((m) => (
                     <SelectItem key={m.userId} value={m.userId}>
                       {m.name ?? m.userId}

@@ -765,6 +765,29 @@ export const TABLES: TableSpec[] = [
       status: 'sent',
     }),
   },
+  // Auto-assign (0018). Members read the rotation; only the service role
+  // writes it (admins save it through /api/settings/assignment, scoped by
+  // account_id). The rule row is seeded first: member rows reference it.
+  {
+    table: 'assignment_rules',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({ account_id: ctx.accountId, scope: 'leads' }),
+  },
+  {
+    table: 'assignment_rule_members',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({ account_id: ctx.accountId, scope: 'leads', user_id: ctx.ownerId, weight: 1 }),
+  },
   {
     table: 'notifications',
     pk: 'id',

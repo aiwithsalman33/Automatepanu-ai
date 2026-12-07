@@ -39,6 +39,8 @@ import {
   LayoutTemplate,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useCan } from '@/hooks/use-can';
+import { AssigneeSelect, useAssignableMembers } from './assignee-select';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
@@ -57,6 +59,9 @@ export function ContactDetailView({
   onUpdated,
 }: ContactDetailViewProps) {
   const t = useTranslations('Contacts.detailView');
+  const canAssign = useCan('send-messages');
+  const members = useAssignableMembers();
+  const [savingOwner, setSavingOwner] = useState(false);
   const db = createClient();
   const { accountId, defaultCurrency } = useAuth();
 
@@ -234,6 +239,21 @@ export function ContactDetailView({
       onUpdated();
     }
     setSavingDetails(false);
+  }
+
+  /** Who this contact belongs to (null = nobody). The database only accepts a teammate. */
+  async function changeOwner(userId: string | null) {
+    if (!contactId || !contact) return;
+    setSavingOwner(true);
+    const { error } = await db.from('contacts').update({ assigned_to: userId }).eq('id', contactId);
+    setSavingOwner(false);
+    if (error) {
+      toast.error(t('toastAssignFailed'));
+      return;
+    }
+    setContact({ ...contact, assigned_to: userId });
+    toast.success(t('toastAssigned'));
+    onUpdated();
   }
 
   async function toggleTag(tagId: string) {
@@ -442,7 +462,16 @@ export function ContactDetailView({
                   </div>
                 </div>
               </div>
-              <div className="mt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <AssigneeSelect
+                  value={contact.assigned_to ?? null}
+                  onChange={(v) => void changeOwner(v)}
+                  members={members}
+                  label={t('assignedTo')}
+                  unassignedLabel={t('unassigned')}
+                  disabled={!canAssign || savingOwner}
+                  className="h-8 w-auto min-w-40"
+                />
                 <Button
                   size="sm"
                   onClick={() => setTemplatePickerOpen(true)}

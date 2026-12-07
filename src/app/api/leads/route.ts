@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     if (!query) return NextResponse.json({ error: t('invalidQuery') }, { status: 400 })
     const tz = validTz(params.get('tz'))
 
-    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes, metaCampaignsRes, allCountRes, manualCountRes] = await Promise.all([
+    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes, metaCampaignsRes, allCountRes, manualCountRes, autoAssignRes] = await Promise.all([
       applyLeadFilters(db.from('meta_leads').select(LEAD_COLUMNS), accountId, query, tz).limit(query.limit + 1),
       db.from('meta_lead_forms').select('form_id, name, page_id').eq('account_id', accountId).order('name'),
       db
@@ -73,6 +73,8 @@ export async function GET(request: Request) {
       // Tab counts (All · From Meta · Added by hand), for the whole workspace.
       db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId),
       db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId).eq('source', 'manual'),
+      // Settings → Auto-assign: new leads go to the next teammate in turn.
+      db.from('assignment_rules').select('enabled').eq('account_id', accountId).eq('scope', 'leads').maybeSingle(),
     ])
     if (leadsRes.error) throw new Error(leadsRes.error.message)
 
@@ -118,6 +120,7 @@ export async function GET(request: Request) {
         canEdit: hasMinRole(role, 'agent'),
         canCreateTags: hasMinRole(role, 'admin'),
         canManage: canEditSettings(role),
+        autoAssign: Boolean((autoAssignRes.data as { enabled?: boolean } | null)?.enabled),
       },
       { headers: { 'Cache-Control': 'private, no-store' } },
     )

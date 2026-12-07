@@ -60,6 +60,8 @@ export interface LeadsResponse {
   canEdit: boolean
   canManage: boolean
   canCreateTags: boolean
+  /** Settings → Auto-assign is on for leads. */
+  autoAssign?: boolean
 }
 
 /** All leads · From Meta · Added by hand (the ?source filter). */
@@ -326,6 +328,7 @@ export function LeadsView() {
       members={data?.members ?? []}
       tags={data?.tags ?? []}
       canCreateTags={data?.canCreateTags ?? false}
+      autoAssign={data?.autoAssign ?? false}
       onAdded={(id) => {
         void load()
         setParams({ lead: id })

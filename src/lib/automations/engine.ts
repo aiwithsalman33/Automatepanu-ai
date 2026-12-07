@@ -19,6 +19,7 @@ import type {
   AssignConversationStepConfig,
 } from '@/types'
 import { adminDb } from './admin-client'
+import { pickAssignee } from '@/lib/assignment/rules'
 import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
 import { MAX_TAG_CHAIN_DEPTH, getTagChainDepth } from '@/lib/contacts/tag-chain'
 import { engineSendText, engineSendTemplate, engineSendInteractive } from './meta-send'
@@ -42,6 +43,7 @@ import {
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
+const tLeads = getT('Api.leads')
 
 // ------------------------------------------------------------
 // Public API
@@ -831,6 +833,53 @@ async function parkForReply(step: AutomationStep, args: ExecuteArgs): Promise<vo
   if (error) throw new Error(tErr('parkForReplyFailed', { message: error.message }))
 }
 
+/**
+ * Who an assign step picks. "specific": that teammate, if they're still an
+ * owner, admin or agent of this workspace. "round_robin": the next turn in
+ * the workspace's rotation (Settings → Auto-assign): the leads rotation
+ * when the run is for a lead, otherwise the contacts rotation.
+ */
+async function resolveAssignee(
+  db: ReturnType<typeof adminDb>,
+  args: ExecuteArgs,
+  cfg: AssignConversationStepConfig,
+): Promise<string | null> {
+  const accountId = args.automation.account_id
+  if (cfg.mode === 'round_robin') return pickAssignee(db, accountId, args.context.lead_id ? 'leads' : 'contacts')
+  if (!cfg.agent_id) return null
+  const { data } = await db
+    .from('account_members')
+    .select('user_id')
+    .eq('account_id', accountId)
+    .eq('user_id', cfg.agent_id)
+    .neq('account_role', 'viewer')
+    .maybeSingle()
+  return data ? cfg.agent_id : null
+}
+
+/** Give a lead a new owner and tell them, unless it's already theirs. */
+async function assignLead(db: ReturnType<typeof adminDb>, accountId: string, leadId: string, agentId: string) {
+  const { data: lead, error } = await db
+    .from('meta_leads')
+    .select('id, assigned_to, full_name, phone, email, contact_id')
+    .eq('account_id', accountId)
+    .eq('id', leadId)
+    .maybeSingle<{ id: string; assigned_to: string | null; full_name: string | null; phone: string | null; email: string | null; contact_id: string | null }>()
+  if (error) throw new Error(error.message)
+  if (!lead || lead.assigned_to === agentId) return
+  const updated = await db.from('meta_leads').update({ assigned_to: agentId }).eq('account_id', accountId).eq('id', leadId)
+  if (updated.error) throw new Error(updated.error.message)
+  const { error: notifyError } = await db.from('notifications').insert({
+    account_id: accountId,
+    user_id: agentId,
+    type: 'lead_assigned',
+    lead_id: lead.id,
+    contact_id: lead.contact_id,
+    title: (lead.full_name ?? lead.phone ?? lead.email ?? tLeads('unnamedLead')).slice(0, 200),
+  })
+  if (notifyError) console.warn('[automations] lead assignment notification failed:', notifyError.message)
+}
+
 async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string> {
   const db = adminDb()
 
@@ -979,18 +1028,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
     case 'assign_conversation': {
       const cfg = step.step_config as AssignConversationStepConfig
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'assign_conversation' }))
-      let agentId = cfg.agent_id
-      if (cfg.mode === 'round_robin') {
-        // Pick any member of the account. The existing implementation
-        // only ever returned the automation's author; preserving that
-        // shape until a real round-robin algorithm replaces it.
-        const { data: profiles } = await db
-          .from('profiles')
-          .select('user_id')
-          .eq('account_id', args.automation.account_id)
-          .limit(1)
-        agentId = profiles?.[0]?.user_id
-      }
+      const agentId = await resolveAssignee(db, args, cfg)
       if (!agentId) return 'no agent resolved'
       await db
         .from('conversations')
@@ -998,6 +1036,26 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         .eq('account_id', args.automation.account_id)
         .eq('contact_id', args.contactId)
       return `assigned to ${agentId}`
+    }
+
+    case 'assign_owner': {
+      // The record's owner: the contact, and the lead when the run is for one.
+      const cfg = step.step_config as AssignConversationStepConfig
+      const accountId = args.automation.account_id
+      const leadId = args.context.lead_id ?? null
+      if (!args.contactId && !leadId) throw new Error(tErr('needsContact', { step: 'assign_owner' }))
+      const agentId = await resolveAssignee(db, args, cfg)
+      if (!agentId) return 'no agent resolved'
+      if (args.contactId) {
+        const { error } = await db
+          .from('contacts')
+          .update({ assigned_to: agentId })
+          .eq('account_id', accountId)
+          .eq('id', args.contactId)
+        if (error) throw new Error(error.message)
+      }
+      if (leadId) await assignLead(db, accountId, leadId, agentId)
+      return `owner set to ${agentId}`
     }
 
     case 'update_contact_field': {

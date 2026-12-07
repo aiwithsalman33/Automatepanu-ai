@@ -21,6 +21,7 @@ import {
   Tag,
   TagIcon,
   UserCheck,
+  UserCog,
   PencilLine,
   Briefcase,
   Hourglass,
@@ -129,6 +130,7 @@ const STEP_META: Record<AutomationStepType, StepMeta> = {
   add_tag: { label: "add_tag", icon: Tag, border: "border-l-primary" },
   remove_tag: { label: "remove_tag", icon: TagIcon, border: "border-l-primary" },
   assign_conversation: { label: "assign_conversation", icon: UserCheck, border: "border-l-primary" },
+  assign_owner: { label: "assign_owner", icon: UserCog, border: "border-l-primary" },
   update_contact_field: { label: "update_contact_field", icon: PencilLine, border: "border-l-primary" },
   create_deal: { label: "create_deal", icon: Briefcase, border: "border-l-primary" },
   wait: { label: "wait", icon: Hourglass, border: "border-l-border" },
@@ -145,6 +147,7 @@ const ADDABLE_STEPS: AutomationStepType[] = [
   "add_tag",
   "remove_tag",
   "assign_conversation",
+  "assign_owner",
   "update_contact_field",
   "create_deal",
   "wait",
@@ -209,6 +212,7 @@ function blankConfig(type: AutomationStepType): Record<string, unknown> {
     case "remove_tag":
       return { tag_id: "" }
     case "assign_conversation":
+    case "assign_owner":
       return { mode: "round_robin" }
     case "update_contact_field":
       return { field: "name", value: "" }
@@ -1500,6 +1504,7 @@ function StepEditor({
         </FieldBlock>
       )
     case "assign_conversation":
+    case "assign_owner":
       return (
         <>
           <FieldBlock label={t("config.modeLabel")}>
@@ -1512,6 +1517,9 @@ function StepEditor({
               <option value="specific">{t("config.modes.specific")}</option>
             </select>
           </FieldBlock>
+          {cfg.mode !== "specific" && (
+            <p className="text-xs text-muted-foreground">{t("config.roundRobinHint")}</p>
+          )}
           {cfg.mode === "specific" && (
             <FieldBlock label={t("config.agentLabel")}>
               <AgentSelect

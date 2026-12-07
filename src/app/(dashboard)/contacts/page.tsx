@@ -62,6 +62,8 @@ import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
 import { CustomFieldsManager } from '@/components/contacts/custom-fields-manager';
+import { AssigneeSelect, useAssignableMembers } from '@/components/contacts/assignee-select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { useTranslations } from 'next-intl';
@@ -103,6 +105,10 @@ export default function ContactsPage() {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [kind, setKind] = useState<ContactKind>('all');
   const [kindCounts, setKindCounts] = useState<KindCounts | null>(null);
+  // Owner filter: '' = anyone, 'me', 'none' (unassigned) or a member's user id.
+  const [assigned, setAssigned] = useState('');
+  const members = useAssignableMembers();
+  const [assigning, setAssigning] = useState(false);
 
   // Modals
   const [formOpen, setFormOpen] = useState(false);
@@ -150,6 +156,7 @@ export default function ContactsPage() {
     const { data, error } = await db.rpc('contact_kind_counts', {
       p_tag_ids: selectedTagIds.length > 0 ? selectedTagIds : null,
       p_search: contactSearchPattern(search.trim()),
+      p_assigned: assigned || null,
     });
     if (seq !== countsSeq.current) return;
     const row = (Array.isArray(data) ? data[0] : data) as
@@ -166,7 +173,7 @@ export default function ContactsPage() {
             leads: Number(row.lead_count),
           }
     );
-  }, [db, search, selectedTagIds]);
+  }, [db, search, selectedTagIds, assigned]);
 
   const fetchContacts = useCallback(async () => {
     const seq = ++fetchSeq.current;
@@ -189,6 +196,7 @@ export default function ContactsPage() {
       p_search: contactSearchPattern(term),
       p_limit: PAGE_SIZE,
       p_offset: from,
+      p_assigned: assigned || null,
     });
     if (seq !== fetchSeq.current) return; // superseded by a newer fetch
     if (error) {
@@ -240,7 +248,7 @@ export default function ContactsPage() {
 
     setContacts(enriched);
     setLoading(false);
-  }, [db, page, search, selectedTagIds, kind, tagsMap, t, fetchCounts]);
+  }, [db, page, search, selectedTagIds, kind, assigned, tagsMap, t, fetchCounts]);
 
   // Load-once-on-mount-ish data fetches. Each setter inside runs
   // inside an async promise completion (data-client await), not
@@ -356,7 +364,23 @@ export default function ContactsPage() {
   const allTags = Object.values(tagsMap).sort((a, b) =>
     a.name.localeCompare(b.name)
   );
-  const hasActiveFilters = search.trim().length > 0 || selectedTagIds.length > 0;
+  const hasActiveFilters = search.trim().length > 0 || selectedTagIds.length > 0 || assigned !== '';
+  const memberName = new Map(members.map((m) => [m.userId, m.name]));
+
+  /** Give the selected contacts to a teammate (or nobody). */
+  async function handleBulkAssign(userId: string | null) {
+    const ids = [...selected];
+    if (ids.length === 0) return;
+    setAssigning(true);
+    const { error } = await db.from('contacts').update({ assigned_to: userId }).in('id', ids);
+    setAssigning(false);
+    if (error) {
+      toast.error(t('toastAssignFailed'));
+      return;
+    }
+    toast.success(t('toastAssigned', { count: ids.length }));
+    fetchContacts();
+  }
 
   function toggleTagFilter(tagId: string) {
     setSelectedTagIds((prev) =>
@@ -458,6 +482,36 @@ export default function ContactsPage() {
               className="pl-8 bg-card border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>
+
+          <Select
+            value={assigned || 'all'}
+            onValueChange={(v) => {
+              setAssigned(!v || v === 'all' ? '' : String(v));
+              setPage(0);
+            }}
+          >
+            <SelectTrigger className="w-full shrink-0 sm:w-44" aria-label={t('filterAssignee')}>
+              <SelectValue>
+                {assigned === 'me'
+                  ? t('assignedToMe')
+                  : assigned === 'none'
+                    ? t('unassigned')
+                    : assigned
+                      ? (memberName.get(assigned) ?? '—')
+                      : t('anyAssignee')}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('anyAssignee')}</SelectItem>
+              <SelectItem value="me">{t('assignedToMe')}</SelectItem>
+              <SelectItem value="none">{t('unassigned')}</SelectItem>
+              {members.map((m) => (
+                <SelectItem key={m.userId} value={m.userId}>
+                  {m.name ?? m.userId}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           <Popover>
             <PopoverTrigger
@@ -563,7 +617,19 @@ export default function ContactsPage() {
           <p className="text-sm text-foreground">
             {t('selectedCount', { count: selected.size })}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {canEdit && (
+              <AssigneeSelect
+                value={null}
+                onChange={(v) => void handleBulkAssign(v)}
+                members={members}
+                label={t('assignTo')}
+                unassignedLabel={t('unassigned')}
+                placeholder={t('assignTo')}
+                disabled={assigning}
+                className="h-8 w-40"
+              />
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -605,6 +671,7 @@ export default function ContactsPage() {
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.email')}</TableHead>
               <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
+              <TableHead className="text-muted-foreground hidden xl:table-cell">{t('tableColumns.assignedTo')}</TableHead>
               <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
               <TableHead className="text-muted-foreground w-12" />
             </TableRow>
@@ -612,7 +679,7 @@ export default function ContactsPage() {
           <TableBody>
             {loading ? (
               <TableRow className="border-border hover:bg-transparent">
-                <TableCell colSpan={8} className="p-0" aria-busy="true">
+                <TableCell colSpan={9} className="p-0" aria-busy="true">
                   <span className="sr-only">{t('loading')}</span>
                   {Array.from({ length: 6 }, (_, i) => (
                     <SkeletonRow key={i} className="border-b border-border last:border-0" />
@@ -621,7 +688,7 @@ export default function ContactsPage() {
               </TableRow>
             ) : contacts.length === 0 ? (
               <TableRow className="border-border">
-                <TableCell colSpan={8} className="p-0">
+                <TableCell colSpan={9} className="p-0">
                   <EmptyState
                     compact
                     icon={Users}
@@ -703,6 +770,13 @@ export default function ContactsPage() {
                         </span>
                       )}
                     </div>
+                  </TableCell>
+                  <TableCell className="hidden xl:table-cell text-sm">
+                    {contact.assigned_to ? (
+                      <span className="text-foreground">{memberName.get(contact.assigned_to) ?? '—'}</span>
+                    ) : (
+                      <span className="text-muted-foreground text-xs">{t('unassigned')}</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">
                     {new Date(contact.created_at).toLocaleDateString('en-US', {
