@@ -2708,7 +2708,8 @@
     "allCaughtUp": "Estás al día",
     "loadFailed": "No se pudieron cargar las notificaciones",
     "leadReceived": "Nuevo lead: {name}",
-    "leadAssigned": "Lead asignado a ti: {name}"
+    "leadAssigned": "Lead asignado a ti: {name}",
+    "formResponse": "Nueva respuesta: {name}"
   },
   "Agents": {
     "title": "Agentes de IA",
@@ -4803,7 +4804,9 @@
         "ref": "reel12"
       },
       "utmLink": "Enlace con UTM"
-    }
+    },
+    "answerYes": "Sí",
+    "notificationBody": "Formulario web · {form}"
   },
   "FormPublic": {
     "required": "obligatoria",
@@ -4856,5 +4859,11 @@
     "fileType": "Aquí no se acepta este tipo de archivo.",
     "honeypot": "Deja este campo vacío",
     "securityCheck": "Comprobación de seguridad"
+  },
+  "FormEmails": {
+    "subject": "Nueva respuesta a {form}: {name}",
+    "intro": "{name} acaba de responder tu formulario «{form}».",
+    "open": "Abrir la respuesta",
+    "footer": "Recibes este email porque el formulario te avisa de las respuestas nuevas. Desactívalo en los Ajustes del formulario en {app}."
   }
 }

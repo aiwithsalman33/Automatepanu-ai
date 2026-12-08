@@ -2708,7 +2708,8 @@
     "allCaughtUp": "You are all caught up",
     "loadFailed": "Could not load notifications",
     "leadReceived": "New lead: {name}",
-    "leadAssigned": "Lead assigned to you: {name}"
+    "leadAssigned": "Lead assigned to you: {name}",
+    "formResponse": "New response: {name}"
   },
   "Agents": {
     "title": "AI Agents",
@@ -4803,7 +4804,9 @@
         "ref": "reel12"
       },
       "utmLink": "Link with UTM"
-    }
+    },
+    "answerYes": "Yes",
+    "notificationBody": "Website form · {form}"
   },
   "FormPublic": {
     "required": "required",
@@ -4856,5 +4859,11 @@
     "fileType": "This type of file isn’t accepted here.",
     "honeypot": "Leave this field empty",
     "securityCheck": "Security check"
+  },
+  "FormEmails": {
+    "subject": "New response to {form}: {name}",
+    "intro": "{name} just answered your form “{form}”.",
+    "open": "Open the response",
+    "footer": "You get this email because the form notifies you of new responses. Turn it off in the form’s Settings in {app}."
   }
 }

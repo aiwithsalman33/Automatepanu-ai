@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 import { serviceDb } from '@/lib/db/server'
 import type { DbClient } from '@/lib/db/types'
 import { isSameOrigin } from '@/lib/api/same-origin'
@@ -17,6 +17,7 @@ import {
 } from '@/lib/forms/submission'
 import { turnstileKeys, verifyTurnstile } from '@/lib/forms/turnstile'
 import { isUniqueViolation } from '@/lib/forms/route-helpers'
+import { ingestFormResponse } from '@/lib/forms/ingest-response'
 
 export const runtime = 'nodejs'
 
@@ -74,7 +75,8 @@ async function earlierResponse(db: DbClient, form: PublicForm, contact: ContactA
  * Order: same-origin, rate limits, size cap, form open, captcha, answer
  * validation, files, one-per check, insert. Honeypot / too-fast hits
  * are stored as spam and get the same success reply, so a bot learns
- * nothing. Answers are never logged.
+ * nothing. Answers are never logged. The CRM side (contact, lead,
+ * notifications) runs in after() via ingestFormResponse.
  */
 export async function POST(request: Request, { params }: Ctx) {
   const { id: publicId } = await params
@@ -195,6 +197,14 @@ export async function POST(request: Request, { params }: Ctx) {
       if (error) console.error(`[forms] response ${responseId}: attaching files failed: ${error.message}`)
     }
 
+    // Into the CRM once the person has their answer; the forms cron retries failures.
+    if (!spam) {
+      const id = responseId
+      after(async () => {
+        const result = await ingestFormResponse(db, form.accountId, id)
+        if (result.status === 'failed') console.warn(`[forms] response ${id} will be retried: ${result.error}`)
+      })
+    }
     return confirmation(spam ? null : reference)
   } catch (err) {
     console.error(`[forms] submit to ${publicId} failed:`, err instanceof Error ? err.message : err)

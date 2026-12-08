@@ -70,6 +70,9 @@ export interface AutomationContext {
   ad_id?: string
   /** Set once the lead's guarded first template went out in this run. */
   lead_auto_message?: string
+  /** Website forms: the form (forms.id) and the response that caused the run. */
+  website_form_id?: string
+  form_response_id?: string
 }
 
 /** A lead run whose start is this far off waits in the queue instead. */

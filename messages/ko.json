@@ -2708,7 +2708,8 @@
     "allCaughtUp": "모두 확인했습니다",
     "loadFailed": "알림을 불러오지 못했습니다",
     "leadReceived": "새 리드: {name}",
-    "leadAssigned": "회원님에게 배정된 리드: {name}"
+    "leadAssigned": "회원님에게 배정된 리드: {name}",
+    "formResponse": "새 응답: {name}"
   },
   "Agents": {
     "title": "AI 에이전트",
@@ -4803,7 +4804,9 @@
         "ref": "reel12"
       },
       "utmLink": "UTM 링크"
-    }
+    },
+    "answerYes": "예",
+    "notificationBody": "웹사이트 양식 · {form}"
   },
   "FormPublic": {
     "required": "필수",
@@ -4856,5 +4859,11 @@
     "fileType": "이 파일 형식은 허용되지 않습니다.",
     "honeypot": "이 칸은 비워 두세요",
     "securityCheck": "보안 확인"
+  },
+  "FormEmails": {
+    "subject": "{form} 새 응답: {name}",
+    "intro": "{name}님이 방금 “{form}” 양식에 응답했습니다.",
+    "open": "응답 열기",
+    "footer": "이 양식이 새 응답을 알리도록 설정되어 있어 이 이메일을 받았습니다. {app}의 양식 설정에서 끌 수 있습니다."
   }
 }

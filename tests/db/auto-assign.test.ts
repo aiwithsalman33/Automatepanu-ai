@@ -271,3 +271,41 @@ describe('contact owners', () => {
       expect(await count('bogus')).toEqual([]);
     }));
 });
+
+describe('website-form leads (0021)', () => {
+  async function form(assignTo: string | null): Promise<string> {
+    const settings = assignTo === null ? {} : { assign_to: assignTo };
+    const { rows } = await c.query(
+      `INSERT INTO forms (account_id, public_id, title, settings) VALUES ($1, $2, 'Enquiry', $3) RETURNING id`,
+      [fx.A.accountId, `AssignTest${Math.random().toString(36).slice(2, 10)}`, JSON.stringify(settings)]
+    );
+    return rows[0].id as string;
+  }
+  const formLead = (formId: string) => insertLead({ source: 'website_form', leadgen_id: null, website_form_id: formId });
+
+  it('go through the rotation unless their form says nobody', () =>
+    scratch(async () => {
+      const { agent } = fx.A.members;
+      await setRule('leads', true, [[agent, 1]]);
+      expect((await formLead(await form(null))).assigned_to).toBe(agent.userId);
+      expect((await formLead(await form('auto'))).assigned_to).toBe(agent.userId);
+      expect((await formLead(await form('none'))).assigned_to).toBeNull();
+    }));
+
+  it("only read the setting from the lead's own workspace's form", () =>
+    scratch(async () => {
+      const { agent } = fx.A.members;
+      await setRule('leads', true, [[agent, 1]]);
+      const { rows } = await c.query(
+        `INSERT INTO forms (account_id, public_id, title, settings) VALUES ($1, 'AssignTestOtherWs01', 'Theirs', '{"assign_to":"none"}') RETURNING id`,
+        [fx.B.accountId]
+      );
+      // A form id from workspace B can't switch off A's rotation.
+      const lead = await c.query(
+        `INSERT INTO meta_leads (account_id, source, website_form_id, created_time, full_name)
+         VALUES ($1, 'website_form', $2, now(), 'Cross') RETURNING assigned_to`,
+        [fx.A.accountId, rows[0].id]
+      );
+      expect(lead.rows[0].assigned_to).toBe(agent.userId);
+    }));
+});

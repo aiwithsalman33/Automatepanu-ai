@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { Bell, CheckCheck, Magnet, UserCheck, UserPlus } from "lucide-react";
+import { Bell, CheckCheck, ClipboardList, Magnet, UserCheck, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   conversation_assigned: UserPlus,
   lead_received: Magnet,
   lead_assigned: UserCheck,
+  form_response: ClipboardList,
 };
 
 /**

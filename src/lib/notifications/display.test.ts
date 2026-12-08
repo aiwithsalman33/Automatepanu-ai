@@ -24,3 +24,12 @@ describe('notificationText', () => {
     expect(notificationText({ type: 'conversation_assigned', title: 'Chat with Ravi' }, t)).toBe('Chat with Ravi')
   })
 })
+
+describe('form responses', () => {
+  it('open the response on its form and read as a sentence', () => {
+    expect(notificationHref({ type: 'form_response', form_response_id: 'r1' })).toBe('/forms/responses/r1')
+    expect(notificationHref({ type: 'form_response' })).toBeNull()
+    const t = (key: string, v: { name: string }) => `${key}:${v.name}`
+    expect(notificationText({ type: 'form_response', title: 'Enquiry — Asha' }, t)).toBe('formResponse:Enquiry — Asha')
+  })
+})
