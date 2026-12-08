@@ -106,7 +106,10 @@ describe('POST /api/forms/:publicId/submit', () => {
     const res = await submit(good({ account_id: 'B', form_id: 'x' }))
     expect(res.status).toBe(201)
     const body = await res.json()
-    expect(body).toEqual({ ok: true, confirmation: { message: 'Thanks!', redirect_url: null, reference: expect.stringMatching(/^[A-Z0-9]{8}$/) } })
+    expect(body).toEqual({
+      ok: true,
+      confirmation: { message: 'Thanks!', redirect_url: null, reference: expect.stringMatching(/^[A-Z0-9]{8}$/), whatsapp: null },
+    })
     const [row] = fake.tables.form_responses
     expect(row).toMatchObject({
       account_id: 'A',
@@ -127,6 +130,19 @@ describe('POST /api/forms/:publicId/submit', () => {
     expect(h.ingest).not.toHaveBeenCalled()
     for (const task of h.afterTasks) await task()
     expect(h.ingest).toHaveBeenCalledWith(fake.db, 'A', row.id)
+  })
+
+  it('offers "Continue on WhatsApp" with the reference, in the form’s language', async () => {
+    fake.tables.forms[0].settings = {
+      require_captcha: false,
+      language: 'es',
+      whatsapp_cta: { enabled: true, text: '', button_label: 'Chatea', phone: '34612345678' },
+    }
+    const { confirmation } = await (await submit(good())).json()
+    expect(confirmation.whatsapp.label).toBe('Chatea')
+    const url = new URL(confirmation.whatsapp.url)
+    expect(url.origin + url.pathname).toBe('https://wa.me/34612345678')
+    expect(url.searchParams.get('text')).toBe(`¡Hola! Acabo de rellenar «Enquiry».\nReferencia: ${confirmation.reference}`)
   })
 
   it('refuses cross-origin posts, unknown and draft forms, and closed ones', async () => {

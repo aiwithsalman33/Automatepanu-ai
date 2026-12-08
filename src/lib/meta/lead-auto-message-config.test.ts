@@ -145,8 +145,21 @@ describe('renderLeadValue', () => {
       'About Kitchen on Acme',
     )
   })
+  it('form tokens: bare first_name, form.title and answers by question id (case kept)', () => {
+    const vars = { first_name: 'Asha', 'form.title': 'Course enquiry', 'answer.Q_1a': 'Python' }
+    expect(renderLeadValue('{{first_name | there}}', vars)).toBe('Asha')
+    expect(renderLeadValue('{{ FIRST_NAME }}', {})).toBe('')
+    expect(renderLeadValue('{{form.title}}: {{answer.Q_1a | a course}}', vars)).toBe('Course enquiry: Python')
+    expect(renderLeadValue('{{answer.q_1a | a course}}', vars)).toBe('a course')
+    expect(renderLeadValue('{{ANSWER.Q_1a}}', vars)).toBe('Python')
+    // Other bare names are WhatsApp's own placeholders: left alone.
+    expect(renderLeadValue('Hi {{name}}', vars)).toBe('Hi {{name}}')
+  })
   it('usesLeadTokens / firstName', () => {
     expect(usesLeadTokens('{{lead.city}}')).toBe(true)
+    expect(usesLeadTokens('{{first_name}}')).toBe(true)
+    expect(usesLeadTokens('{{answer.course}}')).toBe(true)
+    expect(usesLeadTokens('{{name}}')).toBe(false)
     expect(usesLeadTokens('{{1}}')).toBe(false)
     expect(usesLeadTokens('{{lead.city}}')).toBe(true)
     expect(firstName('  Priya   Sharma ')).toBe('Priya')

@@ -164,7 +164,8 @@ describe('ingestFormResponse', () => {
     expect(tables.contacts).toHaveLength(1)
     expect(tables.contacts[0]).toMatchObject({ name: 'Asha R', email: 'asha@example.com' })
     expect(tables.meta_leads[0]).toMatchObject({ contact_id: 'c-1', contact_created: false })
-    expect(h.runAutomations).not.toHaveBeenCalled()
+    // Not a new contact: only the form's own trigger fires.
+    expect(h.runAutomations.mock.calls.map(([i]) => i.triggerType)).toEqual(['form_submitted'])
   })
 
   it('announces: automations for a new contact, notifications, form.submitted and lead.created', async () => {
@@ -172,6 +173,12 @@ describe('ingestFormResponse', () => {
     expect(h.runAutomations).toHaveBeenCalledWith(
       expect.objectContaining({ triggerType: 'new_contact_created', context: expect.objectContaining({ website_form_id: FORM, form_response_id: 'resp-1' }) }),
     )
+    expect(h.runAutomations).toHaveBeenCalledWith({
+      accountId: 'A',
+      triggerType: 'form_submitted',
+      contactId: expect.any(String),
+      context: { website_form_id: FORM, form_response_id: 'resp-1', lead_id: tables.meta_leads[0].id },
+    })
     expect(tables.notifications.map((n) => n.user_id).sort()).toEqual([OWNER, AGENT])
     expect(tables.notifications[0]).toMatchObject({
       type: 'lead_received',

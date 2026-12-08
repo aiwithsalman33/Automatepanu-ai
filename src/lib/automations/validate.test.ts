@@ -336,6 +336,15 @@ describe("Meta lead rules", () => {
     expect(issues).toEqual([{ path: "steps[1]", message: expect.stringMatching(/approved WhatsApp template/) }]);
   });
 
+  it("form rules must start with a template too, and their settings are checked", () => {
+    const issues = validateStepsForActivation([{ step_type: "send_message", step_config: { text: "hi" } }], "form_submitted");
+    expect(issues).toEqual([{ path: "steps[0]", message: expect.stringMatching(/approved WhatsApp template/) }]);
+    expect(validateTriggerForActivation("form_submitted", { form_ids: [], require_consent: true, delay_minutes: 0, dedupe_hours: 24, business_hours: null })).toEqual([]);
+    const bad = validateTriggerForActivation("form_submitted", { form_ids: ["222"], answer_filter: { field_id: "course", value: "" } });
+    expect(bad.map((i) => i.path)).toEqual(["trigger.form_ids", "trigger.answer_filter"]);
+    expect(bad[1].message).toMatch(/Pick the answer/);
+  });
+
   it("other triggers may start with free text", () => {
     expect(validateStepsForActivation([{ step_type: "send_message", step_config: { text: "hi" } }], "new_message_received")).toEqual([]);
   });

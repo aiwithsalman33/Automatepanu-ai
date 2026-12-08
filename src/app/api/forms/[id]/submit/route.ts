@@ -7,9 +7,11 @@ import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { loadPublicAccount, loadPublicForm, type PublicForm } from '@/lib/forms/public-form'
 import { hashIp, verifyUploadToken, type UploadClaim } from '@/lib/forms/public-secrets'
 import { newReference, validateAnswers, type AnswerValue } from '@/lib/forms/schema'
+import { formPublicT } from '@/lib/forms/public-messages'
 import {
   confirmationFor,
   contactFromAnswers,
+  whatsappCtaFor,
   parseSubmitBody,
   spamReason,
   SUBMIT_MAX_BYTES,
@@ -122,8 +124,19 @@ export async function POST(request: Request, { params }: Ctx) {
     const account = await loadPublicAccount(db, form.accountId)
     const contact = contactFromAnswers(form.schema, form.settings, claimed.answers, account.countryCode)
     const spam = spamReason(body)
-    const confirmation = (reference: string | null) =>
-      NextResponse.json({ ok: true, confirmation: confirmationFor(form.settings, reference) }, { status: 201 })
+    const confirmation = async (reference: string | null) => {
+      let whatsapp = null
+      if (form.settings.whatsapp_cta.enabled) {
+        const { t } = await formPublicT(form.settings.language)
+        whatsapp = whatsappCtaFor(
+          form.settings,
+          reference,
+          t('ctaDefaultText', { form: form.title }),
+          (ref) => t('ctaReferenceLine', { reference: ref }),
+        )
+      }
+      return NextResponse.json({ ok: true, confirmation: confirmationFor(form.settings, reference, whatsapp) }, { status: 201 })
+    }
 
     const row = {
       answers: claimed.answers,

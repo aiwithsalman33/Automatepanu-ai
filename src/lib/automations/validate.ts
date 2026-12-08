@@ -3,6 +3,7 @@ import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
 import { isValidTimeZone } from './time-of-day'
 import { leadTriggerIssues } from '@/lib/meta/lead-auto-message-config'
+import { formTriggerIssues } from '@/lib/forms/form-trigger-config'
 
 const t = getT('Validation.automations')
 
@@ -45,10 +46,10 @@ export function validateStepsForActivation(
     return issues
   }
   walk(steps, '', issues)
-  if (triggerType === 'meta_lead_received') {
+  if (triggerType === 'meta_lead_received' || triggerType === 'form_submitted') {
     // WhatsApp only lets a business open a conversation with an approved
-    // template: a lead hasn't written to us, so the first message a lead
-    // rule sends must be one.
+    // template: a lead (or someone who filled in a form) hasn't written to
+    // us, so the first message such a rule sends must be one.
     const first = firstSend(steps, '')
     if (first && first.step.step_type !== 'send_template') {
       issues.push({ path: first.path, message: t('leadFirstMessageTemplate') })
@@ -238,15 +239,17 @@ export function validateTriggerForActivation(
     if (!nonEmpty(cfg.tag_id)) {
       issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })
     }
-  } else if (triggerType === 'meta_lead_received') {
+  } else if (triggerType === 'meta_lead_received' || triggerType === 'form_submitted') {
     const key = {
       delayInvalid: 'leadDelayInvalid',
       dedupeInvalid: 'leadDedupeInvalid',
       businessHoursInvalid: 'leadBusinessHoursInvalid',
       businessHoursTimezone: 'leadBusinessHoursTimezone',
       filterIdInvalid: 'leadFilterIdInvalid',
+      answerFilterInvalid: 'formAnswerFilterInvalid',
     } as const
-    for (const { path, issue } of leadTriggerIssues(cfg)) {
+    const found = triggerType === 'form_submitted' ? formTriggerIssues(cfg) : leadTriggerIssues(cfg)
+    for (const { path, issue } of found) {
       issues.push({ path, message: t(key[issue]) })
     }
   } else if (triggerType === 'interactive_reply') {

@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!row) return formsError('notFound', 404)
     const form = toFormView(row as unknown as FormRow)
 
-    const issues = publishIssues(form.schema, form.settings, await formsConsentContext())
+    const issues = publishIssues(form.schema, form.settings, await formsConsentContext(db, accountId, id))
     if (issues.length) return formsError('notReady', 422, { issues })
 
     const now = new Date().toISOString()

@@ -172,8 +172,13 @@ vi.mock("./meta-send", () => ({
 vi.mock("@/lib/meta/lead-auto-message", () => ({
   sendLeadTemplate: vi.fn(async () => "template sent to the lead"),
   leadVarsForRun: vi.fn(async () => null),
+  runTemplateVars: vi.fn(async () => null),
   markLeadQueued: vi.fn(async () => undefined),
   leadHasReplied: vi.fn(async () => false),
+}));
+
+vi.mock("@/lib/forms/form-automation", () => ({
+  responseAnswersForTrigger: vi.fn(async () => ({ course: "py", topics: ["ai", "web"] })),
 }));
 
 import {
@@ -188,6 +193,7 @@ import {
 } from "./engine";
 import { engineSendInteractive, engineSendText } from "./meta-send";
 import { markLeadQueued, sendLeadTemplate } from "@/lib/meta/lead-auto-message";
+import { responseAnswersForTrigger } from "@/lib/forms/form-automation";
 import { RetryStepLater, StopRun } from "./run-signals";
 import type { Automation, KeywordMatchTriggerConfig } from "@/types";
 
@@ -1325,5 +1331,99 @@ describe("meta_lead_received runs", () => {
     expect(h.state.pending[0]).toMatchObject({ next_step_position: 0, parent_step_id: null, status: "pending" });
     expect(markLeadQueued).toHaveBeenCalledWith(expect.anything(), ACCOUNT, "lead-1", expect.any(Date));
     expect(h.state.logUpdates.at(-1)).toMatchObject({ status: "partial" });
+  });
+});
+
+describe("form_submitted runs", () => {
+  const FORM = "11111111-1111-4111-8111-111111111111";
+  const OTHER_FORM = "22222222-2222-4222-8222-222222222222";
+  function formAutomation(trigger_config: Record<string, unknown> = {}) {
+    return { id: "a1", account_id: ACCOUNT, user_id: "u1", trigger_type: "form_submitted", trigger_config, is_active: true };
+  }
+  const templateStep = {
+    id: "s1",
+    automation_id: "a1",
+    step_type: "send_template",
+    position: 0,
+    parent_step_id: null,
+    step_config: { template_name: "form_thanks", language: "en_US" },
+  };
+  const textStep = {
+    id: "s2",
+    automation_id: "a1",
+    step_type: "send_message",
+    position: 1,
+    parent_step_id: null,
+    step_config: { text: "follow-up" },
+  };
+  const run = (context: Record<string, unknown> = {}) =>
+    runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType: "form_submitted",
+      contactId: "c1",
+      context: { website_form_id: FORM, form_response_id: "resp-1", lead_id: "lead-1", ...context },
+    });
+
+  beforeEach(() => {
+    h.state.owned = { id: "c1" };
+    h.state.ownedConversation = { id: "conv-1" };
+    h.state.steps = [templateStep, textStep];
+  });
+
+  it("sends the first template through the guarded lead path", async () => {
+    h.state.automations = [formAutomation({ form_ids: [FORM] })];
+    await run();
+    expect(sendLeadTemplate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contactId: "c1",
+        step: templateStep.step_config,
+        context: expect.objectContaining({ lead_id: "lead-1", form_response_id: "resp-1" }),
+      }),
+    );
+    expect(engineSendText).toHaveBeenCalledTimes(1);
+  });
+
+  it("only runs for the picked forms", async () => {
+    h.state.automations = [formAutomation({ form_ids: [OTHER_FORM] })];
+    await run();
+    expect(sendLeadTemplate).not.toHaveBeenCalled();
+    expect(h.state.logInserts).toHaveLength(0);
+  });
+
+  it("filters on an answer, read once per dispatch", async () => {
+    h.state.automations = [
+      formAutomation({ answer_filter: { field_id: "course", value: "PY" } }),
+      { ...formAutomation({ answer_filter: { field_id: "course", value: "java" } }), id: "a2" },
+      { ...formAutomation({ answer_filter: { field_id: "topics", value: "web" } }), id: "a3" },
+    ];
+    await run();
+    expect(responseAnswersForTrigger).toHaveBeenCalledTimes(1);
+    expect(responseAnswersForTrigger).toHaveBeenCalledWith(expect.anything(), ACCOUNT, "resp-1");
+    expect(h.state.logInserts.map((l) => l.automation_id)).toEqual(["a1", "a3"]);
+  });
+
+  it("never messages a response without a lead: the run stops with the reason", async () => {
+    h.state.automations = [formAutomation()];
+    await run({ lead_id: undefined });
+    expect(sendLeadTemplate).not.toHaveBeenCalled();
+    expect(engineSendText).not.toHaveBeenCalled();
+    const last = h.state.logUpdates.at(-1)!;
+    expect(last.status).toBe("success");
+    expect(last.steps_executed).toEqual([expect.objectContaining({ step_id: "s1", status: "skipped" })]);
+  });
+
+  it("a rule with business hours or a delay waits in the queue", async () => {
+    h.state.automations = [formAutomation({ delay_minutes: 30 })];
+    await run();
+    expect(sendLeadTemplate).not.toHaveBeenCalled();
+    expect(h.state.pending).toHaveLength(1);
+    expect(markLeadQueued).toHaveBeenCalledWith(expect.anything(), ACCOUNT, "lead-1", expect.any(Date));
+  });
+
+  it("triggerMatches needs the form id and the answers for an answer filter", () => {
+    const a = formAutomation({ answer_filter: { field_id: "course", value: "py" } }) as unknown as Automation;
+    expect(triggerMatches(a, { website_form_id: FORM }, { course: "py" })).toBe(true);
+    expect(triggerMatches(a, { website_form_id: FORM }, null)).toBe(false);
+    expect(triggerMatches(formAutomation() as unknown as Automation, {}, null)).toBe(false);
   });
 });

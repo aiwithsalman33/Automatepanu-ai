@@ -1,8 +1,10 @@
 /**
- * The automatic WhatsApp template for a new Meta lead.
+ * The automatic WhatsApp template for a new lead: a Meta Lead Ads lead or
+ * a website-form lead (both are `meta_leads` rows).
  *
  * Called by the automation engine for the first `send_template` step of a
- * `meta_lead_received` run. Before anything goes to Meta it checks, in order:
+ * `meta_lead_received` or `form_submitted` run. Before anything goes to
+ * Meta it checks, in order:
  *
  *   1. this rule hasn't already messaged this lead (meta_lead_auto_messages,
  *      unique on lead_id + automation_id);
@@ -30,9 +32,10 @@ import { findOrCreateConversation } from '@/lib/whatsapp/resolve-conversation'
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body'
 import { buildSendComponents } from '@/lib/whatsapp/template-send-builder'
 import { extractTemplateVariables } from '@/lib/whatsapp/template-validators'
+import { formRuleActivationIssues, formVarsForRun, sendsWhatsApp } from '@/lib/forms/form-automation'
 import {
   firstName,
-  parseLeadTriggerConfig,
+  parseRunTiming,
   renderLeadValue,
   type LeadVars,
 } from './lead-auto-message-config'
@@ -59,7 +62,7 @@ export interface LeadSendInput {
   automation: { id: string; account_id: string; user_id: string; trigger_config: unknown }
   contactId: string | null
   /** The run's context; conversation_id and lead_auto_message are set on success. */
-  context: { lead_id?: string; conversation_id?: string; lead_auto_message?: string }
+  context: { lead_id?: string; form_response_id?: string; conversation_id?: string; lead_auto_message?: string }
   step: LeadTemplateStep
   now?: Date
   /** Injected in tests. */
@@ -79,7 +82,8 @@ interface LeadRow {
   adset_name: string | null
   ad_name: string | null
   whatsapp_consent: boolean | null
-  consent_responses: { responses?: unknown; received_at?: string } | null
+  /** Meta: {responses, received_at}; website form: {source, text, consented, received_at}. */
+  consent_responses: { responses?: unknown; text?: string | null; received_at?: string } | null
 }
 
 interface LedgerRow {
@@ -110,6 +114,7 @@ export async function leadTemplateVars(db: DbClient, accountId: string, lead: Le
       : Promise.resolve({ data: null }),
   ])
   return {
+    first_name: firstName(lead.full_name),
     'lead.first_name': firstName(lead.full_name),
     'lead.full_name': lead.full_name,
     'lead.phone': lead.phone,
@@ -129,6 +134,33 @@ export async function leadVarsForRun(db: DbClient, accountId: string, leadId: st
   if (!leadId) return null
   const lead = await loadLead(db, accountId, leadId)
   return lead ? leadTemplateVars(db, accountId, lead) : null
+}
+
+/** Both sets of tokens; for a key in both, the first non-empty value wins. */
+export function mergeVars(...sets: (LeadVars | null)[]): LeadVars | null {
+  const present = sets.filter((s): s is LeadVars => Boolean(s))
+  if (!present.length) return null
+  const out: LeadVars = {}
+  for (const set of present) {
+    for (const [k, v] of Object.entries(set)) if (!out[k]?.trim() && v?.trim()) out[k] = v
+  }
+  return out
+}
+
+/**
+ * Tokens for a run: the lead's (Meta or website form) and, for a form
+ * run, the form's title and answers. Null when the run has neither.
+ */
+export async function runTemplateVars(
+  db: DbClient,
+  accountId: string,
+  context: { lead_id?: string; form_response_id?: string },
+): Promise<LeadVars | null> {
+  const [lead, form] = await Promise.all([
+    leadVarsForRun(db, accountId, context.lead_id),
+    formVarsForRun(db, accountId, context.form_response_id),
+  ])
+  return mergeVars(lead, form)
 }
 
 /** Mark a lead whose run waits for its delay / business hours. */
@@ -202,7 +234,7 @@ export async function sendLeadTemplate(input: LeadSendInput): Promise<string> {
   if (!input.contactId) throw new Error(t('noContact'))
   if (!step.template_name) throw new Error(t('noTemplate'))
 
-  const cfg = parseLeadTriggerConfig(automation.trigger_config)
+  const cfg = parseRunTiming(automation.trigger_config)
   const ledger = await claim(db, accountId, input, lead)
   if (!ledger) throw new StopRun(t('alreadySent'))
 
@@ -210,6 +242,8 @@ export async function sendLeadTemplate(input: LeadSendInput): Promise<string> {
     required: cfg.requireConsent,
     whatsapp_consent: lead.whatsapp_consent,
     responses: lead.consent_responses?.responses ?? null,
+    // A website form keeps the exact consent wording the person ticked.
+    ...(lead.consent_responses?.text ? { text: lead.consent_responses.text } : {}),
     received_at: lead.consent_responses?.received_at ?? null,
     checked_at: nowIso,
   }
@@ -254,7 +288,8 @@ export async function sendLeadTemplate(input: LeadSendInput): Promise<string> {
   const { row: template } = await resolveTemplateRow(db, accountId, step.template_name, step.language)
   if (!template || template.status !== 'APPROVED') await fail(t('templateNotApproved', { name: step.template_name }))
   const tpl = template as MessageTemplate
-  const vars = await leadTemplateVars(db, accountId, lead)
+  const vars =
+    mergeVars(await leadTemplateVars(db, accountId, lead), await formVarsForRun(db, accountId, input.context.form_response_id)) ?? {}
   const keys = extractTemplateVariables(tpl.body_text ?? '')
   const body: string[] = []
   for (const key of keys) {
@@ -398,17 +433,22 @@ function templateSteps(steps: StepNode[], prefix = ''): { path: string; name: st
 
 /**
  * Guard rails for switching a lead rule on: WhatsApp must be connected and
- * every template it sends must be APPROVED. Other triggers: no checks.
+ * every template it sends must be APPROVED. A form rule gets the same
+ * checks when it sends anything, plus its forms' (formRuleActivationIssues).
+ * Other triggers: no checks.
  */
 export async function leadRuleActivationIssues(
   db: DbClient,
   accountId: string,
   triggerType: string,
   steps: StepNode[],
+  triggerConfig: unknown = {},
 ): Promise<{ path: string; message: string }[]> {
-  if (triggerType !== 'meta_lead_received') return []
+  if (triggerType !== 'meta_lead_received' && triggerType !== 'form_submitted') return []
+  if (triggerType === 'form_submitted' && !sendsWhatsApp(steps)) return []
   const tv = getT('Validation.automations')
   const issues: { path: string; message: string }[] = []
+  if (triggerType === 'form_submitted') issues.push(...(await formRuleActivationIssues(db, accountId, triggerConfig, steps)))
   const { data: config } = await db.from('whatsapp_config').select('id').eq('account_id', accountId).maybeSingle()
   if (!config) issues.push({ path: 'trigger', message: tv('leadWhatsAppNotConnected') })
   for (const s of templateSteps(Array.isArray(steps) ? steps : [])) {

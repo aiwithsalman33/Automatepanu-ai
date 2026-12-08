@@ -29,6 +29,8 @@ export interface SubmitResult {
   redirectUrl?: string | null
   /** "Continue on WhatsApp" link, when the form offers one. */
   whatsappUrl?: string | null
+  /** Its button text (null = the default). */
+  whatsappLabel?: string | null
   reference?: string | null
 }
 
@@ -237,7 +239,7 @@ export function FormRenderer(props: FormRendererProps) {
                 }}
               >
                 <MessageCircle className="size-4" aria-hidden />
-                {props.previewConfirmation?.whatsappLabel || t('continueOnWhatsApp')}
+                {done.whatsappLabel || props.previewConfirmation?.whatsappLabel || t('continueOnWhatsApp')}
               </a>
             ) : null}
             {!onSubmit ? <p className="text-xs text-muted-foreground">{t('previewNote')}</p> : null}

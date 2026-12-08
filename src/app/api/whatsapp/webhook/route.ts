@@ -33,6 +33,7 @@ import {
 } from '@/lib/whatsapp/template-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
 import { markLeadReplied } from '@/lib/meta/lead-reply'
+import { linkFormReference } from '@/lib/forms/whatsapp-link'
 
 // The `after()` callback in POST runs within this route's max duration.
 // Inbound processing can fan out to per-media Meta verification calls, so
@@ -775,6 +776,17 @@ async function processMessage(
 
   // A Meta lead writing back: mark it replied and move New → Contacted.
   await markLeadReplied(adminDb(), accountId, contactRecord.id, receivedAt)
+
+  // A message from a form's "Continue on WhatsApp" button: link the chat to the response.
+  if (contentType === 'text' && contentText) {
+    await linkFormReference(adminDb(), {
+      accountId,
+      contactId: contactRecord.id,
+      conversationId: conversation.id,
+      text: contentText,
+      at: receivedAt,
+    })
+  }
 
   // ============================================================
   // Flow runner dispatch.

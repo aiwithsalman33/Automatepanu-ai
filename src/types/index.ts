@@ -499,7 +499,11 @@ export type AutomationTriggerType =
   | 'interactive_reply'
   /** A Meta Lead Ads lead was captured (fires for every lead, new
    *  contact or not). Context carries lead_id / form_id / campaign_id. */
-  | 'meta_lead_received';
+  | 'meta_lead_received'
+  /** Someone submitted one of the workspace's website forms. Context
+   *  carries website_form_id / form_response_id, and lead_id when the
+   *  form made a lead. */
+  | 'form_submitted';
 
 export type AutomationStepType =
   | 'send_message'
