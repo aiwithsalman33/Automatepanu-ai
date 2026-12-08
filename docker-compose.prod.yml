@@ -311,9 +311,10 @@ services:
       resources:
         limits: { memory: 128m }
 
-  # Scheduler, every minute: automation waits/timeouts, flow timeouts, and
+  # Scheduler, every minute: automation waits/timeouts, flow timeouts,
   # Meta (/api/meta/cron answers at once and decides itself what is due:
-  # Ads insights every ~2h per ad account).
+  # Ads insights every ~2h per ad account) and forms (failed response
+  # ingests retried).
   cron:
     image: curlimages/curl:8.11.1
     restart: unless-stopped
@@ -322,7 +323,7 @@ services:
     command:
       - >-
         while true; do
-          for p in automations flows meta; do
+          for p in automations flows meta forms; do
             curl -fsS -o /dev/null -m 50 -H "x-cron-secret: $$AUTOMATION_CRON_SECRET" "http://app:3000/api/$$p/cron" || echo "cron: $$p failed";
           done;
           sleep 60;

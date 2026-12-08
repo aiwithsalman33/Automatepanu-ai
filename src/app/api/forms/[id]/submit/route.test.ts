@@ -1,7 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeFakeDb, type FakeDb } from '@/lib/meta/testing/fake-db'
 
-const h = vi.hoisted(() => ({ verify: vi.fn(async () => true) }))
+const h = vi.hoisted(() => ({
+  verify: vi.fn(async () => true),
+  ingest: vi.fn(async () => ({ status: 'done' })),
+  afterTasks: [] as (() => Promise<void>)[],
+}))
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (fn: () => Promise<void>) => {
+    h.afterTasks.push(fn)
+  },
+}))
+vi.mock('@/lib/forms/ingest-response', () => ({ ingestFormResponse: h.ingest }))
 vi.mock('@/lib/db/server', () => ({ serviceDb: () => fake.db }))
 vi.mock('@/lib/forms/turnstile', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/forms/turnstile')>()),
@@ -55,6 +66,8 @@ beforeEach(() => {
   delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   __resetRateLimitForTests()
   h.verify.mockReset().mockResolvedValue(true)
+  h.ingest.mockClear()
+  h.afterTasks.length = 0
   fake = makeFakeDb({
     forms: [formRow()],
     accounts: [{ id: 'A', name: 'Acme', lead_phone_country_code: '91' }],
@@ -109,6 +122,11 @@ describe('POST /api/forms/:publicId/submit', () => {
     })
     expect(row.ip_hash).toMatch(/^[a-f0-9]{64}$/)
     expect(row.schema_snapshot).toEqual(SCHEMA)
+
+    // The CRM step runs after the reply.
+    expect(h.ingest).not.toHaveBeenCalled()
+    for (const task of h.afterTasks) await task()
+    expect(h.ingest).toHaveBeenCalledWith(fake.db, 'A', row.id)
   })
 
   it('refuses cross-origin posts, unknown and draft forms, and closed ones', async () => {
@@ -141,6 +159,7 @@ describe('POST /api/forms/:publicId/submit', () => {
       ['spam', 'honeypot'],
       ['spam', 'too_fast'],
     ])
+    expect(h.afterTasks).toHaveLength(0) // spam never reaches the CRM
   })
 
   describe('captcha', () => {

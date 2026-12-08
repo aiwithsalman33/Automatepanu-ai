@@ -50,6 +50,7 @@ Suites that need PostgREST or Mailpit skip themselves when the
 | `bootstrap.test.ts`        | First-start accounts (`PLATFORM_ADMIN_*`, `SEED_USER_*`).                                                     |
 | `admin.test.ts`            | Admin panel: every read query, disabled users blocked at sign-in, delete plan + delete order, audit log.      |
 | `forms.test.ts`            | Forms (0020): response/file account guards, the response counter, column grants, website-form leads.          |
+| `auto-assign.test.ts`      | Auto-assign (0018): the weighted rotation, lead/contact triggers; website-form leads and "assign to nobody" (0021). |
 
 Each isolation file seeds a two-tenant fixture (`fixture.ts`) inside one
 transaction and rolls everything back. The suites that drive the real

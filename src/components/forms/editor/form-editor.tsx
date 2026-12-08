@@ -52,11 +52,11 @@ function SaveIndicator({ state, error }: { state: SaveState; error: string | nul
 }
 
 /** /forms/:id/edit — Questions · Responses · Settings, like Google Forms. */
-export function FormEditor({ formId }: { formId: string }) {
+export function FormEditor({ formId, initialTab }: { formId: string; initialTab?: string | null }) {
   const t = useTranslations('Forms.editor')
   const [data, setData] = useState<FormResponse | null>(null)
   const [failed, setFailed] = useState<'notFound' | 'error' | null>(null)
-  const [tab, setTab] = useState<Tab>('questions')
+  const [tab, setTab] = useState<Tab>(initialTab === 'responses' || initialTab === 'settings' ? initialTab : 'questions')
   const [shareOpen, setShareOpen] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [issues, setIssues] = useState<PublishIssue[] | null>(null)

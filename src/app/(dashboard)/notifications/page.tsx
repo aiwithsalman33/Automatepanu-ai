@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
 import { notificationHref, notificationText } from "@/lib/notifications/display";
 import type { Notification } from "@/types";
-import { Bell, CheckCheck, Loader2, Magnet, UserCheck, UserPlus } from "lucide-react";
+import { Bell, CheckCheck, ClipboardList, Loader2, Magnet, UserCheck, UserPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   conversation_assigned: UserPlus,
   lead_received: Magnet,
   lead_assigned: UserCheck,
+  form_response: ClipboardList,
 };
 
 export default function NotificationsPage() {
