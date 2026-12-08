@@ -805,6 +805,65 @@ export const TABLES: TableSpec[] = [
       type: 'conversation_assigned',
     }),
   },
+  // Forms (0020). Admins build forms with their own client (column grants
+  // leave the counters to the trigger). Responses are inserted by the
+  // public submit route with the service role; agents may only change a
+  // response's status (mark spam), admins delete. Files are service-only.
+  {
+    table: 'forms',
+    pk: 'id',
+    read: 'member',
+    insert: 'admin',
+    update: 'admin',
+    delete: 'admin',
+    touch: 'title',
+    blindColumn: 'title',
+    tenantColumn: acct(),
+    row: (ctx, actor) => ({
+      account_id: ctx.accountId,
+      public_id: `iso${r()}`,
+      title: 'isolationmarker form',
+      created_by: actor,
+    }),
+  },
+  {
+    table: 'form_responses',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'agent',
+    delete: 'admin',
+    touch: 'status',
+    blindColumn: 'status',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      form_id: ctx.ids.forms,
+      form_version: 1,
+      schema_snapshot: JSON.stringify({ sections: [] }),
+      answers: JSON.stringify({}),
+      name: 'isolationmarker response',
+      phone: '+919800000000',
+    }),
+  },
+  {
+    table: 'form_response_files',
+    pk: 'id',
+    read: 'member',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      response_id: ctx.ids.form_responses,
+      field_id: 'upload1',
+      storage_path: `account-${ctx.accountId}/forms/${r()}.pdf`,
+      file_name: 'cv.pdf',
+      mime: 'application/pdf',
+      size_bytes: 1024,
+    }),
+  },
 ];
 
 export const SPEC_BY_TABLE = new Map(TABLES.map((t) => [t.table, t]));

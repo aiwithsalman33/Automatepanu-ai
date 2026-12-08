@@ -58,7 +58,7 @@ export interface LeadsResponse {
   }[]
   tags: { id: string; name: string; color: string | null }[]
   /** Tab counts for the whole workspace; null when they couldn't be read. */
-  counts: { all: number; meta: number; manual: number } | null
+  counts: { all: number; meta: number; manual: number; form: number } | null
   canEdit: boolean
   canManage: boolean
   canCreateTags: boolean

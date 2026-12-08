@@ -33,6 +33,7 @@ const lead = (id: string, account: string, extra: Record<string, unknown> = {}) 
   form_id: '700',
   campaign_id: '2385001',
   campaign_name: 'Kitchen',
+  source: 'webhook',
   ...extra,
 })
 
@@ -303,12 +304,19 @@ describe('GET /api/leads sources', () => {
     fake.tables.meta_leads.push(lead('44444444-aaaa-4444-8444-444444444444', 'A', { source: 'manual', leadgen_id: null, full_name: 'Walk-in' }))
     fake.tables.meta_leads.push(lead('55555555-aaaa-4555-8555-555555555555', 'B', { source: 'manual', leadgen_id: null }))
     const all = await (await get()).json()
-    expect(all.counts).toEqual({ all: 3, meta: 2, manual: 1 })
+    expect(all.counts).toEqual({ all: 3, meta: 2, manual: 1, form: 0 })
     expect(all.canCreateTags).toBe(false)
     const manual = await (await get('source=manual')).json()
     expect(manual.leads.map((l: { full_name: string }) => l.full_name)).toEqual(['Walk-in'])
     const meta = await (await get('source=meta')).json()
     expect(meta.leads.map((l: { full_name: string }) => l.full_name)).toEqual(['Priya', 'Ravi'])
+    fake.tables.meta_leads.push(lead('66666666-aaaa-4666-8666-666666666666', 'A', { source: 'website_form', leadgen_id: null, full_name: 'From site' }))
+    const withForm = await (await get()).json()
+    expect(withForm.counts).toEqual({ all: 4, meta: 2, manual: 1, form: 1 })
+    const form = await (await get('source=form')).json()
+    expect(form.leads.map((l: { full_name: string }) => l.full_name)).toEqual(['From site'])
+    // A website-form lead is not a Meta lead.
+    expect((await (await get('source=meta')).json()).leads).toHaveLength(2)
     expect((await get('source=webhook')).status).toBe(400)
   })
 })

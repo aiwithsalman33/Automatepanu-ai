@@ -46,6 +46,7 @@ describe('parseLeadsQuery', () => {
   it('reads the source filter (Meta form or added by hand)', () => {
     expect(qs('source=manual')?.source).toBe('manual')
     expect(qs('source=meta')?.source).toBe('meta')
+    expect(qs('source=form')?.source).toBe('form')
     expect(qs('source=webhook')).toBeNull()
   })
 
@@ -145,6 +146,21 @@ describe('applyLeadFilters', () => {
     expect(calls).toContainEqual(['eq', 'account_id', 'A'])
     expect(calls).toContainEqual(['eq', 'page_id', '111'])
     expect(calls).toContainEqual(['eq', 'auto_message_status', 'read'])
+  })
+
+  it('source=meta matches only Meta capture paths, not manual or website-form leads', () => {
+    const { b, calls } = recorder()
+    applyLeadFilters(b, 'A', qs('source=meta')!)
+    expect(calls).toContainEqual(['in', 'source', ['webhook', 'reconcile', 'backfill']])
+  })
+
+  it('source=form matches website-form leads, source=manual hand-added ones', () => {
+    const form = recorder()
+    applyLeadFilters(form.b, 'A', qs('source=form')!)
+    expect(form.calls).toContainEqual(['eq', 'source', 'website_form'])
+    const manual = recorder()
+    applyLeadFilters(manual.b, 'A', qs('source=manual')!)
+    expect(manual.calls).toContainEqual(['eq', 'source', 'manual'])
   })
 
   it('"none" means no auto-message was attempted', () => {
