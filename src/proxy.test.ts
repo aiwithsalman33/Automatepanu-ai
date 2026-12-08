@@ -156,6 +156,26 @@ describe('proxy — one deployment, two domains', () => {
     expect(res.headers.get('location')).toBe(`${MK}/features/inbox`);
   });
 
+  it('serves public forms on the app host with no login and no session lookup', async () => {
+    for (const path of ['/f/AbCdEfGhIjKl1234', '/f/AbCdEfGhIjKl1234?embed=1&utm_source=ig']) {
+      const res = await proxy(req(`${APP}${path}`));
+      expect(res.headers.get('location'), path).toBeNull();
+      expect(res.status).toBe(200);
+    }
+    for (const path of ['/api/forms/AbCdEfGhIjKl1234/submit', '/api/forms/AbCdEfGhIjKl1234/upload']) {
+      const res = await proxy(req(`${APP}${path}`, { method: 'POST' }));
+      expect(res.headers.get('location'), path).toBeNull();
+    }
+    expect(lookups).toBe(0);
+  });
+
+  it('sends a public form link on the marketing host to the app host', async () => {
+    const res = await proxy(req(`${MK}/f/AbCdEfGhIjKl1234?utm_source=ig`));
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe(`${APP}/f/AbCdEfGhIjKl1234?utm_source=ig`);
+    expect(lookups).toBe(0);
+  });
+
   it('app host root → /login when signed out, /auth/continue when signed in', async () => {
     let res = await proxy(req(`${APP}/`));
     expect(new URL(res.headers.get('location')!).pathname).toBe('/login');

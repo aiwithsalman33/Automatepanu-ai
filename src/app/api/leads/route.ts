@@ -15,6 +15,7 @@ import {
   isLeadStatus,
   LEAD_COLUMNS,
   parseLeadsQuery,
+  WEBSITE_FORM_SOURCE,
   type LeadRow,
 } from '@/lib/meta/leads-query'
 
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
     if (!query) return NextResponse.json({ error: t('invalidQuery') }, { status: 400 })
     const tz = validTz(params.get('tz'))
 
-    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes, metaCampaignsRes, allCountRes, manualCountRes, autoAssignRes] = await Promise.all([
+    const [leadsRes, formsRes, campaignsRes, membersRes, connRes, pagesRes, tagsRes, metaCampaignsRes, allCountRes, manualCountRes, formCountRes, autoAssignRes] = await Promise.all([
       applyLeadFilters(db.from('meta_leads').select(LEAD_COLUMNS), accountId, query, tz).limit(query.limit + 1),
       db.from('meta_lead_forms').select('form_id, name, page_id').eq('account_id', accountId).order('name'),
       db
@@ -70,9 +71,10 @@ export async function GET(request: Request) {
       db.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
       // Every campaign of the ad accounts (paused ones too), not only those with leads.
       db.from('meta_campaigns').select('campaign_id, name').eq('account_id', accountId).order('name').limit(1000),
-      // Tab counts (All · From Meta · Added by hand), for the whole workspace.
+      // Tab counts (All · From Meta · Added by hand · Website forms), for the whole workspace.
       db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId),
       db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId).eq('source', 'manual'),
+      db.from('meta_leads').select('id', { count: 'exact', head: true }).eq('account_id', accountId).eq('source', WEBSITE_FORM_SOURCE),
       // Settings → Auto-assign: new leads go to the next teammate in turn.
       db.from('assignment_rules').select('enabled').eq('account_id', accountId).eq('scope', 'leads').maybeSingle(),
     ])
@@ -116,7 +118,7 @@ export async function GET(request: Request) {
           syncError: p.leads_sync_error,
         })),
         tags: (tagsRes.data ?? []) as { id: string; name: string; color: string | null }[],
-        counts: sourceCounts(allCountRes, manualCountRes),
+        counts: sourceCounts(allCountRes, manualCountRes, formCountRes),
         canEdit: hasMinRole(role, 'agent'),
         canCreateTags: hasMinRole(role, 'admin'),
         canManage: canEditSettings(role),
@@ -129,10 +131,13 @@ export async function GET(request: Request) {
   }
 }
 
+type CountRes = { count?: number | null; error?: unknown }
+
 /** null when a count failed: the tabs then show no numbers. */
-function sourceCounts(all: { count?: number | null; error?: unknown }, manual: { count?: number | null; error?: unknown }) {
-  if (all.error || manual.error || typeof all.count !== 'number' || typeof manual.count !== 'number') return null
-  return { all: all.count, meta: all.count - manual.count, manual: manual.count }
+function sourceCounts(all: CountRes, manual: CountRes, form: CountRes) {
+  const ok = (r: CountRes): r is { count: number } => !r.error && typeof r.count === 'number'
+  if (!ok(all) || !ok(manual) || !ok(form)) return null
+  return { all: all.count, meta: all.count - manual.count - form.count, manual: manual.count, form: form.count }
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

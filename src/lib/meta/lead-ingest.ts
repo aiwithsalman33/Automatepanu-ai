@@ -22,6 +22,7 @@ import { explainMetaAdsError } from './errors'
 import { cleanMapping, mapLeadFields, parseConsent, toE164, type LeadQuestion, type MappedLead } from './lead-fields'
 import { fetchForm, fetchLead, type MetaLead, type MetaLeadForm } from './leads-graph'
 import { addTagsToContact, ensureTags } from './lead-tags'
+import { countryCodeOr } from '@/lib/leads/country'
 
 export type LeadSource = 'webhook' | 'reconcile' | 'backfill'
 // 'manual' leads are created by createManualLead, never ingested from Meta.
@@ -63,10 +64,8 @@ interface FormRow {
   field_mapping: Record<string, unknown> | null
 }
 
-const COUNTRY_CODE = /^[1-9]\d{0,3}$/
-
 /** Country code for numbers typed without one, until a workspace sets its own (91 = India). */
-export const DEFAULT_COUNTRY_CODE = '91'
+export { DEFAULT_COUNTRY_CODE } from '@/lib/leads/country'
 
 /** The workspace's own setting (Settings → Meta Ads & Leads), else DEFAULT_COUNTRY_CODE. */
 async function accountCountryCode(db: DbClient, accountId: string): Promise<string> {
@@ -75,8 +74,7 @@ async function accountCountryCode(db: DbClient, accountId: string): Promise<stri
     .select('lead_phone_country_code')
     .eq('id', accountId)
     .maybeSingle<{ lead_phone_country_code: string | null }>()
-  const v = data?.lead_phone_country_code ?? ''
-  return COUNTRY_CODE.test(v) ? v : DEFAULT_COUNTRY_CODE
+  return countryCodeOr(data?.lead_phone_country_code)
 }
 
 export async function ingestLead(input: IngestInput): Promise<IngestResult> {

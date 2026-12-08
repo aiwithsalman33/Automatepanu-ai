@@ -23,18 +23,23 @@ export function isAutoMessageFilter(v: unknown): v is AutoMessageFilter {
   return typeof v === 'string' && (AUTO_MESSAGE_FILTERS as readonly string[]).includes(v)
 }
 
-/** Where a lead came from: a Meta lead form, or added by hand on the Leads page. */
-export const LEAD_SOURCE_FILTERS = ['meta', 'manual'] as const
+/** Where a lead came from: a Meta lead form, added by hand on the Leads page, or a website form (/f/…). */
+export const LEAD_SOURCE_FILTERS = ['meta', 'manual', 'form'] as const
 export type LeadSourceFilter = (typeof LEAD_SOURCE_FILTERS)[number]
 
 export function isLeadSourceFilter(v: unknown): v is LeadSourceFilter {
   return typeof v === 'string' && (LEAD_SOURCE_FILTERS as readonly string[]).includes(v)
 }
 
+/** meta_leads.source values behind the `meta` filter: Meta's three capture paths. */
+export const META_LEAD_SOURCES = ['webhook', 'reconcile', 'backfill'] as const
+export const WEBSITE_FORM_SOURCE = 'website_form'
+
 export const LEAD_COLUMNS =
   'id, leadgen_id, page_id, form_id, ad_id, ad_name, adset_id, adset_name, campaign_id, campaign_name, platform, is_organic, ' +
   'created_time, full_name, email, phone, phone_raw, city, company, answers, contact_id, contact_created, status, status_changed_at, ' +
-  'assigned_to, source, whatsapp_consent, auto_message_status, auto_message_error, auto_message_at, replied_at, created_at, updated_at'
+  'assigned_to, source, website_form_id, form_response_id, whatsapp_consent, auto_message_status, auto_message_error, auto_message_at, ' +
+  'replied_at, created_at, updated_at'
 
 export interface LeadRow {
   id: string
@@ -64,6 +69,9 @@ export interface LeadRow {
   status_changed_at: string | null
   assigned_to: string | null
   source: string
+  /** The website form (forms.id) and its response, for source = 'website_form'. */
+  website_form_id: string | null
+  form_response_id: string | null
   whatsapp_consent: boolean | null
   auto_message_status: AutoMessageStatus | null
   auto_message_error: string | null
@@ -80,7 +88,7 @@ export interface LeadsQuery {
   campaignId: string | null
   pageId: string | null
   autoMessage: AutoMessageFilter | null
-  /** meta = from a lead form (webhook, check or backfill); manual = added by hand. */
+  /** meta = from a Meta lead form (webhook, check or backfill); manual = added by hand; form = a website form. */
   source: LeadSourceFilter | null
   /** A member's user id, or 'none' for unassigned leads. */
   assignee: string | null
@@ -229,7 +237,9 @@ export function applyLeadFilters(query: Builder, accountId: string, f: LeadsQuer
   if (f.assignee === 'none') q = q.is('assigned_to', null)
   else if (f.assignee) q = q.eq('assigned_to', f.assignee)
   if (f.source === 'manual') q = q.eq('source', 'manual')
-  else if (f.source === 'meta') q = q.neq('source', 'manual')
+  else if (f.source === 'form') q = q.eq('source', WEBSITE_FORM_SOURCE)
+  // Not neq('source','manual'): that would also match website-form leads.
+  else if (f.source === 'meta') q = q.in('source', [...META_LEAD_SOURCES])
   if (f.from) q = q.gte('created_time', dayStartIso(f.from, tz))
   if (f.to) {
     const next = new Date(Date.parse(`${f.to}T00:00:00Z`) + 86400_000).toISOString().slice(0, 10)
@@ -274,6 +284,7 @@ export function serializeLead(r: LeadRow, formName?: string | null) {
     platform: r.platform,
     is_organic: r.is_organic,
     source: r.source,
+    website_form_id: r.website_form_id ?? null,
     whatsapp_consent: r.whatsapp_consent,
     auto_message_status: r.auto_message_status,
     auto_message_error: r.auto_message_error,

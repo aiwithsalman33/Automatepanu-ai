@@ -98,6 +98,7 @@ export const APP_SURFACE_PREFIXES = [
   "/broadcasts",
   "/ads",
   "/leads",
+  "/forms",
   "/automations",
   "/flows",
   "/agents",
@@ -110,6 +111,8 @@ export const APP_SURFACE_PREFIXES = [
   "/forgot-password",
   "/reset-password",
   "/join",
+  // Public forms (anyone with the link).
+  "/f",
 ] as const;
 
 export function isAppSurfacePath(pathname: string): boolean {

@@ -49,6 +49,7 @@ Suites that need PostgREST or Mailpit skip themselves when the
 | `email.smtp.test.ts`       | Verification, reset and invite emails over real SMTP.                                                         |
 | `bootstrap.test.ts`        | First-start accounts (`PLATFORM_ADMIN_*`, `SEED_USER_*`).                                                     |
 | `admin.test.ts`            | Admin panel: every read query, disabled users blocked at sign-in, delete plan + delete order, audit log.      |
+| `forms.test.ts`            | Forms (0020): response/file account guards, the response counter, column grants, website-form leads.          |
 
 Each isolation file seeds a two-tenant fixture (`fixture.ts`) inside one
 transaction and rolls everything back. The suites that drive the real

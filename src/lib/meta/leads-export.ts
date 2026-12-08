@@ -91,7 +91,11 @@ const FIXED: [string, (r: ExportLeadRow, l: ExportLookups, t: Translate, tz: str
   ['company', (r) => r.company],
   ['status', (r, _l, t) => t(`status.${r.status}`)],
   ['assignedTo', (r, l) => (r.assigned_to ? (l.memberName.get(r.assigned_to) ?? '') : '')],
-  ['source', (r, _l, t) => (r.source === 'manual' ? t('sourceManual') : t('sourceMeta'))],
+  [
+    'source',
+    (r, _l, t) =>
+      r.source === 'manual' ? t('sourceManual') : r.source === 'website_form' ? t('sourceForm') : t('sourceMeta'),
+  ],
   ['campaign', (r) => r.campaign_name],
   ['adSet', (r) => r.adset_name],
   ['ad', (r, _l, t) => (r.is_organic ? t('organic') : r.ad_name)],

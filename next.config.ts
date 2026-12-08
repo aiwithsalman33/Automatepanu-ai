@@ -15,18 +15,47 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  * The rest of the headers are straight blocks, safe to enforce today:
  *   - HSTS: only meaningful on HTTPS (no-op on http://localhost).
  *   - X-Content-Type-Options / X-Frame-Options / Referrer-Policy:
- *     baseline OWASP hardening, no behavioural cost.
+ *     baseline OWASP hardening, no behavioural cost. X-Frame-Options
+ *     is set per path in headers() below: public forms opened with
+ *     ?embed=1 must load inside other websites.
  *   - Permissions-Policy: we don't use camera / microphone / etc, so
  *     deny them. A supply-chain compromise or a forgotten plugin
  *     can't silently opt back in.
  */
+const CSP_DIRECTIVES = [
+  "default-src 'self'",
+  // Next.js needs 'unsafe-inline' for its inline hydration script
+  // and 'unsafe-eval' in dev + some production optimisations.
+  // Nonce-based CSP is a later project. connect.facebook.net is the
+  // Facebook JS SDK, loaded only on Settings → Meta Ads & Leads.
+  // challenges.cloudflare.com: Turnstile on public forms (/f/*).
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://challenges.cloudflare.com",
+  // Tailwind + inline style attributes on lots of components.
+  "style-src 'self' 'unsafe-inline'",
+  // Avatars and contact pictures (arbitrary https URLs paste-able
+  // from the UI), OG images, data URLs for tiny inline assets.
+  "img-src 'self' data: blob: https:",
+  // Outbound media previews (blob: from MediaRecorder + file picker);
+  // stored media is served from this origin.
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  // The browser only talks to this app (data API, auth, realtime).
+  // All Meta API calls happen server-side; the Facebook login SDK
+  // checks its own login status with facebook.com.
+  "connect-src 'self' https://*.facebook.com",
+  // Facebook Login for Business opens its dialog from an SDK iframe.
+  "frame-src 'self' https://*.facebook.com https://challenges.cloudflare.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+];
+
 const SECURITY_HEADERS = [
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     // Microphone is allowed for same-origin (`self`) so the inbox
@@ -38,32 +67,7 @@ const SECURITY_HEADERS = [
   },
   {
     key: "Content-Security-Policy-Report-Only",
-    value: [
-      "default-src 'self'",
-      // Next.js needs 'unsafe-inline' for its inline hydration script
-      // and 'unsafe-eval' in dev + some production optimisations.
-      // Nonce-based CSP is a later project. connect.facebook.net is the
-      // Facebook JS SDK, loaded only on Settings → Meta Ads & Leads.
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net",
-      // Tailwind + inline style attributes on lots of components.
-      "style-src 'self' 'unsafe-inline'",
-      // Avatars and contact pictures (arbitrary https URLs paste-able
-      // from the UI), OG images, data URLs for tiny inline assets.
-      "img-src 'self' data: blob: https:",
-      // Outbound media previews (blob: from MediaRecorder + file picker);
-      // stored media is served from this origin.
-      "media-src 'self' blob:",
-      "font-src 'self' data:",
-      // The browser only talks to this app (data API, auth, realtime).
-      // All Meta API calls happen server-side; the Facebook login SDK
-      // checks its own login status with facebook.com.
-      "connect-src 'self' https://*.facebook.com",
-      // Facebook Login for Business opens its dialog from an SDK iframe.
-      "frame-src 'self' https://*.facebook.com",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join("; "),
+    value: CSP_DIRECTIVES.join("; "),
   },
 ] as const;
 
@@ -164,6 +168,33 @@ const nextConfig: NextConfig = {
         // policy don't hurt).
         source: "/:path*",
         headers: [...SECURITY_HEADERS],
+      },
+      {
+        // Nothing frames the app, except the embed variant of a public
+        // form below.
+        source: "/:path((?!f/).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
+      {
+        source: "/f/:publicId",
+        missing: [{ type: "query", key: "embed", value: "1" }],
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
+      {
+        // /f/<id>?embed=1: any website may frame the form (enforced, so
+        // it replaces X-Frame-Options in every current browser).
+        source: "/f/:publicId",
+        has: [{ type: "query", key: "embed", value: "1" }],
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors *" },
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: CSP_DIRECTIVES.filter((d) => !d.startsWith("frame-ancestors")).join("; "),
+          },
+        ],
       },
     ];
   },
