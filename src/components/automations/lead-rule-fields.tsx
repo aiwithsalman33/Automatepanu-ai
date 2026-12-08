@@ -11,8 +11,10 @@ import {
   LEAD_DEDUPE_DEFAULT_HOURS,
   LEAD_DEDUPE_MAX_HOURS,
   LEAD_DELAY_MAX_MINUTES,
+  ANSWER_TOKEN_PREFIX,
   LEAD_TOKENS,
   parseLeadTriggerConfig,
+  parseRunTiming,
   renderLeadValue,
   type LeadVars,
 } from "@/lib/meta/lead-auto-message-config"
@@ -53,7 +55,7 @@ function useLeadOptions(): Options | null {
   return options
 }
 
-function IdChecklist({
+export function IdChecklist({
   label,
   anyLabel,
   items,
@@ -102,7 +104,6 @@ export function LeadTriggerConfig({
   const options = useLeadOptions()
   const cfg = parseLeadTriggerConfig(config)
   const set = (patch: Record<string, unknown>) => onChange({ ...config, ...patch })
-  const hours = cfg.businessHours
 
   return (
     <div className="space-y-3">
@@ -135,10 +136,35 @@ export function LeadTriggerConfig({
         </>
       ) : null}
 
+      <RunTimingFields config={config} onChange={onChange} />
+    </div>
+  )
+}
+
+/**
+ * Consent, timing and duplicate settings shared by lead-style rules (Meta
+ * leads and website forms). `consentHint` replaces the default hint.
+ */
+export function RunTimingFields({
+  config,
+  onChange,
+  consentHint,
+}: {
+  config: Record<string, unknown>
+  onChange: (c: Record<string, unknown>) => void
+  consentHint?: string
+}) {
+  const t = useTranslations("Automations.builder.lead")
+  const cfg = parseRunTiming(config)
+  const set = (patch: Record<string, unknown>) => onChange({ ...config, ...patch })
+  const hours = cfg.businessHours
+
+  return (
+    <>
       <label className="flex items-start justify-between gap-3">
         <span className="text-xs text-foreground">
           {t("consent")}
-          <span className="block text-[11px] text-muted-foreground">{t("consentHint")}</span>
+          <span className="block text-[11px] text-muted-foreground">{consentHint ?? t("consentHint")}</span>
         </span>
         <Switch
           checked={cfg.requireConsent}
@@ -263,9 +289,12 @@ export function LeadTriggerConfig({
           {t("dedupeHint", { hours: LEAD_DEDUPE_DEFAULT_HOURS })}
         </p>
       </div>
-    </div>
+    </>
   )
 }
+
+/** Lead tokens a form rule offers too (a form lead has no ad, campaign or Page). */
+const FORM_RULE_LEAD_TOKENS = ["lead.full_name", "lead.phone", "lead.email", "lead.city", "lead.company"] as const
 
 const SAMPLE_KEYS: Record<(typeof LEAD_TOKENS)[number], string> = {
   "lead.first_name": "firstName",
@@ -291,24 +320,40 @@ export function TemplateSendDetails({
   config,
   onChange,
   leadRule,
+  formFields,
 }: {
   template: MessageTemplate | undefined
   config: Record<string, unknown>
   onChange: (patch: Record<string, unknown>) => void
   leadRule: boolean
+  /** A form rule: the picked forms' questions, offered as {{answer.<id>}} tokens. */
+  formFields?: { id: string; label: string }[] | null
 }) {
   const t = useTranslations("Automations.builder.lead")
   if (!template) return null
+  const formRule = Boolean(formFields)
+  const tokenList: { value: string; label: string; sample: string }[] = formRule
+    ? [
+        { value: "first_name", label: t("tokens.firstName"), sample: t("sample.firstName") },
+        { value: "form.title", label: t("tokens.formTitle"), sample: t("sample.formTitle") },
+        ...FORM_RULE_LEAD_TOKENS.map((k) => ({ value: k, label: t(`tokens.${SAMPLE_KEYS[k]}`), sample: t(`sample.${SAMPLE_KEYS[k]}`) })),
+        ...(formFields ?? []).map((f) => ({
+          value: `${ANSWER_TOKEN_PREFIX}${f.id}`,
+          label: t("tokens.answer", { label: f.label }),
+          sample: `[${f.label}]`,
+        })),
+      ]
+    : LEAD_TOKENS.map((k) => ({ value: k, label: t(`tokens.${SAMPLE_KEYS[k]}`), sample: t(`sample.${SAMPLE_KEYS[k]}`) }))
   const variables = (config.variables as Record<string, string> | undefined) ?? {}
   const keys = extractTemplateVariables(template.body_text ?? "")
   const headerVar = template.header_type === "text" && extractTemplateVariables(template.header_content ?? "").length > 0
   const mediaHeader = template.header_type === "image" || template.header_type === "video" || template.header_type === "document"
-  const sample: LeadVars = Object.fromEntries(LEAD_TOKENS.map((k) => [k, t(`sample.${SAMPLE_KEYS[k]}`)]))
+  const sample: LeadVars = Object.fromEntries(tokenList.map((x) => [x.value, x.sample]))
   const value = (raw: string) => (leadRule ? renderLeadValue(raw, sample) : raw.trim())
   const setVar = (key: string, v: string) => onChange({ variables: { ...variables, [key]: v } })
   const marketing = template.category === "Marketing"
   // Built here, not in the catalogue: the {{ }} braces are template syntax.
-  const example = `{{lead.first_name | ${t("fallbackWord")}}}`
+  const example = formRule ? `{{first_name | ${t("fallbackWord")}}}` : `{{lead.first_name | ${t("fallbackWord")}}}`
 
   return (
     <div className="space-y-2">
@@ -341,9 +386,9 @@ export function TemplateSendDetails({
               aria-label={t("insertField")}
             >
               <option value="">{t("insertField")}</option>
-              {LEAD_TOKENS.map((tok) => (
-                <option key={tok} value={tok}>
-                  {t(`tokens.${SAMPLE_KEYS[tok]}`)}
+              {tokenList.map((tok) => (
+                <option key={tok.value} value={tok.value}>
+                  {tok.label}
                 </option>
               ))}
             </select>

@@ -282,6 +282,19 @@ describe('publishIssues', () => {
     expect(publishIssues(schema, s)).toEqual([])
   })
 
+  it('a WhatsApp automation needs the WhatsApp opt-in, not just any consent box', () => {
+    const terms = { id: 't', type: 'consent' as const, label: 'I accept the terms' }
+    expect(publishIssues(form([name, phone, terms]), defaultSettings(), { needsConsent: true })).toEqual([{ code: 'consent_required' }])
+    expect(publishIssues(form([name, phone, { ...terms, whatsapp: true }]), defaultSettings(), { needsConsent: true })).toEqual([])
+  })
+
+  it('the “Continue on WhatsApp” button needs a valid business number', () => {
+    const cta = (phone: string) => ({ ...defaultSettings(), whatsapp_cta: { enabled: true, text: '', button_label: '', phone } })
+    expect(publishIssues(form([name, phone]), cta(''))).toEqual([{ code: 'whatsapp_cta_phone' }])
+    expect(publishIssues(form([name, phone]), cta('0987654321'))).toEqual([{ code: 'whatsapp_cta_phone' }])
+    expect(publishIssues(form([name, phone]), cta('919876543210'))).toEqual([])
+  })
+
   it('flags empty forms, options, labels, unsafe patterns, bad logic and missing consent', () => {
     expect(publishIssues(form([]), { ...defaultSettings(), create_lead: false })).toEqual([{ code: 'no_fields' }])
     const issues = publishIssues(

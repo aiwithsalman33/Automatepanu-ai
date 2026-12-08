@@ -283,9 +283,11 @@ export const formSettingsSchema = z
         /** Prefilled message; {{reference}} is replaced with the response's reference. */
         text: text(500).default(''),
         button_label: text(60).default(''),
+        /** The business's WhatsApp number, digits only with the country code ('' = not set yet). */
+        phone: z.string().regex(/^[0-9]{0,15}$/).default(''),
       })
       .strict()
-      .default({ enabled: false, text: '', button_label: '' }),
+      .default({ enabled: false, text: '', button_label: '', phone: '' }),
     notify: z
       .object({
         in_app: z.boolean().default(true),
@@ -375,6 +377,11 @@ export function newReference(): string {
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────
+
+/** A number wa.me accepts: country code + number, digits only, no leading 0. */
+export function isWhatsAppNumber(v: string | null | undefined): v is string {
+  return typeof v === 'string' && /^[1-9][0-9]{6,14}$/.test(v)
+}
 
 export function isHttpUrl(v: string): boolean {
   try {
@@ -661,6 +668,7 @@ export type PublishIssue =
   | { code: 'no_contact_field' }
   | { code: 'contact_field_unmapped' }
   | { code: 'consent_required' }
+  | { code: 'whatsapp_cta_phone' }
   | { code: 'empty_options'; fieldId: string }
   | { code: 'empty_label'; fieldId: string }
   | { code: 'duplicate_id'; id: string }
@@ -732,7 +740,8 @@ export function publishIssues(schema: FormSchema, settings: FormSettings, ctx: P
     if (!hasContactType) issues.push({ code: 'no_contact_field' })
     else if (!ids.phone && !ids.email) issues.push({ code: 'contact_field_unmapped' })
   }
-  if (ctx.needsConsent && !answering.some((f) => f.type === 'consent')) issues.push({ code: 'consent_required' })
+  if (ctx.needsConsent && !answering.some((f) => f.type === 'consent' && f.whatsapp)) issues.push({ code: 'consent_required' })
+  if (settings.whatsapp_cta.enabled && !isWhatsAppNumber(settings.whatsapp_cta.phone)) issues.push({ code: 'whatsapp_cta_phone' })
   return issues
 }
 

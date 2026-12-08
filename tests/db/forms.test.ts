@@ -9,6 +9,8 @@
  *   * Members cannot set the counters, or any response column but status.
  *   * meta_leads accepts source 'website_form' without a leadgen_id, one
  *     lead per response, and counts it as a lead in filter_contacts().
+ *   * 0022: a response links only to a conversation of its own account,
+ *     and only the service role sets that link.
  */
 import type { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -86,6 +88,32 @@ describe('response account guard', () => {
       )
     );
     expect(o.status === 'error' && o.code === '23514', describeOutcome(o)).toBe(true);
+  });
+});
+
+describe('conversation link (0022)', () => {
+  it('the service role links a response to a chat of its own account', async () => {
+    const o = await asPrincipal(c, service, (cc) =>
+      attempt(cc, 'UPDATE form_responses SET conversation_id = $2, whatsapp_linked_at = now() WHERE id = $1 RETURNING id', [
+        fx.A.ids.form_responses,
+        fx.A.ids.conversations,
+      ])
+    );
+    expect(o.status === 'ok' && o.rowCount, describeOutcome(o)).toBe(1);
+  });
+
+  it("refuses another account's conversation, even for the service role", async () => {
+    const o = await asPrincipal(c, service, (cc) =>
+      attempt(cc, 'UPDATE form_responses SET conversation_id = $2 WHERE id = $1', [fx.A.ids.form_responses, fx.B.ids.conversations])
+    );
+    expect(o.status === 'error' && o.code === '23514', describeOutcome(o)).toBe(true);
+  });
+
+  it('members cannot set the link themselves', async () => {
+    const o = await asPrincipal(c, user(fx.A.members.owner), (cc) =>
+      attempt(cc, 'UPDATE form_responses SET conversation_id = NULL WHERE id = $1', [fx.A.ids.form_responses])
+    );
+    expect(o.status === 'error' && o.code === PRIVILEGE_ERROR, describeOutcome(o)).toBe(true);
   });
 });
 

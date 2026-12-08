@@ -16,6 +16,8 @@ import {
   Users,
   PhoneCall,
   Magnet,
+  ClipboardList,
+  ClipboardCheck,
   Loader2,
 } from "lucide-react"
 
@@ -55,6 +57,8 @@ const TEMPLATE_ORDER: TemplateSlug[] = [
   "lead_qualifier",
   "follow_up_reminder",
   "welcome_meta_leads",
+  "thank_form_submitters",
+  "form_follow_up_no_reply",
 ]
 
 const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
@@ -63,6 +67,8 @@ const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
   lead_qualifier: Users,
   follow_up_reminder: PhoneCall,
   welcome_meta_leads: Magnet,
+  thank_form_submitters: ClipboardList,
+  form_follow_up_no_reply: ClipboardCheck,
 }
 
 // Tones only tell the starters apart; they carry no status meaning.
@@ -72,6 +78,8 @@ const TEMPLATE_TONE: Record<TemplateSlug, IconTileTone> = {
   lead_qualifier: "violet",
   follow_up_reminder: "amber",
   welcome_meta_leads: "emerald",
+  thank_form_submitters: "slate",
+  form_follow_up_no_reply: "violet",
 }
 
 export default function AutomationsPage() {

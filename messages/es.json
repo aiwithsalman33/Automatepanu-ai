@@ -1359,6 +1359,10 @@
         "meta_lead_received": {
           "label": "Lead de Meta recibido",
           "hint": "Alguien envía uno de tus formularios de Meta Lead Ads"
+        },
+        "form_submitted": {
+          "label": "Formulario enviado",
+          "hint": "Alguien envía uno de tus formularios web"
         }
       },
       "trigger": "Disparador",
@@ -1538,7 +1542,9 @@
           "campaign": "Nombre de la campaña",
           "adset": "Nombre del conjunto de anuncios",
           "ad": "Nombre del anuncio",
-          "page": "Nombre de la página"
+          "page": "Nombre de la página",
+          "formTitle": "Título del formulario",
+          "answer": "Respuesta: {label}"
         },
         "fallbackHint": "El texto después de | se usa cuando el lead dejó ese campo vacío, p. ej. {example}. El texto normal se envía tal cual.",
         "headerText": "Valor del encabezado",
@@ -1557,9 +1563,26 @@
           "campaign": "Cocinas a medida",
           "adset": "Madrid 25–45",
           "ad": "Vídeo 1",
-          "page": "Interiores García"
+          "page": "Interiores García",
+          "formTitle": "Consulta de cocina"
         },
         "fallbackWord": "hola"
+      },
+      "form": {
+        "noForms": "Aún no hay formularios. Crea uno en Formularios y vuelve para elegirlo.",
+        "forms": "Formularios",
+        "anyForm": "Cualquier formulario",
+        "draftForm": "{title} (borrador)",
+        "answerFilter": "Solo cuando esta pregunta…",
+        "anyAnswer": "Cualquier respuesta",
+        "answerValue": "Respuesta",
+        "pickAnswer": "Elige una respuesta",
+        "answerPlaceholder": "Respuesta exacta (sin distinguir mayúsculas)",
+        "answerHint": "Solo se ejecuta cuando «{question}» tiene esta respuesta.",
+        "answerOneForm": "Para filtrar por una respuesta, elige un solo formulario.",
+        "noLeadsWarning": "{forms}: no crea leads, así que los mensajes de WhatsApp se omiten. Activa «Crear un lead» en los ajustes del formulario.",
+        "noConsentWarning": "{forms}: no tiene casilla de consentimiento de WhatsApp, así que se omite a todos mientras se exija consentimiento. Añade una pregunta de consentimiento y marca «Es el consentimiento de WhatsApp».",
+        "consentHint": "Solo escribir a quien marcó la casilla de consentimiento de WhatsApp del formulario."
       }
     }
   },
@@ -2920,6 +2943,14 @@
     "welcome_meta_leads": {
       "name": "Da la bienvenida a los nuevos leads de Meta por WhatsApp",
       "description": "Envía una plantilla aprobada a cada nuevo lead que dio su consentimiento y asigna y etiqueta a quienes no respondan en 4 horas."
+    },
+    "thank_form_submitters": {
+      "name": "Agradecer por WhatsApp a quien envía un formulario",
+      "description": "Envía una plantilla aprobada a quien rellena un formulario y dio su consentimiento, etiquétalo y asigna el chat."
+    },
+    "form_follow_up_no_reply": {
+      "name": "Seguimiento si no responde en 24 h",
+      "description": "Agradece el formulario por WhatsApp y, si no responde en un día, envía una plantilla de seguimiento y etiquétalo."
     }
   },
   "StarterFlows": {
@@ -3038,7 +3069,8 @@
       "conversationNotInAccount": "la conversación no pertenece a esta cuenta",
       "noContactForConversation": "no se pudo resolver la conversación: sin contacto",
       "noConversation": "no se puede enviar: el contacto no tiene una conversación existente",
-      "tagAddedNoConversation": "la automatización tag_added no puede enviar: el contacto no tiene una conversación existente"
+      "tagAddedNoConversation": "la automatización tag_added no puede enviar: el contacto no tiene una conversación existente",
+      "formNoLead": "Este formulario no crea leads, así que no se envió ningún mensaje de WhatsApp (no hay registro de consentimiento que comprobar)."
     }
   },
   "Validation": {
@@ -3127,14 +3159,18 @@
       "scheduleRequired": "la programación es obligatoria",
       "replyIdRequired": "se requiere al menos un ID de respuesta",
       "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos",
-      "leadFirstMessageTemplate": "El primer mensaje de una regla de leads debe ser una plantilla de WhatsApp aprobada.",
+      "leadFirstMessageTemplate": "El primer mensaje de esta regla debe ser una plantilla de WhatsApp aprobada: la persona aún no te ha escrito.",
       "leadDelayInvalid": "La espera debe estar entre 0 y 1440 minutos.",
       "leadDedupeInvalid": "La ventana de duplicados debe estar entre 0 y 168 horas.",
       "leadBusinessHoursInvalid": "El horario de atención necesita una hora de inicio y de fin distintas.",
       "leadBusinessHoursTimezone": "Elige una zona horaria válida para el horario de atención.",
       "leadFilterIdInvalid": "Un filtro de página, formulario o campaña tiene un id no válido.",
       "leadWhatsAppNotConnected": "Conecta WhatsApp antes de activar una regla de leads.",
-      "leadTemplateNotApproved": "La plantilla “{name}” aún no está aprobada en WhatsApp."
+      "leadTemplateNotApproved": "La plantilla “{name}” aún no está aprobada en WhatsApp.",
+      "formAnswerFilterInvalid": "Elige la respuesta que espera esta regla o vuelve a poner la pregunta en «Cualquier respuesta».",
+      "formMissing": "Uno de los formularios elegidos ya no existe. Vuelve a elegir los formularios.",
+      "formNoLeads": "«{form}» no crea leads. Activa «Crear un lead» en sus ajustes para poder seguir los mensajes de WhatsApp.",
+      "formNoConsent": "«{form}» no tiene casilla de consentimiento de WhatsApp. Añade una pregunta de consentimiento marcada como consentimiento de WhatsApp o desactiva el requisito de consentimiento en el disparador."
     },
     "templates": {
       "nameRequired": "El nombre de la plantilla es obligatorio.",
@@ -4528,13 +4564,14 @@
       "no_fields": "Añade al menos una pregunta.",
       "no_contact_field": "Este formulario crea leads, así que necesita una pregunta de teléfono o email.",
       "contact_field_unmapped": "Configura una pregunta de teléfono o email con «Guardar en campo del contacto: Teléfono / Email» para vincular las respuestas a un contacto.",
-      "consent_required": "Una automatización de WhatsApp usa este formulario, así que necesita una casilla de consentimiento.",
+      "consent_required": "Una automatización de WhatsApp usa este formulario, así que necesita una casilla de consentimiento marcada como «Es el consentimiento de WhatsApp».",
       "empty_options": "«{field}» necesita al menos una opción y todas deben tener texto.",
       "empty_label": "Hay una pregunta sin texto.",
       "duplicate_id": "Dos elementos comparten el id {id}. Duplica uno de ellos de nuevo.",
       "unsafe_pattern": "El patrón de «{field}» es demasiado complejo para comprobarlo con seguridad. Simplifícalo.",
       "bad_logic": "Una regla de lógica de «{field}» apunta a una pregunta o sección que ya no existe.",
-      "missing_file_settings": "Elige qué archivos acepta «{field}»."
+      "missing_file_settings": "Elige qué archivos acepta «{field}».",
+      "whatsapp_cta_phone": "El botón «Continuar en WhatsApp» necesita tu número de WhatsApp (Ajustes → Después de enviar)."
     },
     "editor": {
       "save": {
@@ -4741,7 +4778,12 @@
         "ctaText": "Mensaje que envían",
         "ctaTextHint": "Su número de referencia se añade al final para vincular el chat con la respuesta.",
         "ctaTextPlaceholder": "¡Hola! Acabo de rellenar vuestro formulario.",
-        "ctaFree": "Alternativa gratuita a una plantilla: cuando la persona envía este mensaje, se abre la ventana de 24 horas de WhatsApp y tu equipo o tus automatizaciones pueden responder sin coste de plantilla."
+        "ctaFree": "Alternativa gratuita a una plantilla: cuando la persona envía este mensaje, se abre la ventana de 24 horas de WhatsApp y tu equipo o tus automatizaciones pueden responder sin coste de plantilla.",
+        "ctaPhone": "Tu número de WhatsApp",
+        "ctaPhoneHint": "Con el prefijo del país, solo dígitos, p. ej. 34612345678.",
+        "ctaPhoneConnected": "Usar el número conectado",
+        "ctaPhoneNone": "No se encontró un número de WhatsApp conectado. Escríbelo.",
+        "ctaPhoneInvalid": "Escribe el número completo con el prefijo del país (7–15 dígitos, sin 0 inicial)."
       },
       "notify": {
         "title": "Notificaciones",
@@ -4858,7 +4900,9 @@
     "uploadUnavailable": "La subida de archivos no está disponible ahora mismo.",
     "fileType": "Aquí no se acepta este tipo de archivo.",
     "honeypot": "Deja este campo vacío",
-    "securityCheck": "Comprobación de seguridad"
+    "securityCheck": "Comprobación de seguridad",
+    "ctaDefaultText": "¡Hola! Acabo de rellenar «{form}».",
+    "ctaReferenceLine": "Referencia: {reference}"
   },
   "FormEmails": {
     "subject": "Nueva respuesta a {form}: {name}",

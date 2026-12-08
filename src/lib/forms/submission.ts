@@ -1,6 +1,14 @@
 import { toE164 } from '@/lib/meta/lead-fields'
 import { UTM_KEYS, type UtmKey } from './embed'
-import { contactFieldIds, findField, isHttpUrl, type AnswerValue, type FormSchema, type FormSettings } from './schema'
+import {
+  contactFieldIds,
+  findField,
+  isHttpUrl,
+  isWhatsAppNumber,
+  type AnswerValue,
+  type FormSchema,
+  type FormSettings,
+} from './schema'
 
 /** Largest submit body accepted (answers are text; files are uploaded separately). */
 export const SUBMIT_MAX_BYTES = 256 * 1024
@@ -120,12 +128,49 @@ export function contactFromAnswers(
 }
 
 /** What the person sees after submitting. Only http(s) redirects. */
-export function confirmationFor(settings: Pick<FormSettings, 'confirmation'>, reference: string | null) {
+export interface WhatsAppCta {
+  url: string
+  /** The form's button text; null = the page's default. */
+  label: string | null
+}
+
+const REFERENCE_TOKEN = /\{\{\s*reference\s*\}\}/gi
+
+/**
+ * The thank-you screen's "Continue on WhatsApp" link: wa.me with the
+ * business number and a prefilled message carrying the reference, so the
+ * chat it opens can be linked back to the response (and the 24-hour
+ * window opens for free replies). `fallbackText` is used when the form
+ * sets no message; `refLine` is appended when the message has no
+ * {{reference}} of its own. Null when the button is off or has no number.
+ */
+export function whatsappCtaFor(
+  settings: Pick<FormSettings, 'whatsapp_cta'>,
+  reference: string | null,
+  fallbackText: string,
+  refLine: (reference: string) => string,
+): WhatsAppCta | null {
+  const cta = settings.whatsapp_cta
+  if (!cta.enabled || !isWhatsAppNumber(cta.phone)) return null
+  const template = cta.text.trim() || fallbackText
+  const hasToken = template.search(REFERENCE_TOKEN) >= 0
+  let text = template.replace(REFERENCE_TOKEN, reference ?? '').trim()
+  if (reference && !hasToken) text = `${text}\n${refLine(reference)}`.trim()
+  const query = text ? `?text=${encodeURIComponent(text)}` : ''
+  return { url: `https://wa.me/${cta.phone}${query}`, label: cta.button_label.trim() || null }
+}
+
+export function confirmationFor(
+  settings: Pick<FormSettings, 'confirmation'>,
+  reference: string | null,
+  whatsapp: WhatsAppCta | null = null,
+) {
   const redirect = settings.confirmation.redirect_url
   return {
     message: settings.confirmation.message.trim() || null,
     redirect_url: redirect && isHttpUrl(redirect) ? redirect : null,
     reference,
+    whatsapp,
   }
 }
 export type Confirmation = ReturnType<typeof confirmationFor>

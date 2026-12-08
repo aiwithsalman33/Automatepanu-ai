@@ -126,7 +126,7 @@ export async function PATCH(
     ]
     // Lead rules: WhatsApp connected, every template APPROVED.
     if (issues.length === 0) {
-      issues.push(...(await leadRuleActivationIssues(admin, accountId, mergedTriggerType, mergedSteps)))
+      issues.push(...(await leadRuleActivationIssues(admin, accountId, mergedTriggerType, mergedSteps, mergedTriggerConfig)))
     }
     if (issues.length > 0) {
       return NextResponse.json(

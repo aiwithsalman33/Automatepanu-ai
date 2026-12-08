@@ -38,6 +38,9 @@ export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
   meta_lead_received: {
     pillClass: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700',
   },
+  form_submitted: {
+    pillClass: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700',
+  },
 }
 
 export function isKnownTrigger(t: string): t is AutomationTriggerType {

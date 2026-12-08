@@ -87,6 +87,7 @@ import {
   listTimeZones,
 } from "@/lib/automations/time-of-day"
 import { LeadTriggerConfig, TemplateSendDetails } from "./lead-rule-fields"
+import { FormTriggerConfig, formRuleFields, useAutomationForms } from "./form-rule-fields"
 
 // ------------------------------------------------------------
 // Types (builder-local — mirror the flattened rows we POST)
@@ -166,10 +167,13 @@ const TRIGGER_OPTIONS: { value: AutomationTriggerType }[] = [
   { value: "tag_added" },
   { value: "time_based" },
   { value: "meta_lead_received" },
+  { value: "form_submitted" },
 ]
 
 /** The automation's trigger, for step editors that behave differently per trigger. */
 const TriggerTypeContext = createContext<AutomationTriggerType>("new_message_received")
+/** Its settings (a form rule's picked forms decide which answers a template can use). */
+const TriggerConfigContext = createContext<Record<string, unknown>>({})
 
 function cid(): string {
   return (
@@ -599,6 +603,9 @@ function SendTemplateFields({
 }) {
   const { templates } = useResources()
   const triggerType = useContext(TriggerTypeContext)
+  const triggerConfig = useContext(TriggerConfigContext)
+  const forms = useAutomationForms(triggerType === "form_submitted")
+  const formFields = formRuleFields(forms, triggerConfig)
 
   if (templates.length === 0) {
     return (
@@ -666,7 +673,8 @@ function SendTemplateFields({
       template={selected}
       config={config}
       onChange={onPatch}
-      leadRule={triggerType === "meta_lead_received"}
+      leadRule={triggerType === "meta_lead_received" || triggerType === "form_submitted"}
+      formFields={triggerType === "form_submitted" ? formFields : null}
     />
     </>
   )
@@ -807,6 +815,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-10">
           <ResourcesProvider>
             <TriggerTypeContext.Provider value={state.trigger_type}>
+            <TriggerConfigContext.Provider value={state.trigger_config as Record<string, unknown>}>
             <TriggerCard
               type={state.trigger_type}
               config={state.trigger_config}
@@ -825,6 +834,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
               deleteStepAt={deleteStepAt}
               moveStepAt={moveStepAt}
             />
+            </TriggerConfigContext.Provider>
             </TriggerTypeContext.Provider>
           </ResourcesProvider>
         </div>
@@ -907,6 +917,9 @@ function TriggerCard({
             )}
             {type === "meta_lead_received" && (
               <LeadTriggerConfig config={config} onChange={onConfigChange} />
+            )}
+            {type === "form_submitted" && (
+              <FormTriggerConfig config={config} onChange={onConfigChange} />
             )}
             {type === "tag_added" && (
               <div>

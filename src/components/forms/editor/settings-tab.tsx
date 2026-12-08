@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -11,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { inputClass } from '@/components/forms/public/form-fields'
 import { DEFAULT_ACCENT } from '@/components/forms/public/form-renderer'
 import { cn } from '@/lib/utils'
-import { FORM_LANGUAGES, isHttpUrl, type FormSettings, type FormTheme } from '@/lib/forms/schema'
+import { FORM_LANGUAGES, isHttpUrl, isWhatsAppNumber, type FormSettings, type FormTheme } from '@/lib/forms/schema'
 import type { EditorOptions } from './form-editor'
 import type { Draft } from './use-form-draft'
 
@@ -50,6 +51,51 @@ function Field({ label, hint, error, children, htmlFor }: { label: string; hint?
       {children}
       {error ? <p className="text-xs text-destructive">{error}</p> : hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
+  )
+}
+
+/**
+ * The business's WhatsApp number for the thank-you button: digits only,
+ * with a button that copies the number connected in Settings → WhatsApp.
+ */
+function WhatsAppNumberInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  const t = useTranslations('Forms.settings.after')
+  const [state, setState] = useState<'idle' | 'loading' | 'none'>('idle')
+  async function fillConnected() {
+    setState('loading')
+    try {
+      const res = await fetch('/api/whatsapp/health', { cache: 'no-store' })
+      const body = res.ok ? ((await res.json()) as { displayPhoneNumber?: string | null }) : {}
+      const digits = (body.displayPhoneNumber ?? '').replace(/D/g, '').slice(0, 15)
+      if (isWhatsAppNumber(digits)) {
+        onChange(digits)
+        setState('idle')
+      } else setState('none')
+    } catch {
+      setState('none')
+    }
+  }
+  const bad = value !== '' && !isWhatsAppNumber(value)
+  return (
+    <>
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={15}
+          value={value}
+          placeholder="919876543210"
+          aria-invalid={bad || undefined}
+          onChange={(e) => onChange(e.target.value.replace(/D/g, '').slice(0, 15))}
+        />
+        <Button type="button" variant="outline" size="sm" className="h-9 shrink-0" disabled={state === 'loading'} onClick={fillConnected}>
+          {t('ctaPhoneConnected')}
+        </Button>
+      </div>
+      {state === 'none' ? <p className="text-xs text-status-warning">{t('ctaPhoneNone')}</p> : null}
+      {bad ? <p className="text-xs text-destructive">{t('ctaPhoneInvalid')}</p> : null}
+    </>
   )
 }
 
@@ -116,6 +162,7 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
     message: useId(),
     redirect: useId(),
     ctaLabel: useId(),
+    ctaPhone: useId(),
     ctaText: useId(),
     privacy: useId(),
     purpose: useId(),
@@ -216,6 +263,9 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
           <Toggle label={t('after.cta')} hint={t('after.ctaHint')} checked={s.whatsapp_cta.enabled} onChange={(v) => set({ whatsapp_cta: { ...s.whatsapp_cta, enabled: v } })} />
           {s.whatsapp_cta.enabled ? (
             <div className="grid gap-4">
+              <Field label={t('after.ctaPhone')} hint={t('after.ctaPhoneHint')} htmlFor={ids.ctaPhone}>
+                <WhatsAppNumberInput id={ids.ctaPhone} value={s.whatsapp_cta.phone} onChange={(v) => set({ whatsapp_cta: { ...s.whatsapp_cta, phone: v } })} />
+              </Field>
               <Field label={t('after.ctaLabel')} htmlFor={ids.ctaLabel}>
                 <Input id={ids.ctaLabel} maxLength={60} value={s.whatsapp_cta.button_label} placeholder={t('after.ctaLabelPlaceholder')} onChange={(e) => set({ whatsapp_cta: { ...s.whatsapp_cta, button_label: e.target.value } })} />
               </Field>

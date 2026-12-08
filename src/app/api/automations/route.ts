@@ -98,7 +98,9 @@ export async function POST(request: Request) {
     ]
     // Lead rules: WhatsApp connected, every template APPROVED.
     if (issues.length === 0) {
-      issues.push(...(await leadRuleActivationIssues(adminDb(), accountId, effectiveTriggerType, stepsForCheck)))
+      issues.push(
+        ...(await leadRuleActivationIssues(adminDb(), accountId, effectiveTriggerType, stepsForCheck, effectiveTriggerConfig ?? {})),
+      )
     }
     if (issues.length > 0) {
       return NextResponse.json(

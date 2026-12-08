@@ -32,14 +32,17 @@ import {
   leadRunAt,
   leadTriggerMatches,
   parseLeadTriggerConfig,
+  parseRunTiming,
   renderLeadValue,
 } from '@/lib/meta/lead-auto-message-config'
 import {
   leadHasReplied,
-  leadVarsForRun,
   markLeadQueued,
+  runTemplateVars,
   sendLeadTemplate,
 } from '@/lib/meta/lead-auto-message'
+import { formTriggerMatches, parseFormTriggerConfig } from '@/lib/forms/form-trigger-config'
+import { responseAnswersForTrigger } from '@/lib/forms/form-automation'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -62,7 +65,8 @@ export interface AutomationContext {
   agent_id?: string
   /** Button / list-row id the customer tapped, for interactive_reply. */
   interactive_reply_id?: string
-  /** meta_lead_received: the captured lead and where it came from. */
+  /** meta_lead_received (and form_submitted, when the form made a lead): the
+   *  lead; for Meta leads also where it came from. */
   lead_id?: string
   page_id?: string
   form_id?: string
@@ -77,6 +81,16 @@ export interface AutomationContext {
 
 /** A lead run whose start is this far off waits in the queue instead. */
 const LEAD_QUEUE_THRESHOLD_MS = 30_000
+
+/**
+ * Triggers whose person hasn't written to the business: the first
+ * template goes through sendLeadTemplate (consent, duplicate and approval
+ * checks, status on the lead), and the run can wait for a delay or
+ * business hours.
+ */
+function isLeadStyleTrigger(t: string): boolean {
+  return t === 'meta_lead_received' || t === 'form_submitted'
+}
 
 export interface DispatchInput {
   /** Account-level tenancy key. Drives the lookup of which active
@@ -165,8 +179,14 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
     }
     if (!automations || automations.length === 0) return
 
+    // A form rule may filter on an answer: read the response once, in memory only.
+    const answers =
+      input.triggerType === 'form_submitted'
+        ? await responseAnswersForTrigger(db, input.accountId, input.context?.form_response_id)
+        : null
+
     for (const automation of automations as Automation[]) {
-      if (!triggerMatches(automation, input.context)) continue
+      if (!triggerMatches(automation, input.context, answers)) continue
       try {
         await executeAutomation(automation, input)
       } catch (err) {
@@ -482,9 +502,9 @@ async function executeAutomation(automation: Automation, input: DispatchInput) {
 
   // A lead rule with a delay or business hours: park the whole run and
   // let the cron start it at step 0 when it's due.
-  if (automation.trigger_type === 'meta_lead_received') {
+  if (isLeadStyleTrigger(automation.trigger_type)) {
     const now = new Date()
-    const runAt = leadRunAt(parseLeadTriggerConfig(automation.trigger_config), now)
+    const runAt = leadRunAt(parseRunTiming(automation.trigger_config), now)
     if (runAt.getTime() - now.getTime() > LEAD_QUEUE_THRESHOLD_MS) {
       const { error: queueErr } = await db.from('automation_pending_executions').insert({
         automation_id: automation.id,
@@ -929,18 +949,19 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       if (!cfg.template_name) throw new Error(tErr('needsTemplateName'))
       // A lead rule's first template: consent, duplicate and approval
       // checks, status tracking on the lead, retries (lead-auto-message.ts).
-      if (
-        args.automation.trigger_type === 'meta_lead_received' &&
-        args.context.lead_id &&
-        args.context.lead_auto_message !== 'sent'
-      ) {
-        return sendLeadTemplate({
-          db,
-          automation: args.automation,
-          contactId: args.contactId,
-          context: args.context,
-          step: cfg,
-        })
+      if (isLeadStyleTrigger(args.automation.trigger_type) && args.context.lead_auto_message !== 'sent') {
+        if (args.context.lead_id) {
+          return sendLeadTemplate({
+            db,
+            automation: args.automation,
+            contactId: args.contactId,
+            context: args.context,
+            step: cfg,
+          })
+        }
+        // A form response without a lead has no consent record or status
+        // to keep: never message it unguarded.
+        if (args.automation.trigger_type === 'form_submitted') throw new StopRun(tErr('formNoLead'))
       }
       const conversationId = await resolveConversationId(args)
       // Meta templates use positional {{1}}, {{2}}, … placeholders, so
@@ -961,8 +982,8 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
             })
             .map((k) => String(cfg.variables![k]))
         : []
-      // Later templates in a lead run (a follow-up) can use lead tokens too.
-      const leadVars = await leadVarsForRun(db, args.automation.account_id, args.context.lead_id)
+      // Later templates in a lead or form run (a follow-up) can use the tokens too.
+      const leadVars = await runTemplateVars(db, args.automation.account_id, args.context)
       if (leadVars) params.forEach((v, i) => (params[i] = renderLeadValue(v, leadVars)))
       const { whatsapp_message_id } = await engineSendTemplate({
         accountId: args.automation.account_id,
@@ -1264,7 +1285,12 @@ export function matchesWholeWord(
   return pattern.test(text)
 }
 
-export function triggerMatches(automation: Automation, ctx: AutomationContext | undefined): boolean {
+export function triggerMatches(
+  automation: Automation,
+  ctx: AutomationContext | undefined,
+  /** form_submitted: the response's stored answers, for an answer filter. */
+  answers: Record<string, unknown> | null = null,
+): boolean {
   if (automation.trigger_type === 'keyword_match') {
     const cfg = automation.trigger_config as KeywordMatchTriggerConfig
     if (!cfg?.keywords || cfg.keywords.length === 0) return false
@@ -1296,6 +1322,10 @@ export function triggerMatches(automation: Automation, ctx: AutomationContext | 
 
   if (automation.trigger_type === 'meta_lead_received') {
     return leadTriggerMatches(parseLeadTriggerConfig(automation.trigger_config), ctx)
+  }
+
+  if (automation.trigger_type === 'form_submitted') {
+    return formTriggerMatches(parseFormTriggerConfig(automation.trigger_config), ctx, answers)
   }
 
   if (automation.trigger_type === 'tag_added') {

@@ -32,7 +32,12 @@ interface ApiReply {
   ok?: boolean
   code?: string
   errors?: Record<string, AnswerError>
-  confirmation?: { message: string | null; redirect_url: string | null; reference: string | null }
+  confirmation?: {
+    message: string | null
+    redirect_url: string | null
+    reference: string | null
+    whatsapp?: { url: string; label: string | null } | null
+  }
   token?: string
   name?: string
   size?: number
@@ -112,6 +117,8 @@ export function PublicForm(props: PublicFormProps) {
           message: data.confirmation.message ?? undefined,
           redirectUrl: data.confirmation.redirect_url,
           reference: data.confirmation.reference,
+          whatsappUrl: data.confirmation.whatsapp?.url ?? null,
+          whatsappLabel: data.confirmation.whatsapp?.label ?? null,
         }
       }
       return { ok: false, errors: data.errors, message: failureMessage(res.status, data.code) }

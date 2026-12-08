@@ -119,6 +119,41 @@ describe('sendLeadTemplate', () => {
     expect(run.context).toMatchObject({ conversation_id: 'conv-1', lead_auto_message: 'sent' })
   })
 
+  it('a website-form lead: form tokens, answers and the exact consent wording', async () => {
+    const FORM = '11111111-1111-4111-8111-111111111111'
+    tables.meta_leads.push(
+      lead({
+        id: 'lead-F',
+        page_id: null,
+        form_id: null,
+        campaign_name: 'Course enquiry',
+        full_name: 'Asha Rao',
+        consent_responses: { source: 'website_form', text: 'WhatsApp me about my course.', consented: true, received_at: '2026-12-03T09:58:00.000Z' },
+      }),
+    )
+    tables.forms = [{ id: FORM, account_id: 'A', title: 'Course enquiry' }]
+    tables.form_responses = [
+      {
+        id: 'resp-1',
+        account_id: 'A',
+        form_id: FORM,
+        name: 'Asha Rao',
+        answers: { course: 'py' },
+        schema_snapshot: {
+          sections: [{ id: 's1', title: '', fields: [{ id: 'course', type: 'dropdown', label: 'Course', options: [{ id: 'py', label: 'Python' }] }] }],
+        },
+      },
+    ]
+    await sendLeadTemplate(
+      input({
+        context: { lead_id: 'lead-F', form_response_id: 'resp-1' },
+        step: { template_name: 'lead_welcome', language: 'en_US', variables: { '1': '{{first_name | there}}', '2': '{{answer.course}} ({{form.title}})' } },
+      }),
+    )
+    expect(send.mock.calls[0][0].params).toEqual(['Asha', 'Python (Course enquiry)'])
+    expect(ledger()[0].consent_proof).toMatchObject({ whatsapp_consent: true, text: 'WhatsApp me about my course.' })
+  })
+
   it('uses the fallback when the lead has no name', async () => {
     theLead().full_name = null
     await sendLeadTemplate(input())
@@ -292,6 +327,16 @@ describe('leadRuleActivationIssues', () => {
     expect(await leadRuleActivationIssues(db, 'A', 'meta_lead_received', steps)).toEqual([
       { path: 'steps[1].no.steps[0].template_name', message: expect.stringContaining('draft_one') },
     ])
+  })
+
+  it('form rules: no checks when nothing is sent; otherwise the forms are checked too', async () => {
+    const FORM = '11111111-1111-4111-8111-111111111111'
+    tables.forms = [{ id: FORM, account_id: 'A', title: 'Feedback', settings: { create_lead: false }, schema: { sections: [] }, published_schema: null, deleted_at: null }]
+    const tagOnly = [{ step_type: 'add_tag', step_config: { tag_id: 't' } }]
+    tables.whatsapp_config = []
+    expect(await leadRuleActivationIssues(db, 'A', 'form_submitted', tagOnly, { form_ids: [FORM] })).toEqual([])
+    const issues = await leadRuleActivationIssues(db, 'A', 'form_submitted', steps.slice(0, 1), { form_ids: [FORM] })
+    expect(issues.map((i) => i.path)).toEqual(['trigger.form_ids', 'trigger.form_ids', 'trigger'])
   })
 
   it('needs WhatsApp connected', async () => {

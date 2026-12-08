@@ -295,6 +295,13 @@ async function announce(db: DbClient, a: Announcement) {
       context,
     }).catch((err) => console.error('[forms] new_contact_created dispatch failed:', err instanceof Error ? err.message : err))
   }
+  // Every response (new contact or not): rules filter by form and answer.
+  await runAutomationsForTrigger({
+    accountId: a.accountId,
+    triggerType: 'form_submitted',
+    contactId: a.contact?.id ?? null,
+    context,
+  }).catch((err) => console.error('[forms] form_submitted dispatch failed:', err instanceof Error ? err.message : err))
 
   const notify = a.settings.notify
   let recipients: string[] = []

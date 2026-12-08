@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { FormSchema } from './schema'
-import { confirmationFor, contactFromAnswers, normalisePhone, parseSubmitBody, spamReason } from './submission'
+import { confirmationFor, contactFromAnswers, normalisePhone, parseSubmitBody, spamReason, whatsappCtaFor } from './submission'
 import { SITEVERIFY_URL, turnstileKeys, verifyTurnstile } from './turnstile'
 
 const schema: FormSchema = {
@@ -92,12 +92,37 @@ describe('confirmationFor', () => {
       message: 'Thanks!',
       redirect_url: 'https://x.com/ok',
       reference: 'AB12CD34',
+      whatsapp: null,
     })
     expect(confirmationFor({ confirmation: { message: '', redirect_url: 'javascript:x' } }, null)).toEqual({
       message: null,
       redirect_url: null,
       reference: null,
+      whatsapp: null,
     })
+  })
+})
+
+describe('whatsappCtaFor', () => {
+  const cta = (over: Partial<{ enabled: boolean; text: string; button_label: string; phone: string }> = {}) => ({
+    whatsapp_cta: { enabled: true, text: '', button_label: '', phone: '919876543210', ...over },
+  })
+  const refLine = (r: string) => `Reference: ${r}`
+
+  it('opens wa.me with the business number and the reference in the message', () => {
+    const out = whatsappCtaFor(cta({ text: 'Hi, about {{ reference }} please', button_label: ' Chat ' }), 'AB12CD34', 'unused', refLine)
+    expect(out).toEqual({ url: `https://wa.me/919876543210?text=${encodeURIComponent('Hi, about AB12CD34 please')}`, label: 'Chat' })
+  })
+
+  it('adds the reference when the message has no {{reference}}, and uses the fallback text', () => {
+    const url = whatsappCtaFor(cta(), 'AB12CD34', 'Hi! I filled in Enquiry.', refLine)!.url
+    expect(decodeURIComponent(url.split('?text=')[1])).toBe('Hi! I filled in Enquiry.\nReference: AB12CD34')
+    expect(whatsappCtaFor(cta(), 'AB12CD34', 'x', refLine)!.label).toBeNull()
+  })
+
+  it('is off without the switch or a valid number', () => {
+    expect(whatsappCtaFor(cta({ enabled: false }), 'AB12CD34', 'x', refLine)).toBeNull()
+    for (const phone of ['', '09876543210', '12345']) expect(whatsappCtaFor(cta({ phone }), 'AB12CD34', 'x', refLine)).toBeNull()
   })
 })
 

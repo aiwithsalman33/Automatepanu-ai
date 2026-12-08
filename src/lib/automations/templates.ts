@@ -12,6 +12,8 @@ export type TemplateSlug =
   | 'lead_qualifier'
   | 'follow_up_reminder'
   | 'welcome_meta_leads'
+  | 'thank_form_submitters'
+  | 'form_follow_up_no_reply'
 
 export interface TemplateStepSeed {
   step_type: AutomationStepType
@@ -34,6 +36,25 @@ const t = getT('StarterAutomations')
 
 /** Tag the "Welcome new Meta leads" recipe puts on leads that never replied. */
 export const LEAD_NO_REPLY_TAG = 'lead-no-reply'
+/** Tags the website-form recipes put on people they messaged / who never replied. */
+export const FORM_THANKED_TAG = 'form-thanked'
+export const FORM_NO_REPLY_TAG = 'form-no-reply'
+
+/**
+ * Website-form rules start like Meta lead rules: only people who ticked the
+ * form's WhatsApp consent box, a number messaged in the last 24 h skipped.
+ */
+const FORM_RULE_DEFAULTS = { form_ids: [], require_consent: true, delay_minutes: 0, dedupe_hours: 24, business_hours: null }
+
+/** The first message after a form: an approved template, greeting by first name. */
+const FORM_FIRST_TEMPLATE: TemplateStepSeed = {
+  step_type: 'send_template',
+  step_config: {
+    template_name: '',
+    language: 'en_US',
+    variables: { '1': '{{first_name | there}}', '2': '{{form.title}}' },
+  },
+}
 
 /** Comma-separated keyword list from the catalogue → trimmed array. */
 function keywords(key: string): string[] {
@@ -170,6 +191,42 @@ export const AUTOMATION_TEMPLATES: Record<TemplateSlug, AutomationTemplateDefini
         parent_index: 2,
         branch: 'no',
       },
+    ],
+  },
+  thank_form_submitters: {
+    slug: 'thank_form_submitters',
+    name: t('thank_form_submitters.name'),
+    description: t('thank_form_submitters.description'),
+    // Every response to any form (pick forms in the builder). The person
+    // hasn't written to the business, so the first message is a template.
+    trigger_type: 'form_submitted',
+    trigger_config: { ...FORM_RULE_DEFAULTS },
+    steps: [
+      FORM_FIRST_TEMPLATE,
+      { step_type: 'add_tag', step_config: { tag_id: '', tag_name: FORM_THANKED_TAG } },
+      // Their reply lands with a teammate.
+      { step_type: 'assign_conversation', step_config: { mode: 'round_robin' } },
+    ],
+  },
+  form_follow_up_no_reply: {
+    slug: 'form_follow_up_no_reply',
+    name: t('form_follow_up_no_reply.name'),
+    description: t('form_follow_up_no_reply.description'),
+    trigger_type: 'form_submitted',
+    trigger_config: { ...FORM_RULE_DEFAULTS },
+    steps: [
+      FORM_FIRST_TEMPLATE,
+      { step_type: 'wait', step_config: { amount: 24, unit: 'hours' } },
+      { step_type: 'condition', step_config: { subject: 'lead_replied' } },
+      // No reply in 24 h: WhatsApp's window is closed, so the follow-up is a
+      // template too (pick it in the builder), and the contact is tagged.
+      {
+        step_type: 'send_template',
+        step_config: { template_name: '', language: 'en_US', variables: { '1': '{{first_name | there}}' } },
+        parent_index: 2,
+        branch: 'no',
+      },
+      { step_type: 'add_tag', step_config: { tag_id: '', tag_name: FORM_NO_REPLY_TAG }, parent_index: 2, branch: 'no' },
     ],
   },
 }

@@ -1359,6 +1359,10 @@
         "meta_lead_received": {
           "label": "Meta lead received",
           "hint": "Someone submits one of your Meta Lead Ads forms"
+        },
+        "form_submitted": {
+          "label": "Form submitted",
+          "hint": "Someone submits one of your website forms"
         }
       },
       "trigger": "Trigger",
@@ -1538,7 +1542,9 @@
           "campaign": "Campaign name",
           "adset": "Ad set name",
           "ad": "Ad name",
-          "page": "Page name"
+          "page": "Page name",
+          "formTitle": "Form title",
+          "answer": "Answer: {label}"
         },
         "fallbackHint": "Text after | is used when the lead left that field empty, e.g. {example}. Plain text is sent as it is.",
         "headerText": "Header value",
@@ -1557,9 +1563,26 @@
           "campaign": "Modular Kitchen",
           "adset": "Bengaluru 25–45",
           "ad": "Video 1",
-          "page": "Sharma Interiors"
+          "page": "Sharma Interiors",
+          "formTitle": "Kitchen enquiry"
         },
         "fallbackWord": "there"
+      },
+      "form": {
+        "noForms": "No forms yet. Create one under Forms, then come back to pick it.",
+        "forms": "Forms",
+        "anyForm": "Any form",
+        "draftForm": "{title} (draft)",
+        "answerFilter": "Only when this question…",
+        "anyAnswer": "Any answers",
+        "answerValue": "Answer",
+        "pickAnswer": "Pick an answer",
+        "answerPlaceholder": "Exact answer (not case-sensitive)",
+        "answerHint": "Runs only when “{question}” has this answer.",
+        "answerOneForm": "To filter on an answer, pick a single form.",
+        "noLeadsWarning": "{forms}: doesn’t create leads, so WhatsApp messages are skipped. Turn on “Create a lead” in the form’s settings.",
+        "noConsentWarning": "{forms}: no WhatsApp opt-in box, so everyone is skipped while consent is required. Add a consent question and tick “This is the WhatsApp opt-in”.",
+        "consentHint": "Only message people who ticked the form’s WhatsApp opt-in box."
       }
     }
   },
@@ -2920,6 +2943,14 @@
     "welcome_meta_leads": {
       "name": "Welcome new Meta leads on WhatsApp",
       "description": "Send an approved template to every new lead who opted in, then assign and tag the ones who don’t reply within 4 hours."
+    },
+    "thank_form_submitters": {
+      "name": "Thank form submitters on WhatsApp",
+      "description": "Send an approved template to everyone who fills in a form and opted in, tag them and assign the chat."
+    },
+    "form_follow_up_no_reply": {
+      "name": "Follow up if no reply in 24 h",
+      "description": "Thank people for their form on WhatsApp, then send a follow-up template and tag them if they don’t reply within a day."
     }
   },
   "StarterFlows": {
@@ -3038,7 +3069,8 @@
       "conversationNotInAccount": "conversation does not belong to this account",
       "noContactForConversation": "cannot resolve conversation: no contact",
       "noConversation": "cannot send: contact has no existing conversation",
-      "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation"
+      "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation",
+      "formNoLead": "This form doesn’t create leads, so no WhatsApp message was sent (there’s no consent record to check)."
     }
   },
   "Validation": {
@@ -3127,14 +3159,18 @@
       "scheduleRequired": "schedule is required",
       "replyIdRequired": "at least one reply id is required",
       "replyIdsEmpty": "reply ids cannot be empty strings",
-      "leadFirstMessageTemplate": "A lead rule’s first message must be an approved WhatsApp template.",
+      "leadFirstMessageTemplate": "This rule’s first message must be an approved WhatsApp template: the person hasn’t written to you yet.",
       "leadDelayInvalid": "The delay must be between 0 and 1440 minutes.",
       "leadDedupeInvalid": "The duplicate window must be between 0 and 168 hours.",
       "leadBusinessHoursInvalid": "Business hours need a start and an end time that differ.",
       "leadBusinessHoursTimezone": "Pick a valid time zone for business hours.",
       "leadFilterIdInvalid": "A Page, form or campaign filter has an invalid id.",
       "leadWhatsAppNotConnected": "Connect WhatsApp before switching on a lead rule.",
-      "leadTemplateNotApproved": "The template “{name}” isn’t approved on WhatsApp yet."
+      "leadTemplateNotApproved": "The template “{name}” isn’t approved on WhatsApp yet.",
+      "formAnswerFilterInvalid": "Pick the answer this rule waits for, or set the question back to “Any answers”.",
+      "formMissing": "One of the picked forms no longer exists. Pick the forms again.",
+      "formNoLeads": "“{form}” doesn’t create leads. Turn on “Create a lead” in its settings so WhatsApp messages can be tracked.",
+      "formNoConsent": "“{form}” has no WhatsApp opt-in box. Add a consent question marked as the WhatsApp opt-in, or turn off the consent requirement in the trigger."
     },
     "templates": {
       "nameRequired": "Template name is required.",
@@ -4528,13 +4564,14 @@
       "no_fields": "Add at least one question.",
       "no_contact_field": "This form creates leads, so it needs a phone or email question.",
       "contact_field_unmapped": "Set a phone or email question to “Save to contact field: Phone / Email” so responses can be linked to a contact.",
-      "consent_required": "A WhatsApp automation runs on this form, so it needs a consent checkbox.",
+      "consent_required": "A WhatsApp automation runs on this form, so it needs a consent checkbox marked “This is the WhatsApp opt-in”.",
       "empty_options": "“{field}” needs at least one option, and every option needs text.",
       "empty_label": "A question has no text.",
       "duplicate_id": "Two items share the id {id}. Duplicate one of them again.",
       "unsafe_pattern": "The pattern on “{field}” is too complex to check safely. Simplify it.",
       "bad_logic": "A logic rule on “{field}” points at a question or section that no longer exists.",
-      "missing_file_settings": "Choose which files “{field}” accepts."
+      "missing_file_settings": "Choose which files “{field}” accepts.",
+      "whatsapp_cta_phone": "The “Continue on WhatsApp” button needs your WhatsApp number (Settings → After submitting)."
     },
     "editor": {
       "save": {
@@ -4741,7 +4778,12 @@
         "ctaText": "Message they send",
         "ctaTextHint": "Their reference number is added at the end, so the chat links back to the response.",
         "ctaTextPlaceholder": "Hi! I just filled in your form.",
-        "ctaFree": "Free alternative to a template: when the person sends this message, WhatsApp’s 24-hour window opens and your team or automations can reply at no template cost."
+        "ctaFree": "Free alternative to a template: when the person sends this message, WhatsApp’s 24-hour window opens and your team or automations can reply at no template cost.",
+        "ctaPhone": "Your WhatsApp number",
+        "ctaPhoneHint": "With the country code, digits only, e.g. 919876543210.",
+        "ctaPhoneConnected": "Use connected number",
+        "ctaPhoneNone": "No connected WhatsApp number found. Type it in instead.",
+        "ctaPhoneInvalid": "Enter the full number with the country code (7–15 digits, no leading 0)."
       },
       "notify": {
         "title": "Notifications",
@@ -4858,7 +4900,9 @@
     "uploadUnavailable": "File uploads aren’t available right now.",
     "fileType": "This type of file isn’t accepted here.",
     "honeypot": "Leave this field empty",
-    "securityCheck": "Security check"
+    "securityCheck": "Security check",
+    "ctaDefaultText": "Hi! I just filled in “{form}”.",
+    "ctaReferenceLine": "Reference: {reference}"
   },
   "FormEmails": {
     "subject": "New response to {form}: {name}",

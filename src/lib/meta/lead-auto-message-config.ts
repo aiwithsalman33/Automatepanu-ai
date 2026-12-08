@@ -28,14 +28,22 @@ export interface LeadBusinessHours {
   timezone: string
 }
 
-export interface LeadTriggerConfig {
-  pageIds: string[]
-  formIds: string[]
-  campaignIds: string[]
+/**
+ * Consent, timing and duplicate settings every lead-style rule shares
+ * (Meta leads and website forms): how the first template is guarded and
+ * when the run starts.
+ */
+export interface RunTiming {
   requireConsent: boolean
   delayMinutes: number
   businessHours: LeadBusinessHours | null
   dedupeHours: number
+}
+
+export interface LeadTriggerConfig extends RunTiming {
+  pageIds: string[]
+  formIds: string[]
+  campaignIds: string[]
 }
 
 const META_ID = /^[0-9]{1,30}$/
@@ -50,9 +58,13 @@ function intIn(v: unknown, min: number, max: number, fallback: number): number {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback
 }
 
-/** Read a stored trigger_config leniently; bad values fall back to defaults. */
-export function parseLeadTriggerConfig(raw: unknown): LeadTriggerConfig {
-  const c = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
+export function asConfigObject(raw: unknown): Record<string, unknown> {
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
+}
+
+/** The shared consent / delay / business hours / duplicate settings, leniently. */
+export function parseRunTiming(raw: unknown): RunTiming {
+  const c = asConfigObject(raw)
   const bh = c.business_hours as Record<string, unknown> | null | undefined
   const businessHours =
     bh && typeof bh === 'object' && typeof bh.start === 'string' && typeof bh.end === 'string' &&
@@ -60,13 +72,21 @@ export function parseLeadTriggerConfig(raw: unknown): LeadTriggerConfig {
       ? { start: bh.start, end: bh.end, timezone: bh.timezone as string }
       : null
   return {
-    pageIds: ids(c.page_ids),
-    formIds: ids(c.form_ids),
-    campaignIds: ids(c.campaign_ids),
     requireConsent: c.require_consent !== false,
     delayMinutes: intIn(c.delay_minutes, 0, LEAD_DELAY_MAX_MINUTES, 0),
     businessHours,
     dedupeHours: intIn(c.dedupe_hours, 0, LEAD_DEDUPE_MAX_HOURS, LEAD_DEDUPE_DEFAULT_HOURS),
+  }
+}
+
+/** Read a stored trigger_config leniently; bad values fall back to defaults. */
+export function parseLeadTriggerConfig(raw: unknown): LeadTriggerConfig {
+  const c = asConfigObject(raw)
+  return {
+    pageIds: ids(c.page_ids),
+    formIds: ids(c.form_ids),
+    campaignIds: ids(c.campaign_ids),
+    ...parseRunTiming(c),
   }
 }
 
@@ -79,7 +99,7 @@ export type LeadTriggerIssue =
 
 /** Strict check for activation: what parseLeadTriggerConfig would silently fix. */
 export function leadTriggerIssues(raw: unknown): { path: string; issue: LeadTriggerIssue }[] {
-  const c = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {}
+  const c = asConfigObject(raw)
   const out: { path: string; issue: LeadTriggerIssue }[] = []
   for (const key of ['page_ids', 'form_ids', 'campaign_ids']) {
     const v = c[key]
@@ -87,6 +107,13 @@ export function leadTriggerIssues(raw: unknown): { path: string; issue: LeadTrig
       out.push({ path: `trigger.${key}`, issue: 'filterIdInvalid' })
     }
   }
+  return [...out, ...runTimingIssues(c)]
+}
+
+/** Strict check of the shared settings: what parseRunTiming would silently fix. */
+export function runTimingIssues(raw: unknown): { path: string; issue: LeadTriggerIssue }[] {
+  const c = asConfigObject(raw)
+  const out: { path: string; issue: LeadTriggerIssue }[] = []
   if (c.delay_minutes !== undefined) {
     const n = c.delay_minutes
     if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > LEAD_DELAY_MAX_MINUTES) {
@@ -148,7 +175,7 @@ export function nextWithinHours(at: Date, hours: LeadBusinessHours): Date {
 }
 
 /** When a lead's run should start: after the delay, inside business hours. */
-export function leadRunAt(cfg: LeadTriggerConfig, now: Date): Date {
+export function leadRunAt(cfg: Pick<RunTiming, 'delayMinutes' | 'businessHours'>, now: Date): Date {
   const after = new Date(now.getTime() + cfg.delayMinutes * 60_000)
   return cfg.businessHours ? nextWithinHours(after, cfg.businessHours) : after
 }
@@ -172,11 +199,34 @@ export const LEAD_TOKENS = [
   'page.name',
 ] as const
 
-export type LeadToken = (typeof LEAD_TOKENS)[number]
-export type LeadVars = Partial<Record<LeadToken, string | null>>
+/**
+ * Website-form tokens: a bare `{{first_name}}`, the form's title and any
+ * answer by question id,
+ * e.g. `{{answer.course | your course}}` (the builder lists the questions).
+ */
+export const FORM_TOKENS = ['first_name', 'form.title'] as const
+export const ANSWER_TOKEN_PREFIX = 'answer.'
 
-/** Dotted keys only, so WhatsApp's own `{{1}}` / `{{name}}` never match. */
-const TOKEN = /\{\{\s*([a-z_]+\.[a-z_]+)\s*(?:\|\s*([^}]*?)\s*)?\}\}/gi
+export type LeadToken = (typeof LEAD_TOKENS)[number] | (typeof FORM_TOKENS)[number]
+/** Token → value. `answer.<fieldId>` keys keep the question id's case. */
+export type LeadVars = Partial<Record<LeadToken, string | null>> & Record<string, string | null | undefined>
+
+/** Bare (undotted) tokens. Anything else without a dot is left alone. */
+const BARE_TOKENS = new Set(['first_name'])
+
+/**
+ * Dotted keys (`lead.city`, `answer.Q_1a`) plus the bare ones above, so
+ * WhatsApp's own `{{1}}` / `{{name}}` never match.
+ */
+const TOKEN = /\{\{\s*([a-z_]+(?:\.[a-z0-9_-]+)?)\s*(?:\|\s*([^}]*?)\s*)?\}\}/gi
+
+/** The vars key for a token as written: namespace lower-cased, answer ids kept as is. */
+function tokenKey(raw: string): string | null {
+  const dot = raw.indexOf('.')
+  if (dot < 0) return BARE_TOKENS.has(raw.toLowerCase()) ? raw.toLowerCase() : null
+  const ns = raw.slice(0, dot).toLowerCase()
+  return ns === 'answer' ? `${ANSWER_TOKEN_PREFIX}${raw.slice(dot + 1)}` : raw.toLowerCase()
+}
 
 /**
  * Fill `{{lead.first_name | there}}`-style tokens. A token with no value
@@ -185,8 +235,10 @@ const TOKEN = /\{\{\s*([a-z_]+\.[a-z_]+)\s*(?:\|\s*([^}]*?)\s*)?\}\}/gi
  */
 export function renderLeadValue(raw: string, vars: LeadVars): string {
   return raw
-    .replace(TOKEN, (_, key: string, fallback?: string) => {
-      const v = vars[key.toLowerCase() as LeadToken]
+    .replace(TOKEN, (whole: string, key: string, fallback?: string) => {
+      const k = tokenKey(key)
+      if (!k) return whole
+      const v = vars[k]
       return v && v.trim() ? v.trim() : (fallback ?? '')
     })
     .trim()
@@ -200,8 +252,6 @@ export function firstName(fullName: string | null | undefined): string | null {
 
 /** True when the value uses at least one lead token. */
 export function usesLeadTokens(raw: string): boolean {
-  TOKEN.lastIndex = 0
-  const hit = TOKEN.test(raw)
-  TOKEN.lastIndex = 0
-  return hit
+  for (const m of raw.matchAll(TOKEN)) if (tokenKey(m[1])) return true
+  return false
 }
