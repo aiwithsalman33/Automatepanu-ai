@@ -43,3 +43,39 @@ describe("next.config dev-only pages", () => {
     expect(config(PHASE_PRODUCTION_BUILD).pageExtensions).not.toContain("dev.tsx");
   });
 });
+
+type Cond = { type: string; key: string; value?: string };
+
+/** Final headers for a path + query, applying has / missing like Next does. */
+async function headersFor(pathname: string, query: Record<string, string> = {}) {
+  const rules = (await nextConfig.headers?.()) ?? [];
+  const matches = (c: Cond) => c.type === "query" && c.key in query && (c.value === undefined || query[c.key] === c.value);
+  const out = new Map<string, string>();
+  for (const rule of rules as { source: string; has?: Cond[]; missing?: Cond[]; headers: { key: string; value: string }[] }[]) {
+    if (!getPathMatch(rule.source, { strict: true })(pathname)) continue;
+    if (rule.has && !rule.has.every(matches)) continue;
+    if (rule.missing && rule.missing.some(matches)) continue;
+    for (const h of rule.headers) out.set(h.key.toLowerCase(), h.value);
+  }
+  return out;
+}
+
+describe("next.config framing", () => {
+  it.each(["/dashboard", "/forms/abc/edit", "/login", "/"])("never lets %s be framed", async (pathname) => {
+    expect((await headersFor(pathname)).get("x-frame-options")).toBe("DENY");
+  });
+
+  it("keeps a public form unframeable by default", async () => {
+    const h = await headersFor("/f/AbCdEfGhIjKl1234");
+    expect(h.get("x-frame-options")).toBe("DENY");
+    expect(h.get("content-security-policy")).toBe("frame-ancestors 'none'");
+  });
+
+  it("lets any site frame the embed variant of a public form", async () => {
+    const h = await headersFor("/f/AbCdEfGhIjKl1234", { embed: "1" });
+    expect(h.has("x-frame-options")).toBe(false);
+    expect(h.get("content-security-policy")).toBe("frame-ancestors *");
+    expect(h.get("content-security-policy-report-only")).not.toContain("frame-ancestors");
+    expect(h.get("content-security-policy-report-only")).toContain("challenges.cloudflare.com");
+  });
+});

@@ -4840,6 +4840,21 @@
     "back": "Atrás",
     "submit": "Enviar",
     "next": "Siguiente",
-    "privacy": "Lee nuestra <link>política de privacidad</link>."
+    "privacy": "Lee nuestra <link>política de privacidad</link>.",
+    "closedTitle": "Este formulario está cerrado",
+    "closedBody": "Ya no acepta respuestas.",
+    "expiredBody": "El plazo para responder ha terminado.",
+    "fullBody": "Ya recibió todas las respuestas que admite.",
+    "busyTitle": "Espera un momento",
+    "busyBody": "Demasiadas solicitudes desde tu conexión. Espera un minuto y vuelve a cargar la página.",
+    "captchaRequired": "Completa la comprobación de seguridad que hay sobre el botón.",
+    "captchaFailed": "La comprobación de seguridad no se superó. Inténtalo de nuevo.",
+    "alreadyResponded": "Ya has respondido este formulario.",
+    "tooManyAttempts": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "fixErrors": "Revisa las respuestas marcadas.",
+    "uploadUnavailable": "La subida de archivos no está disponible ahora mismo.",
+    "fileType": "Aquí no se acepta este tipo de archivo.",
+    "honeypot": "Deja este campo vacío",
+    "securityCheck": "Comprobación de seguridad"
   }
 }

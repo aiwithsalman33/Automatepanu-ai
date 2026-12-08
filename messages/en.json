@@ -4840,6 +4840,21 @@
     "back": "Back",
     "submit": "Submit",
     "next": "Next",
-    "privacy": "Read our <link>privacy policy</link>."
+    "privacy": "Read our <link>privacy policy</link>.",
+    "closedTitle": "This form is closed",
+    "closedBody": "It isn’t accepting responses any more.",
+    "expiredBody": "The deadline for responses has passed.",
+    "fullBody": "It has received all the responses it can take.",
+    "busyTitle": "Please wait a moment",
+    "busyBody": "Too many requests from your connection. Wait a minute, then reload the page.",
+    "captchaRequired": "Please complete the security check above the button.",
+    "captchaFailed": "The security check didn’t pass. Please try it again.",
+    "alreadyResponded": "You’ve already responded to this form.",
+    "tooManyAttempts": "Too many attempts. Please wait a minute and try again.",
+    "fixErrors": "Please check the highlighted answers.",
+    "uploadUnavailable": "File uploads aren’t available right now.",
+    "fileType": "This type of file isn’t accepted here.",
+    "honeypot": "Leave this field empty",
+    "securityCheck": "Security check"
   }
 }

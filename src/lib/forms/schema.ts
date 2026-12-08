@@ -74,7 +74,7 @@ export const LIMITS = {
   patternInput: 500,
   fileMaxMb: 25,
   fileMaxFiles: 10,
-  uploadToken: 512,
+  uploadToken: 2048,
   hiddenValue: 500,
   title: 200,
   description: 5000,
