@@ -3444,6 +3444,21 @@
       "invalidBody": "Não foi possível ler as configurações de atribuição automática. Tente novamente.",
       "notAMember": "Somente proprietários, administradores e agentes deste espaço podem estar no rodízio.",
       "noOneInRotation": "Dê a pelo menos um colega uma parte maior que 0, ou desative a atribuição automática."
+    },
+    "forms": {
+      "unexpected": "Algo deu errado. Tente novamente.",
+      "invalidQuery": "Filtros inválidos.",
+      "invalidBody": "A solicitação não é válida.",
+      "invalidTitle": "Dê ao formulário um título de até 200 caracteres.",
+      "invalidSchema": "Não foi possível salvar as perguntas. Recarregue a página e tente novamente.",
+      "invalidSettings": "Uma das configurações não é válida.",
+      "invalidTheme": "Uma das configurações de aparência não é válida.",
+      "notFound": "Formulário não encontrado.",
+      "notReady": "Corrija os problemas listados antes de publicar.",
+      "publishConflict": "Outra pessoa acabou de publicar este formulário. Recarregue para ver a versão mais recente.",
+      "notPublished": "Só é possível encerrar um formulário publicado.",
+      "notClosed": "Este formulário não está encerrado.",
+      "copySuffix": "cópia"
     }
   },
   "Marketing": {
@@ -3804,7 +3819,8 @@
       "notifications": "Avisos",
       "more": "Mais",
       "ads": "Anúncios",
-      "leads": "Leads"
+      "leads": "Leads",
+      "forms": "Formulários"
     },
     "navGroup": {
       "crm": "CRM",
@@ -3823,7 +3839,8 @@
       "notifications": "Notificações",
       "settings": "Configurações",
       "ads": "Anúncios",
-      "leads": "Leads"
+      "leads": "Leads",
+      "forms": "Formulários"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (celular)",
@@ -4309,5 +4326,520 @@
     "variableEmpty": "A variável {variable} não tem valor para este lead. Adicione um valor alternativo, por exemplo “| tudo bem”.",
     "retrying": "Será tentado de novo: {reason}",
     "sentDetail": "modelo enviado ao lead pela Meta ({id})"
+  },
+  "Forms": {
+    "subtitle": "Crie formulários, compartilhe um link e receba cada resposta no seu CRM.",
+    "status": {
+      "draft": "Rascunho",
+      "published": "Publicado",
+      "closed": "Encerrado"
+    },
+    "filters": {
+      "all": "Todos",
+      "search": "Buscar formulários"
+    },
+    "newForm": "Novo formulário",
+    "edit": "Editar",
+    "open": "Abrir",
+    "copyLink": "Copiar link",
+    "duplicate": "Duplicar",
+    "close": "Encerrar formulário",
+    "reopen": "Reabrir formulário",
+    "delete": "Excluir",
+    "cancel": "Cancelar",
+    "actions": "Ações de {title}",
+    "linkCopied": "Link copiado.",
+    "duplicated": "Formulário duplicado.",
+    "closed": "Formulário encerrado. Ele não aceita mais respostas.",
+    "reopened": "Formulário reaberto.",
+    "deleted": "Formulário excluído.",
+    "actionFailed": "Não funcionou. Tente novamente.",
+    "loadFailed": "Não foi possível carregar seus formulários.",
+    "emptyTitle": "Nenhum formulário ainda",
+    "emptyDescription": "Crie um formulário de contato, consulta ou inscrição e compartilhe o link onde quiser. As respostas chegam aqui e na página de Leads.",
+    "emptyFiltered": "Nenhum formulário corresponde a estes filtros.",
+    "columns": {
+      "title": "Formulário",
+      "status": "Status",
+      "responses": "Respostas",
+      "lastResponse": "Última resposta",
+      "createdBy": "Criado por",
+      "actions": "Ações"
+    },
+    "responsesCount": "{count, plural, one {# resposta} other {# respostas}}",
+    "deleteTitle": "Excluir “{title}”?",
+    "deleteWithResponses": "{count, plural, one {Este formulário tem # resposta.} other {Este formulário tem # respostas.}} O formulário é encerrado e sai desta lista; as respostas e os leads gerados continuam no seu CRM.",
+    "deleteEmpty": "Ninguém respondeu a este formulário ainda. Ele será excluído permanentemente.",
+    "new": {
+      "title": "Novo formulário",
+      "description": "Comece com um modelo ou um formulário em branco. Você pode mudar tudo depois.",
+      "failed": "Não foi possível criar o formulário.",
+      "kinds": {
+        "blank": {
+          "name": "Formulário em branco",
+          "hint": "Nome, telefone e email para começar."
+        },
+        "contact": {
+          "name": "Fale conosco",
+          "hint": "Nome, telefone, email e uma mensagem."
+        },
+        "enquiry": {
+          "name": "Consulta / Lead",
+          "hint": "Duas etapas: dados de contato e o que a pessoa precisa."
+        },
+        "event": {
+          "name": "Inscrição em evento",
+          "hint": "Participantes, convidados e sessões. Uma por telefone."
+        },
+        "feedback": {
+          "name": "Feedback",
+          "hint": "Avaliação por estrelas, recomendação e comentários."
+        },
+        "appointment": {
+          "name": "Pedido de agendamento",
+          "hint": "Data, horário e motivo preferidos."
+        }
+      }
+    },
+    "templates": {
+      "fields": {
+        "name": "Nome completo",
+        "phone": "Número de WhatsApp",
+        "email": "Email",
+        "city": "Cidade",
+        "company": "Empresa",
+        "whatsappConsent": "Aceito receber atualizações sobre minha solicitação pelo WhatsApp."
+      },
+      "blank": {
+        "title": "Formulário sem título"
+      },
+      "contact": {
+        "title": "Fale conosco",
+        "description": "Deixe seus dados e retornaremos em breve.",
+        "message": "Como podemos ajudar?",
+        "thanks": "Obrigado pelo contato! Responderemos em breve."
+      },
+      "enquiry": {
+        "title": "Consulta",
+        "description": "Conte um pouco sobre o que você procura.",
+        "interest": "No que você tem interesse?",
+        "optionA": "Produto A",
+        "optionB": "Produto B",
+        "optionC": "Outra coisa",
+        "budget": "Seu orçamento",
+        "budgetLow": "Menos de ₹50.000",
+        "budgetMid": "₹50.000 – ₹2.00.000",
+        "budgetHigh": "Mais de ₹2.00.000",
+        "timeline": "Quando você pretende comprar?",
+        "timelineNow": "Agora mesmo",
+        "timelineMonth": "Em até um mês",
+        "timelineLater": "Mais tarde",
+        "notes": "Algo mais que devemos saber?",
+        "sectionDetails": "Sua necessidade",
+        "thanks": "Obrigado! Nossa equipe entrará em contato em breve."
+      },
+      "event": {
+        "title": "Inscrição no evento",
+        "description": "Garanta sua vaga.",
+        "guests": "Número de participantes",
+        "sessions": "Quais sessões você vai assistir?",
+        "sessionMorning": "Manhã",
+        "sessionAfternoon": "Tarde",
+        "sessionEvening": "Noite",
+        "thanks": "Inscrição feita! Até lá."
+      },
+      "feedback": {
+        "title": "Feedback",
+        "description": "Conte como nos saímos. Leva só um minuto.",
+        "overall": "Como foi sua experiência?",
+        "recommend": "Qual a probabilidade de você nos recomendar a um amigo?",
+        "notLikely": "Pouco provável",
+        "veryLikely": "Muito provável",
+        "better": "O que poderíamos fazer melhor?",
+        "thanks": "Obrigado pelo seu feedback!"
+      },
+      "appointment": {
+        "title": "Agendar um horário",
+        "description": "Escolha um horário que funcione para você e confirmaremos pelo WhatsApp.",
+        "date": "Data preferida",
+        "time": "Horário preferido",
+        "reason": "Motivo da visita",
+        "thanks": "Pedido recebido. Confirmaremos seu agendamento em breve."
+      },
+      "newField": {
+        "short_text": "Pergunta",
+        "paragraph": "Sua mensagem",
+        "email": "Email",
+        "phone": "Número de telefone",
+        "number": "Número",
+        "date": "Data",
+        "time": "Horário",
+        "dropdown": "Escolha uma opção",
+        "multiple_choice": "Escolha uma opção",
+        "checkboxes": "Marque todas que se aplicam",
+        "linear_scale": "Como você avaliaria?",
+        "rating": "Avaliação",
+        "file_upload": "Envie um arquivo",
+        "consent": "Aceito ser contatado pelo WhatsApp sobre minha solicitação.",
+        "heading": "Título",
+        "description": "Descrição",
+        "hidden": "Valor oculto",
+        "option": "Opção",
+        "descriptionText": "Adicione um texto aqui."
+      }
+    },
+    "fieldTypes": {
+      "short_text": "Resposta curta",
+      "paragraph": "Parágrafo",
+      "email": "Email",
+      "phone": "Telefone",
+      "number": "Número",
+      "date": "Data",
+      "time": "Horário",
+      "dropdown": "Lista suspensa",
+      "multiple_choice": "Múltipla escolha",
+      "checkboxes": "Caixas de seleção",
+      "linear_scale": "Escala linear",
+      "rating": "Avaliação",
+      "file_upload": "Envio de arquivo",
+      "consent": "Caixa de consentimento",
+      "heading": "Título",
+      "description": "Texto",
+      "hidden": "Campo oculto"
+    },
+    "languages": {
+      "en": "English",
+      "es": "Español",
+      "ko": "한국어",
+      "pt": "Português"
+    },
+    "responses": {
+      "count": "{count, plural, one {# resposta até agora} other {# respostas até agora}}",
+      "emptyTitle": "Nenhuma resposta ainda",
+      "emptyDraft": "Publique o formulário e compartilhe o link para começar a receber respostas.",
+      "emptyDescription": "Compartilhe o link para começar a receber respostas. Cada uma também aparece na página de Leads."
+    },
+    "publishIssues": {
+      "title": "Quase pronto para publicar",
+      "description": "Corrija isto primeiro:",
+      "untitled": "Pergunta sem título",
+      "ok": "OK",
+      "no_fields": "Adicione pelo menos uma pergunta.",
+      "no_contact_field": "Este formulário cria leads, então precisa de uma pergunta de telefone ou email.",
+      "contact_field_unmapped": "Defina uma pergunta de telefone ou email como “Salvar no campo do contato: Telefone / Email” para vincular as respostas a um contato.",
+      "consent_required": "Uma automação de WhatsApp usa este formulário, então ele precisa de uma caixa de consentimento.",
+      "empty_options": "“{field}” precisa de pelo menos uma opção, e todas precisam de texto.",
+      "empty_label": "Há uma pergunta sem texto.",
+      "duplicate_id": "Dois itens compartilham o id {id}. Duplique um deles novamente.",
+      "unsafe_pattern": "O padrão de “{field}” é complexo demais para verificar com segurança. Simplifique.",
+      "bad_logic": "Uma regra de lógica de “{field}” aponta para uma pergunta ou seção que não existe mais.",
+      "missing_file_settings": "Escolha quais arquivos “{field}” aceita."
+    },
+    "editor": {
+      "save": {
+        "saved": "Salvo",
+        "unsaved": "Alterações não salvas",
+        "saving": "Salvando…",
+        "error": "Não salvo"
+      },
+      "back": "Voltar aos formulários",
+      "notFound": "Este formulário não existe ou foi excluído.",
+      "loadFailed": "Não foi possível carregar este formulário.",
+      "saveFirst": "Não foi possível salvar suas últimas alterações. Tente novamente.",
+      "publishedFirst": "Seu formulário está no ar! Compartilhe o link para receber respostas.",
+      "published": "Alterações publicadas.",
+      "publishFailed": "Não foi possível publicar o formulário.",
+      "share": "Compartilhar",
+      "publish": "Publicar",
+      "publishChanges": "Publicar alterações",
+      "upToDate": "Publicado",
+      "unpublishedNote": "Você tem alterações que ainda não estão no ar. As pessoas veem a última versão publicada até você publicar de novo.",
+      "notTaking": {
+        "draft": "Não publicado",
+        "closed": "Encerrado",
+        "expired": "Passou da data de encerramento",
+        "full": "Limite de respostas atingido"
+      },
+      "tabs": {
+        "questions": "Perguntas",
+        "responses": "Respostas",
+        "settings": "Configurações"
+      },
+      "palette": {
+        "contact": "Contato",
+        "text": "Texto e números",
+        "choice": "Opções",
+        "scale": "Escalas",
+        "other": "Outros",
+        "layout": "Layout"
+      },
+      "paletteTitle": "Adicionar uma pergunta",
+      "dragHandle": "Arraste para reordenar “{label}”",
+      "untitled": "Pergunta sem título",
+      "customField": "Campo personalizado",
+      "hidePreview": "Ocultar prévia",
+      "showPreview": "Mostrar prévia",
+      "formTitle": "Título do formulário",
+      "formDescription": "Descrição do formulário (opcional)",
+      "sectionN": "Seção {n} de {total}",
+      "sectionUp": "Mover seção para cima",
+      "sectionDown": "Mover seção para baixo",
+      "sectionDelete": "Excluir seção",
+      "sectionTitle": "Título da seção (opcional)",
+      "sectionDescription": "Descrição da seção (opcional)",
+      "emptySection": "Adicione uma pergunta ou arraste uma para cá.",
+      "addQuestion": "Adicionar pergunta",
+      "addSection": "Adicionar seção",
+      "preview": "Prévia",
+      "device": "Tamanho da prévia",
+      "desktop": "Computador",
+      "mobile": "Celular",
+      "deletePublishedTitle": "Excluir esta pergunta?",
+      "deletePublishedBody": "Esta pergunta está no formulário publicado. As respostas antigas mantêm seus dados; as novas não a terão depois que você publicar de novo.",
+      "deleteQuestion": "Excluir pergunta",
+      "deleteSectionTitle": "Excluir esta seção?",
+      "deleteSectionBody": "Mantenha as perguntas (elas vão para a seção anterior) ou exclua-as também.",
+      "deleteSectionPublished": "Algumas perguntas estão no formulário publicado. As respostas antigas mantêm seus dados de qualquer forma.",
+      "deleteSectionKeep": "Manter perguntas",
+      "deleteSectionAll": "Excluir tudo",
+      "field": {
+        "param": "Parâmetro de URL",
+        "paramHint": "Preenchido pelo link, por exemplo ?utm_source=instagram. As pessoas nunca o veem.",
+        "consentText": "Texto do consentimento",
+        "headingText": "Título",
+        "question": "Pergunta",
+        "text": "Texto",
+        "help": "Texto de ajuda (opcional)",
+        "placeholder": "Texto de exemplo (opcional)",
+        "options": "Opções",
+        "optionN": "Opção {n}",
+        "optionUp": "Mover opção para cima",
+        "optionDown": "Mover opção para baixo",
+        "optionRemove": "Remover opção",
+        "addOption": "Adicionar opção",
+        "scaleFrom": "De",
+        "scaleTo": "Até",
+        "scaleMinLabel": "Rótulo do menor valor (opcional)",
+        "scaleMaxLabel": "Rótulo do maior valor (opcional)",
+        "stars": "Número de estrelas",
+        "fileKinds": "Arquivos aceitos",
+        "kinds": {
+          "image": "Imagens",
+          "pdf": "PDF",
+          "document": "Documentos",
+          "spreadsheet": "Planilhas",
+          "audio": "Áudio",
+          "video": "Vídeo"
+        },
+        "fileMaxSize": "Arquivo maior",
+        "fileMaxFiles": "Arquivos por resposta",
+        "defaultCountry": "Código de país padrão",
+        "defaultCountryHint": "Usado quando alguém digita um número sem código de país.",
+        "accountDefault": "Padrão do espaço",
+        "whatsappConsent": "Este é o consentimento do WhatsApp",
+        "whatsappConsentHint": "Ao marcar, as automações de WhatsApp podem enviar mensagens para esta pessoa. O texto exato fica salvo com cada resposta.",
+        "validation": "Regras de resposta",
+        "minLength": "Mínimo de caracteres",
+        "maxLength": "Máximo de caracteres",
+        "pattern": "Padrão (expressão regular)",
+        "patternUnsafe": "Complexo demais para verificar com segurança: evite grupos repetidos como (a+)+.",
+        "patternHint": "Opcional, por exemplo '^[0-9]{6}$' para um CEP de 6 dígitos.",
+        "minSelected": "Escolher pelo menos",
+        "maxSelected": "Escolher no máximo",
+        "min": "Menor número",
+        "max": "Maior número",
+        "mapsTo": "Salvar no campo do contato",
+        "mapsToHint": "Preenche este campo do contato quando estiver vazio. Dados existentes nunca são substituídos.",
+        "mapsToNone": "Não salvar no contato",
+        "mapsToContact": "Contato",
+        "mapsToCustom": "Campos personalizados",
+        "targets": {
+          "name": "Nome",
+          "first_name": "Primeiro nome",
+          "last_name": "Sobrenome",
+          "phone": "Telefone",
+          "email": "Email",
+          "company": "Empresa",
+          "city": "Cidade"
+        },
+        "logic": "Lógica",
+        "moveToSection": "Mover para a seção",
+        "sectionN": "Seção {n}",
+        "required": "Obrigatória",
+        "duplicate": "Duplicar pergunta",
+        "delete": "Excluir pergunta"
+      },
+      "logic": {
+        "when": "Quando a resposta",
+        "operator": "Condição",
+        "value": "Valor",
+        "untitledOption": "Opção sem título",
+        "then": "Então",
+        "action": "Ação",
+        "actions": {
+          "show": "mostrar pergunta",
+          "hide": "ocultar pergunta",
+          "go_to_section": "ir para"
+        },
+        "target": "Destino",
+        "submit": "Enviar o formulário",
+        "section": "Seção {number} {title}",
+        "untitledQuestion": "Pergunta sem título",
+        "remove": "Remover regra",
+        "add": "Adicionar regra",
+        "ops": {
+          "equals": "é",
+          "not_equals": "não é",
+          "contains": "inclui",
+          "is_empty": "está vazia",
+          "is_not_empty": "foi respondida",
+          "gt": "é maior que",
+          "lt": "é menor que"
+        }
+      }
+    },
+    "settings": {
+      "invalidUrl": "Digite um link completo começando com https://",
+      "crm": {
+        "title": "No seu CRM",
+        "description": "Cada resposta cria ou atualiza um contato (pelo telefone e, se não houver, pelo email).",
+        "createLead": "Criar um lead",
+        "createLeadHint": "Adiciona cada resposta à página de Leads como lead de “Formulário do site”.",
+        "tags": "Tags",
+        "tagsHint": "Adicionadas ao contato junto com “website-form” e o nome do formulário.",
+        "noTags": "Nenhuma tag ainda. Crie-as na página de Contatos.",
+        "assign": "Atribuir novos leads a",
+        "assignHint": "Automático usa o rodízio de Configurações → Atribuição automática.",
+        "assignAuto": "Atribuição automática (rodízio)",
+        "assignNone": "Ninguém"
+      },
+      "limits": {
+        "title": "Respostas",
+        "onePer": "Uma resposta por",
+        "none": "Sem limite",
+        "phone": "Número de telefone",
+        "email": "Endereço de email",
+        "duplicate": "Quando alguém responde de novo",
+        "reject": "Avisar que já respondeu",
+        "update": "Substituir a resposta anterior",
+        "closeAt": "Parar de aceitar respostas em",
+        "closeAtHint": "Opcional. No seu horário local.",
+        "max": "Máximo de respostas",
+        "maxHint": "Opcional. O formulário encerra quando atingir o limite."
+      },
+      "after": {
+        "title": "Depois do envio",
+        "message": "Mensagem de agradecimento",
+        "messageHint": "Mostrada após o envio. Deixe em branco para um texto curto padrão.",
+        "redirect": "Ou levar as pessoas a uma página",
+        "redirectHint": "Opcional. Substitui a mensagem de agradecimento.",
+        "cta": "Botão “Continuar no WhatsApp”",
+        "ctaHint": "Abre uma conversa com o número da sua empresa e uma mensagem pronta para enviar.",
+        "ctaLabel": "Texto do botão",
+        "ctaLabelPlaceholder": "Continuar no WhatsApp",
+        "ctaText": "Mensagem que enviam",
+        "ctaTextHint": "O número de referência é adicionado ao final, para vincular a conversa à resposta.",
+        "ctaTextPlaceholder": "Olá! Acabei de preencher o formulário.",
+        "ctaFree": "Alternativa gratuita a um modelo: quando a pessoa envia esta mensagem, a janela de 24 horas do WhatsApp se abre e sua equipe ou suas automações podem responder sem custo de modelo."
+      },
+      "notify": {
+        "title": "Notificações",
+        "inApp": "Notificação no app para cada resposta",
+        "email": "Email para cada resposta",
+        "who": "Quem notificar",
+        "whoHint": "Nenhum selecionado = todos os proprietários, administradores e agentes."
+      },
+      "privacy": {
+        "title": "Privacidade e segurança",
+        "description": "Explique por que você coleta os dados e guarde só o necessário.",
+        "url": "Link da política de privacidade",
+        "urlHint": "Mostrado abaixo do botão de enviar.",
+        "purpose": "Por que você coleta estas informações",
+        "purposeHint": "Mostrado acima do botão de enviar, por exemplo “Usamos seus dados para responder à sua consulta.”",
+        "retention": "Guardar respostas",
+        "retentionHint": "Respostas antigas e seus arquivos são excluídos automaticamente.",
+        "keepForever": "Para sempre",
+        "days": "{days, plural, one {# dia} other {# dias}}",
+        "captcha": "Proteção contra bots",
+        "captchaHint": "Verifica se é uma pessoa enviando (Cloudflare Turnstile). Recomendado.",
+        "indexing": "Permitir que buscadores listem este formulário",
+        "indexingHint": "Desativado por padrão: só quem tem o link o encontra."
+      },
+      "look": {
+        "title": "Aparência",
+        "language": "Idioma do formulário",
+        "languageHint": "Botões e mensagens da página pública.",
+        "accent": "Cor de destaque",
+        "logo": "Link do logotipo",
+        "cover": "Link da imagem de capa",
+        "button": "Texto do botão de enviar",
+        "buttonPlaceholder": "Enviar"
+      }
+    },
+    "share": {
+      "copied": "Copiado.",
+      "title": "Compartilhe seu formulário",
+      "description": "Qualquer pessoa com o link pode preencher. Não é preciso entrar.",
+      "tabs": {
+        "link": "Link",
+        "qr": "QR code",
+        "embed": "Incorporar",
+        "utm": "Link com UTM"
+      },
+      "linkLabel": "Link público",
+      "copyLink": "Copiar link",
+      "open": "Abrir",
+      "qrAlt": "QR code de {title}",
+      "embedHint": "Cole isto no seu site. O formulário se ajusta ao conteúdo.",
+      "embedLabel": "Código para incorporar",
+      "copyEmbed": "Copiar código",
+      "utmHint": "Acompanhe de onde vêm as respostas. Os valores ficam salvos com cada resposta.",
+      "utmPlaceholders": {
+        "utm_source": "instagram",
+        "utm_medium": "social",
+        "utm_campaign": "oferta-diwali",
+        "utm_term": "crm",
+        "utm_content": "reel",
+        "ref": "reel12"
+      },
+      "utmLink": "Link com UTM"
+    }
+  },
+  "FormPublic": {
+    "required": "obrigatória",
+    "countryCode": "Código do país",
+    "choose": "Escolha…",
+    "stars": "{count, plural, one {# estrela} other {# estrelas}}",
+    "errors": {
+      "required": "Esta pergunta é obrigatória.",
+      "invalid": "Confira esta resposta.",
+      "too_short": "A resposta é curta demais.",
+      "too_long": "A resposta é longa demais.",
+      "too_small": "O número é pequeno demais.",
+      "too_large": "O número é grande demais.",
+      "pattern": "A resposta não está no formato esperado.",
+      "invalid_option": "Escolha uma das opções.",
+      "too_many": "Você escolheu opções demais.",
+      "too_few": "Escolha mais algumas."
+    },
+    "fileTooBig": "{name} é maior que {max} MB.",
+    "uploadPreview": "Arquivos podem ser enviados no formulário publicado.",
+    "uploadFailed": "Falha no envio. Tente novamente.",
+    "removeFile": "Remover {name}",
+    "uploading": "Enviando…",
+    "chooseFile": "Escolha um arquivo (até {max} MB)",
+    "submitFailed": "Não foi possível enviar sua resposta. Verifique sua conexão e tente novamente.",
+    "thanksTitle": "Obrigado!",
+    "thanksDefault": "Sua resposta foi registrada.",
+    "reference": "Referência: {reference}",
+    "continueOnWhatsApp": "Continuar no WhatsApp",
+    "previewNote": "Esta é uma prévia. Nada foi enviado.",
+    "empty": "Este formulário ainda não tem perguntas.",
+    "step": "Etapa {current} de {total}",
+    "progress": "Progresso",
+    "back": "Voltar",
+    "submit": "Enviar",
+    "next": "Próximo",
+    "privacy": "Leia nossa <link>política de privacidade</link>."
   }
 }

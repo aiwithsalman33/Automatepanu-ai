@@ -17,6 +17,7 @@ export const PROTECTED_PATHS = [
   '/broadcasts',
   '/ads',
   '/leads',
+  '/forms',
   '/automations',
   '/flows',
   '/agents',

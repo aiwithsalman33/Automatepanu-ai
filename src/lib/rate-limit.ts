@@ -207,6 +207,11 @@ export const RATE_LIMITS = {
   whatsappHealth: { limit: 30, windowMs: 60_000 },
   whatsappMedia: { limit: 240, windowMs: 60_000 },
   automationTrigger: { limit: 30, windowMs: 60_000 },
+  /** Forms list / editor reads, per user. */
+  formsRead: { limit: 120, windowMs: 60_000 },
+  /** Forms builder writes per user. The editor autosaves (debounced
+   *  ~1 s), so a busy editing session stays well inside this. */
+  formsWrite: { limit: 90, windowMs: 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't
