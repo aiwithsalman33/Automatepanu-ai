@@ -50,6 +50,7 @@ it. Grant the minimum.
 | `conversations:read` | List and read conversations              |
 | `broadcasts:send`    | Launch broadcast campaigns               |
 | `leads:read`         | List Meta lead-form leads                |
+| `forms:read`         | List website forms and read responses    |
 | `webhooks:manage`    | Register and manage outbound webhooks    |
 
 A key with **no scopes** still authenticates and can call
@@ -239,6 +240,67 @@ WhatsApp reply.
     }
   ],
   "meta": { "next_cursor": null }
+}
+```
+
+### `GET /api/v1/forms`
+
+List the workspace's website forms, newest first. Scope: `forms:read`.
+Paginated (see [Pagination](#pagination)). Optional `status`: `draft`,
+`published` or `closed`. Deleted forms are never listed.
+
+```json
+{
+  "data": [
+    {
+      "id": "…", "public_id": "k3x9p2", "title": "Free site visit",
+      "status": "published", "version": 3, "response_count": 128,
+      "last_response_at": "…", "created_at": "…", "updated_at": "…",
+      "published_at": "…", "closed_at": null
+    }
+  ],
+  "meta": { "next_cursor": null }
+}
+```
+
+### `GET /api/v1/forms/{id}/responses`
+
+A form's responses, newest first. Scope: `forms:read`. Paginated
+(`limit` up to 100). Optional filters:
+
+| Param        | Meaning                                                  |
+| ------------ | -------------------------------------------------------- |
+| `status`     | `new` (default), `spam` or `all`                         |
+| `search`     | Matches name, email, phone or reference                  |
+| `from`, `to` | `YYYY-MM-DD`, inclusive, by when it was submitted (UTC)  |
+
+`answers` lists every answered question, labelled as the person saw it
+(the version they filled in), so later edits to the form never change an
+old response. `value` is as stored (choice questions hold option ids;
+checkboxes and file uploads are lists); `text` is how people read it,
+with option labels and list items joined by `; `.
+`files` lists uploads by name, type and size; download them from the
+dashboard. A form in another workspace returns `404`.
+
+```json
+{
+  "data": [
+    {
+      "id": "…", "form_id": "…", "form_version": 3, "reference": "F-7K2Q9",
+      "submitted_at": "…", "status": "new",
+      "name": "Priya Sharma", "email": "priya@example.com",
+      "phone": "+919876543210", "phone_raw": null,
+      "answers": [
+        { "key": "budget", "label": "Budget", "type": "dropdown", "value": "opt_2", "text": "5–10 lakh" }
+      ],
+      "files": [{ "id": "…", "field_id": "plan", "file_name": "floor-plan.pdf", "mime": "application/pdf", "size_bytes": 182044 }],
+      "utm": { "source": "google", "campaign": "diwali" },
+      "page_url": "https://example.com/visit", "referrer": null,
+      "contact_id": "…", "lead_id": "…", "conversation_id": null,
+      "whatsapp_consent": true, "consent_text": "I agree to be contacted on WhatsApp."
+    }
+  ],
+  "meta": { "next_cursor": "…" }
 }
 ```
 

@@ -26,6 +26,7 @@ const row = (extra: Partial<ExportLeadRow> = {}): ExportLeadRow => ({
   status: 'qualified',
   assigned_to: 'u1',
   source: 'webhook',
+  website_form_id: null,
   whatsapp_consent: true,
   auto_message_status: 'delivered',
   replied_at: null,
@@ -35,6 +36,17 @@ const row = (extra: Partial<ExportLeadRow> = {}): ExportLeadRow => ({
 const lookups = { formName: new Map([['700', 'Kitchen enquiry']]), memberName: new Map([['u1', 'Asha']]) }
 
 describe('buildLeadExport', () => {
+  it('names the website form of a website-form lead', () => {
+    const FORM = '11111111-1111-4111-8111-111111111111'
+    const { headers, rows } = buildLeadExport(
+      [row({ source: 'website_form', form_id: null, leadgen_id: null, website_form_id: FORM })],
+      { ...lookups, websiteFormName: new Map([[FORM, 'Course enquiry']]) },
+      t,
+      'UTC',
+    )
+    expect(rows[0][headers.indexOf('Form')]).toBe('Course enquiry')
+  })
+
   it('labels the fixed columns and adds one column per form question', () => {
     const { headers, rows } = buildLeadExport([row()], lookups, t, 'Asia/Kolkata')
     expect(headers.slice(0, 4)).toEqual(['Created', 'Name', 'Phone', 'Email'])

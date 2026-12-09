@@ -3495,7 +3495,12 @@
       "publishConflict": "Outra pessoa acabou de publicar este formulário. Recarregue para ver a versão mais recente.",
       "notPublished": "Só é possível encerrar um formulário publicado.",
       "notClosed": "Este formulário não está encerrado.",
-      "copySuffix": "cópia"
+      "copySuffix": "cópia",
+      "responseNotFound": "Resposta não encontrada.",
+      "fileNotFound": "Arquivo não encontrado.",
+      "storageUnavailable": "O armazenamento de arquivos não está disponível agora. Tente mais tarde.",
+      "deleteNeedsAdmin": "Só administradores e proprietários podem excluir respostas.",
+      "createTagNeedsAdmin": "Só administradores e proprietários podem criar tags. Escolha uma existente."
     }
   },
   "Marketing": {
@@ -4055,7 +4060,8 @@
       "webhook": "webhook",
       "reconcile": "verificação de recuperação",
       "backfill": "importação",
-      "manual": "Adicionado manualmente"
+      "manual": "Adicionado manualmente",
+      "website_form": "Formulário do site"
     },
     "platform": {
       "fb": "Facebook",
@@ -4146,6 +4152,11 @@
       "noManual": {
         "title": "Ainda não há leads adicionados manualmente",
         "description": "Adicione um lead de uma ligação, visita ou indicação. Ele aparece aqui."
+      },
+      "noForm": {
+        "title": "Ainda não há leads de formulários do site",
+        "description": "Formulários que criam leads adicionam aqui quem responde.",
+        "action": "Ir para Formulários"
       }
     },
     "drawer": {
@@ -4194,7 +4205,9 @@
       "tagsNeedContact": "As tags ficam nos contatos. Este lead não está vinculado a um contato, então não pode receber tags.",
       "tagAdded": "Tag adicionada",
       "tagRemoved": "Tag removida",
-      "tagFailed": "Não foi possível atualizar as tags."
+      "tagFailed": "Não foi possível atualizar as tags.",
+      "response": "Resposta do formulário",
+      "viewResponse": "Ver a resposta do formulário"
     },
     "autoMessage": {
       "title": "Mensagem automática do WhatsApp",
@@ -4314,7 +4327,8 @@
       "label": "Origem do lead",
       "all": "Todos os leads",
       "meta": "Da Meta",
-      "manual": "Adicionados manualmente"
+      "manual": "Adicionados manualmente",
+      "form": "Formulários do site"
     },
     "stats": {
       "total": "Total de leads",
@@ -4554,7 +4568,123 @@
       "count": "{count, plural, one {# resposta até agora} other {# respostas até agora}}",
       "emptyTitle": "Nenhuma resposta ainda",
       "emptyDraft": "Publique o formulário e compartilhe o link para começar a receber respostas.",
-      "emptyDescription": "Compartilhe o link para começar a receber respostas. Cada uma também aparece na página de Leads."
+      "emptyDescription": "Compartilhe o link para começar a receber respostas. Cada uma também aparece na página de Leads.",
+      "noName": "Sem nome",
+      "unassigned": "Não atribuído",
+      "loadMore": "Carregar mais",
+      "loadFailed": "Não foi possível carregar mais respostas.",
+      "views": {
+        "label": "Mostrar respostas como",
+        "summary": "Resumo",
+        "table": "Tabela"
+      },
+      "stats": {
+        "total": "Respostas",
+        "today": "Hoje",
+        "week": "Últimos 7 dias",
+        "spam": "Spam"
+      },
+      "filters": {
+        "search": "Pesquisar nome, telefone, e-mail ou referência",
+        "range": "Enviada",
+        "allTime": "Todo o período",
+        "today": "Hoje",
+        "lastDays": "Últimos {days} dias",
+        "custom": "Datas personalizadas",
+        "from": "De",
+        "to": "Até",
+        "showSpam": "Mostrar spam",
+        "clear": "Limpar"
+      },
+      "noMatch": {
+        "title": "Nenhuma resposta corresponde",
+        "description": "Tente outras palavras ou datas."
+      },
+      "status": {
+        "new": "Nova",
+        "spam": "Spam"
+      },
+      "table": {
+        "submitted": "Enviada",
+        "name": "Nome",
+        "phone": "Telefone",
+        "email": "E-mail",
+        "status": "Status",
+        "leadStatus": "Status do lead",
+        "assigned": "Atribuído a",
+        "whatsapp": "WhatsApp",
+        "utmSource": "Origem UTM",
+        "utmCampaign": "Campanha UTM",
+        "removed": "removida"
+      },
+      "summary": {
+        "emptyDescription": "Quando as pessoas responderem ao formulário, você verá aqui como as respostas se dividem.",
+        "noQuestions": "Este formulário não tem perguntas para resumir.",
+        "sampled": "Com base nas {count} respostas mais recentes. Spam fica de fora.",
+        "answered": "{count, plural, =0 {Sem respostas} one {# resposta} other {# respostas}}",
+        "noAnswers": "Ninguém respondeu a esta pergunta ainda.",
+        "bar": "{label}: {count} ({percent}%)",
+        "average": "de média, em {max}",
+        "seeAll": "Ver todas as {count} na tabela",
+        "contactNote": "Os dados de contato estão na tabela, não são resumidos aqui.",
+        "filesNote": "Os arquivos enviados estão na tabela e nos detalhes de cada resposta."
+      },
+      "bulk": {
+        "selected": "{count} selecionadas",
+        "selectAll": "Selecionar todas as respostas desta página",
+        "select": "Selecionar {name}",
+        "markSpam": "Marcar como spam",
+        "notSpam": "Não é spam",
+        "addTag": "Adicionar tag",
+        "sendTemplate": "Enviar modelo",
+        "delete": "Excluir",
+        "clear": "Limpar seleção",
+        "markedSpam": "{count, plural, one {# resposta marcada como spam.} other {# respostas marcadas como spam.}}",
+        "restored": "{count, plural, one {# resposta restaurada.} other {# respostas restauradas.}}",
+        "deleted": "{count, plural, one {# resposta excluída.} other {# respostas excluídas.}}",
+        "deleteConfirm": "{count, plural, one {Excluir esta resposta e seus arquivos para sempre?} other {Excluir # respostas e seus arquivos para sempre?}} Não dá para desfazer. Contatos e leads continuam no seu CRM.",
+        "tagged": "{count, plural, one {Tag adicionada a # contato.} other {Tag adicionada a # contatos.}}",
+        "tagFailed": "Não foi possível adicionar a tag.",
+        "noContacts": "Nenhuma das respostas selecionadas tem contato.",
+        "noPhones": "Nenhuma das respostas selecionadas tem número de telefone.",
+        "failed": "Não funcionou. Tente novamente."
+      },
+      "export": {
+        "button": "Exportar",
+        "buttonSelected": "Exportar {count}",
+        "scopeFiltered": "Respostas que correspondem aos filtros",
+        "scopeSelected": "{count, plural, one {# resposta selecionada} other {# respostas selecionadas}}",
+        "xlsx": "Excel (.xlsx)",
+        "csv": "CSV (.csv)",
+        "done": "{count, plural, one {# resposta exportada} other {# respostas exportadas}}",
+        "downloaded": "Exportação baixada",
+        "failed": "Não foi possível exportar as respostas. Tente novamente."
+      },
+      "drawer": {
+        "title": "Resposta",
+        "notFound": "Esta resposta foi excluída ou não está neste espaço de trabalho.",
+        "submitted": "Enviada {time}",
+        "spam": "Marcada como spam.",
+        "spamWithReason": "Marcada como spam: {reason}",
+        "openContact": "Abrir contato",
+        "openInbox": "Abrir na caixa de entrada",
+        "openLead": "Abrir lead",
+        "markSpam": "Marcar spam",
+        "notSpam": "Não é spam",
+        "delete": "Excluir",
+        "answers": "Respostas",
+        "noAnswers": "Sem respostas.",
+        "lead": "Lead",
+        "source": "De onde veio",
+        "page": "Página",
+        "referrer": "Referenciador",
+        "consent": "Consentimento",
+        "whatsappConsent": "WhatsApp",
+        "consentText": "Texto que aceitou",
+        "yes": "Sim",
+        "no": "Não",
+        "version": "Respondeu à versão {version} do formulário."
+      }
     },
     "publishIssues": {
       "title": "Quase pronto para publicar",
@@ -4848,7 +4978,33 @@
       "utmLink": "Link com UTM"
     },
     "answerYes": "Sim",
-    "notificationBody": "Formulário do site · {form}"
+    "notificationBody": "Formulário do site · {form}",
+    "export": {
+      "sheetName": "Respostas",
+      "removedColumn": "{label} (removida)",
+      "yes": "Sim",
+      "no": "Não",
+      "status": {
+        "new": "Nova",
+        "spam": "Spam",
+        "deleted": "Excluída"
+      },
+      "columns": {
+        "submittedAt": "Enviada em",
+        "reference": "Referência",
+        "name": "Nome",
+        "phone": "Telefone",
+        "email": "E-mail",
+        "status": "Status",
+        "leadStatus": "Status do lead",
+        "assignedTo": "Atribuído a",
+        "whatsappMessage": "Mensagem do WhatsApp",
+        "whatsappConsent": "Consentimento do WhatsApp",
+        "utmSource": "Origem UTM",
+        "utmMedium": "Mídia UTM",
+        "utmCampaign": "Campanha UTM"
+      }
+    }
   },
   "FormPublic": {
     "required": "obrigatória",

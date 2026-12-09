@@ -24,3 +24,15 @@ export function toCsv(headers: readonly string[], rows: readonly (readonly Cell[
   const lines = [headers, ...rows].map((r) => r.map(csvCell).join(','))
   return '﻿' + lines.join('\r\n') + '\r\n'
 }
+
+const PHONE_DIGITS = /^\+?[0-9]{5,16}$/
+
+/**
+ * A phone number as a cell Excel and Google Sheets keep as text:
+ * "+919876543210" would otherwise become 9.19877E+11. Only a bare number
+ * (optional +, digits) is wrapped as ="…", so nothing a person typed can
+ * become a formula; anything else is an ordinary, escaped cell.
+ */
+export function csvPhoneCell(value: string | null | undefined): string {
+  return value && PHONE_DIGITS.test(value) ? `"=""${value}"""` : csvCell(value)
+}

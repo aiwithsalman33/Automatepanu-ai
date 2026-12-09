@@ -241,3 +241,68 @@ describe('website form leads', () => {
     expect(o.status === 'ok' && o.rows.map((r) => r.id)).toContain(fx.A.ids.contacts);
   });
 });
+
+describe('deleting responses', () => {
+  /** A response with a file and a lead, kept outside asPrincipal so the tests below can delete it. */
+  async function responseWithFileAndLead() {
+    const formId = await newForm(fx.A.accountId);
+    const { rows } = await c.query(
+      `INSERT INTO form_responses (account_id, form_id, form_version, schema_snapshot) VALUES ($1, $2, 1, $3) RETURNING id`,
+      [fx.A.accountId, formId, SNAPSHOT]
+    );
+    const responseId: string = rows[0].id;
+    await c.query(
+      `INSERT INTO form_response_files (account_id, response_id, field_id, storage_path, file_name, mime, size_bytes)
+       VALUES ($1, $2, 'cv', $3, 'cv.pdf', 'application/pdf', 1)`,
+      [fx.A.accountId, responseId, `account-${fx.A.accountId}/forms/${responseId}/cv.pdf`]
+    );
+    const lead = await c.query(
+      `INSERT INTO meta_leads (account_id, source, created_time, form_response_id, website_form_id)
+       VALUES ($1, 'website_form', now(), $2, $3) RETURNING id`,
+      [fx.A.accountId, responseId, formId]
+    );
+    return { responseId, leadId: lead.rows[0].id as string };
+  }
+
+  it.each(['agent', 'viewer'])('the %s role cannot delete a response', async (role) => {
+    const { responseId } = await responseWithFileAndLead();
+    const o = await asPrincipal(c, user(fx.A.members[role]), (cc) =>
+      attempt(cc, 'DELETE FROM form_responses WHERE id = $1 RETURNING id', [responseId])
+    );
+    expect(o.status === 'ok' && o.rowCount, describeOutcome(o)).toBe(0);
+  });
+
+  it("the owner of another workspace cannot delete it", async () => {
+    const { responseId } = await responseWithFileAndLead();
+    const o = await asPrincipal(c, user(fx.B.members.owner), (cc) =>
+      attempt(cc, 'DELETE FROM form_responses WHERE id = $1 RETURNING id', [responseId])
+    );
+    expect(o.status === 'ok' && o.rowCount, describeOutcome(o)).toBe(0);
+  });
+
+  it('an admin deletes it for good: its file rows go, the lead stays unlinked', async () => {
+    const { responseId, leadId } = await responseWithFileAndLead();
+    const after = await asPrincipal(c, user(fx.A.members.admin), async (cc) => {
+      const o = await attempt(cc, 'DELETE FROM form_responses WHERE id = $1 RETURNING id', [responseId]);
+      expect(o.status === 'ok' && o.rowCount, describeOutcome(o)).toBe(1);
+      await cc.query('RESET ROLE');
+      const files = await cc.query('SELECT count(*)::int AS n FROM form_response_files WHERE response_id = $1', [responseId]);
+      const lead = await cc.query('SELECT form_response_id FROM meta_leads WHERE id = $1', [leadId]);
+      return { files: files.rows[0].n as number, lead: lead.rows[0] as { form_response_id: string | null } | undefined };
+    });
+    expect(after.files).toBe(0);
+    expect(after.lead).toEqual({ form_response_id: null });
+  });
+
+  it('members of the workspace can read file rows; others cannot', async () => {
+    const { responseId } = await responseWithFileAndLead();
+    const mine = await asPrincipal(c, user(fx.A.members.viewer), (cc) =>
+      attempt(cc, 'SELECT id FROM form_response_files WHERE response_id = $1', [responseId])
+    );
+    expect(mine.status === 'ok' && mine.rowCount, describeOutcome(mine)).toBe(1);
+    const theirs = await asPrincipal(c, user(fx.B.members.owner), (cc) =>
+      attempt(cc, 'SELECT id FROM form_response_files WHERE response_id = $1', [responseId])
+    );
+    expect(theirs.status === 'ok' && theirs.rowCount, describeOutcome(theirs)).toBe(0);
+  });
+});

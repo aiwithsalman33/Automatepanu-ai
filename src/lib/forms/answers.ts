@@ -3,12 +3,12 @@ import { answerFields, type AnswerValue, type FormField, type FormSchema } from 
 
 /**
  * Answers as people read them: option labels instead of option ids,
- * lists joined, a ticked consent as `yes`. Pure; uses the schema the
+ * lists joined with `sep`, a ticked consent as `yes`. Pure; uses the schema the
  * response was submitted against (its snapshot), so edits to the form
  * later never change what an old response says.
  */
 
-export function displayValue(field: FormField, value: AnswerValue | undefined, yes: string): string {
+export function displayValue(field: FormField, value: AnswerValue | undefined, yes: string, sep = ', '): string {
   if (value === undefined || value === null || value === '') return ''
   const label = (id: string) => field.options?.find((o) => o.id === id)?.label ?? id
   switch (field.type) {
@@ -16,13 +16,13 @@ export function displayValue(field: FormField, value: AnswerValue | undefined, y
     case 'multiple_choice':
       return label(String(value))
     case 'checkboxes':
-      return (Array.isArray(value) ? value : [String(value)]).map(label).join(', ')
+      return (Array.isArray(value) ? value : [String(value)]).map(label).join(sep)
     case 'consent':
       return value === true ? yes : ''
     case 'file_upload':
-      return (Array.isArray(value) ? value : [String(value)]).join(', ')
+      return (Array.isArray(value) ? value : [String(value)]).join(sep)
     default:
-      return Array.isArray(value) ? value.join(', ') : String(value)
+      return Array.isArray(value) ? value.join(sep) : String(value)
   }
 }
 

@@ -127,3 +127,9 @@ export function cleanFileName(name: string): string {
 export function formFilePath(accountId: string, formId: string, fileName: string): string {
   return buildMediaPath(accountId, `${randomBytes(9).toString('base64url')}-${fileName}`, null, `forms/${formId}`)
 }
+
+/** `attachment` with an ASCII fallback name and the real one (RFC 5987). */
+export function attachmentHeader(name: string): string {
+  const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_') || 'file'
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`
+}

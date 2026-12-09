@@ -22,6 +22,7 @@ export const API_SCOPES = [
   'broadcasts:send',
   'webhooks:manage',
   'leads:read',
+  'forms:read',
 ] as const;
 
 export type ApiScope = (typeof API_SCOPES)[number];
@@ -36,6 +37,7 @@ export const SCOPE_DESCRIPTIONS: Record<ApiScope, string> = {
   'broadcasts:send': 'Launch broadcast campaigns',
   'webhooks:manage': 'Register and manage outbound event webhooks',
   'leads:read': 'List and read Meta Lead Ads leads',
+  'forms:read': 'List forms and read their responses',
 };
 
 /** Type-narrow an unknown value into a valid `ApiScope`. */

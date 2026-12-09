@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { CircleAlert, History, Loader2, Magnet, Megaphone, Plug, Plus, Search, Trash2, X } from 'lucide-react'
+import { CircleAlert, ClipboardList, History, Loader2, Magnet, Megaphone, Plug, Plus, Search, Trash2, X } from 'lucide-react'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -66,8 +66,8 @@ export interface LeadsResponse {
   autoAssign?: boolean
 }
 
-/** All leads · From Meta · Added by hand (the ?source filter). */
-const SOURCE_TABS = ['all', 'meta', 'manual'] as const
+/** All leads · From Meta · Website forms · Added by hand (the ?source filter). */
+const SOURCE_TABS = ['all', 'meta', 'form', 'manual'] as const
 
 const RANGES = ['all', '7', '30', '90'] as const
 type Range = (typeof RANGES)[number]
@@ -654,6 +654,17 @@ export function LeadsView() {
         ) : leads.length === 0 ? (
           filtered ? (
             <EmptyState compact icon={Search} title={t('empty.noMatch.title')} description={t('empty.noMatch.description')} />
+          ) : source === 'form' ? (
+            <EmptyState
+              icon={ClipboardList}
+              title={t('empty.noForm.title')}
+              description={t('empty.noForm.description')}
+              action={
+                <Link href="/forms" className={buttonVariants({ variant: 'outline' })}>
+                  {t('empty.noForm.action')}
+                </Link>
+              }
+            />
           ) : source === 'manual' ? (
             <EmptyState
               icon={Plus}
@@ -757,7 +768,16 @@ export function LeadsView() {
                     </time>
                   </TableCell>
                   <TableCell className="hidden max-w-[12rem] truncate md:table-cell">
-                    {l.source === 'manual' ? <span className="text-muted-foreground">{t('source.manual')}</span> : (l.form_name ?? '—')}
+                    {l.source === 'manual' ? (
+                      <span className="text-muted-foreground">{t('source.manual')}</span>
+                    ) : (
+                      <>
+                        <span className="block truncate">{l.form_name ?? '—'}</span>
+                        {l.source === 'website_form' ? (
+                          <span className="block truncate text-xs text-muted-foreground">{t('source.website_form')}</span>
+                        ) : null}
+                      </>
+                    )}
                   </TableCell>
                   <TableCell className="hidden max-w-[14rem] lg:table-cell">
                     <span className="block truncate">{l.campaign_name ?? (l.is_organic ? t('organic') : '—')}</span>

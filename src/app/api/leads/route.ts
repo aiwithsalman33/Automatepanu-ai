@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { websiteFormTitles } from '@/lib/forms/responses-api'
 import { getCurrentAccount, requireRole } from '@/lib/auth/account'
 import { canEditSettings, hasMinRole } from '@/lib/auth/roles'
 import { isSameOrigin } from '@/lib/api/same-origin'
@@ -88,6 +89,7 @@ export async function GET(request: Request) {
       pageId: f.page_id,
     }))
     const formName = new Map(forms.map((f) => [f.formId, f.name]))
+    const websiteForms = await websiteFormTitles(db, accountId, page.map((r) => r.website_form_id))
     const campaigns = new Map<string, string | null>()
     for (const c of (metaCampaignsRes.data ?? []) as { campaign_id: string; name: string | null }[]) {
       campaigns.set(c.campaign_id, c.name)
@@ -101,7 +103,14 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       {
-        leads: page.map((r) => ({ ...r, form_name: r.form_id ? (formName.get(r.form_id) ?? null) : null })),
+        leads: page.map((r) => ({
+          ...r,
+          form_name: r.form_id
+            ? (formName.get(r.form_id) ?? null)
+            : r.website_form_id
+              ? (websiteForms.get(r.website_form_id) ?? null)
+              : null,
+        })),
         nextCursor: rows.length > query.limit ? encodeLeadCursor(page[page.length - 1]) : null,
         forms,
         campaigns: campaignList,

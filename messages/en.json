@@ -3495,7 +3495,12 @@
       "publishConflict": "Someone else published this form a moment ago. Reload to see the latest version.",
       "notPublished": "Only a published form can be closed.",
       "notClosed": "This form is not closed.",
-      "copySuffix": "copy"
+      "copySuffix": "copy",
+      "responseNotFound": "Response not found.",
+      "fileNotFound": "File not found.",
+      "storageUnavailable": "File storage isn’t available right now. Try again later.",
+      "deleteNeedsAdmin": "Only admins and owners can delete responses.",
+      "createTagNeedsAdmin": "Only admins and owners can create tags. Pick an existing tag."
     }
   },
   "Marketing": {
@@ -4055,7 +4060,8 @@
       "webhook": "webhook",
       "reconcile": "catch-up check",
       "backfill": "backfill",
-      "manual": "Added by hand"
+      "manual": "Added by hand",
+      "website_form": "Website form"
     },
     "platform": {
       "fb": "Facebook",
@@ -4146,6 +4152,11 @@
       "noManual": {
         "title": "No leads added by hand yet",
         "description": "Add a lead from a call, a walk-in or a referral. It shows up here."
+      },
+      "noForm": {
+        "title": "No leads from website forms yet",
+        "description": "Forms that create leads add everyone who answers here.",
+        "action": "Go to Forms"
       }
     },
     "drawer": {
@@ -4194,7 +4205,9 @@
       "tagsNeedContact": "Tags are kept on contacts. This lead isn’t linked to a contact, so it can’t be tagged.",
       "tagAdded": "Tag added",
       "tagRemoved": "Tag removed",
-      "tagFailed": "Couldn’t update the tags."
+      "tagFailed": "Couldn’t update the tags.",
+      "response": "Form response",
+      "viewResponse": "View the form response"
     },
     "autoMessage": {
       "title": "WhatsApp auto-message",
@@ -4314,7 +4327,8 @@
       "label": "Lead source",
       "all": "All leads",
       "meta": "From Meta",
-      "manual": "Added by hand"
+      "manual": "Added by hand",
+      "form": "Website forms"
     },
     "stats": {
       "total": "Total leads",
@@ -4554,7 +4568,123 @@
       "count": "{count, plural, one {# response so far} other {# responses so far}}",
       "emptyTitle": "No responses yet",
       "emptyDraft": "Publish the form and share its link to start collecting responses.",
-      "emptyDescription": "Share the link to start collecting responses. Each one also appears on the Leads page."
+      "emptyDescription": "Share the link to start collecting responses. Each one also appears on the Leads page.",
+      "noName": "No name",
+      "unassigned": "Unassigned",
+      "loadMore": "Load more",
+      "loadFailed": "Couldn’t load more responses.",
+      "views": {
+        "label": "Show responses as",
+        "summary": "Summary",
+        "table": "Table"
+      },
+      "stats": {
+        "total": "Responses",
+        "today": "Today",
+        "week": "Last 7 days",
+        "spam": "Spam"
+      },
+      "filters": {
+        "search": "Search name, phone, email or reference",
+        "range": "Submitted",
+        "allTime": "All time",
+        "today": "Today",
+        "lastDays": "Last {days} days",
+        "custom": "Custom dates",
+        "from": "From",
+        "to": "To",
+        "showSpam": "Show spam",
+        "clear": "Clear"
+      },
+      "noMatch": {
+        "title": "No matching responses",
+        "description": "Try other search words or dates."
+      },
+      "status": {
+        "new": "New",
+        "spam": "Spam"
+      },
+      "table": {
+        "submitted": "Submitted",
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "status": "Status",
+        "leadStatus": "Lead status",
+        "assigned": "Assigned to",
+        "whatsapp": "WhatsApp",
+        "utmSource": "UTM source",
+        "utmCampaign": "UTM campaign",
+        "removed": "removed"
+      },
+      "summary": {
+        "emptyDescription": "When people answer the form, you’ll see how their answers split here.",
+        "noQuestions": "This form has no questions to summarise.",
+        "sampled": "Based on the newest {count} responses. Spam is left out.",
+        "answered": "{count, plural, =0 {No answers} one {# answer} other {# answers}}",
+        "noAnswers": "Nobody has answered this question yet.",
+        "bar": "{label}: {count} ({percent}%)",
+        "average": "average, out of {max}",
+        "seeAll": "See all {count} in the table",
+        "contactNote": "Contact details are listed in the table, not summarised here.",
+        "filesNote": "Uploaded files are in the table and each response’s details."
+      },
+      "bulk": {
+        "selected": "{count} selected",
+        "selectAll": "Select all responses on this page",
+        "select": "Select {name}",
+        "markSpam": "Mark as spam",
+        "notSpam": "Not spam",
+        "addTag": "Add tag",
+        "sendTemplate": "Send template",
+        "delete": "Delete",
+        "clear": "Clear selection",
+        "markedSpam": "{count, plural, one {Marked # response as spam.} other {Marked # responses as spam.}}",
+        "restored": "{count, plural, one {Restored # response.} other {Restored # responses.}}",
+        "deleted": "{count, plural, one {Deleted # response.} other {Deleted # responses.}}",
+        "deleteConfirm": "{count, plural, one {Delete this response and its files for good?} other {Delete # responses and their files for good?}} This can’t be undone. Contacts and leads stay in your CRM.",
+        "tagged": "{count, plural, one {Tag added to # contact.} other {Tag added to # contacts.}}",
+        "tagFailed": "Couldn’t add the tag.",
+        "noContacts": "None of the selected responses has a contact.",
+        "noPhones": "None of the selected responses has a phone number.",
+        "failed": "That didn’t work. Try again."
+      },
+      "export": {
+        "button": "Export",
+        "buttonSelected": "Export {count}",
+        "scopeFiltered": "Responses matching the filters",
+        "scopeSelected": "{count, plural, one {# selected response} other {# selected responses}}",
+        "xlsx": "Excel (.xlsx)",
+        "csv": "CSV (.csv)",
+        "done": "{count, plural, one {Exported # response} other {Exported # responses}}",
+        "downloaded": "Export downloaded",
+        "failed": "Couldn’t export the responses. Try again."
+      },
+      "drawer": {
+        "title": "Response",
+        "notFound": "This response was deleted or isn’t in this workspace.",
+        "submitted": "Submitted {time}",
+        "spam": "Marked as spam.",
+        "spamWithReason": "Marked as spam: {reason}",
+        "openContact": "Open contact",
+        "openInbox": "Open in inbox",
+        "openLead": "Open lead",
+        "markSpam": "Mark spam",
+        "notSpam": "Not spam",
+        "delete": "Delete",
+        "answers": "Answers",
+        "noAnswers": "No answers.",
+        "lead": "Lead",
+        "source": "Where it came from",
+        "page": "Page",
+        "referrer": "Referrer",
+        "consent": "Consent",
+        "whatsappConsent": "WhatsApp",
+        "consentText": "Wording they agreed to",
+        "yes": "Yes",
+        "no": "No",
+        "version": "Answered version {version} of the form."
+      }
     },
     "publishIssues": {
       "title": "Almost ready to publish",
@@ -4848,7 +4978,33 @@
       "utmLink": "Link with UTM"
     },
     "answerYes": "Yes",
-    "notificationBody": "Website form · {form}"
+    "notificationBody": "Website form · {form}",
+    "export": {
+      "sheetName": "Responses",
+      "removedColumn": "{label} (removed)",
+      "yes": "Yes",
+      "no": "No",
+      "status": {
+        "new": "New",
+        "spam": "Spam",
+        "deleted": "Deleted"
+      },
+      "columns": {
+        "submittedAt": "Submitted at",
+        "reference": "Reference",
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "status": "Status",
+        "leadStatus": "Lead status",
+        "assignedTo": "Assigned to",
+        "whatsappMessage": "WhatsApp message",
+        "whatsappConsent": "WhatsApp consent",
+        "utmSource": "UTM source",
+        "utmMedium": "UTM medium",
+        "utmCampaign": "UTM campaign"
+      }
+    }
   },
   "FormPublic": {
     "required": "required",
