@@ -16,6 +16,7 @@ import {
   maxFileBytes,
   resolveMime,
 } from '@/lib/forms/files'
+import { logText } from '@/lib/forms/log'
 
 export const runtime = 'nodejs'
 
@@ -89,7 +90,7 @@ export async function POST(request: Request, { params }: Ctx) {
     })
     return NextResponse.json({ ok: true, token, name, size: file.size }, { status: 201 })
   } catch (err) {
-    console.error(`[forms] upload to ${publicId} failed:`, err instanceof Error ? err.message : err)
+    console.error(`[forms] upload to ${publicId} failed:`, logText(err))
     return fail('unexpected', 500)
   }
 }

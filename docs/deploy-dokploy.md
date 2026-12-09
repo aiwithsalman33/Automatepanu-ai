@@ -170,8 +170,11 @@ token → Save. Send the number a WhatsApp message: it appears in Inbox.
 
 ## 9. Scheduler
 
-Built in: the `cron` service calls `/api/automations/cron` and
-`/api/flows/cron` every minute. Nothing to configure.
+Built in: the `cron` service calls `/api/automations/cron`,
+`/api/flows/cron`, `/api/meta/cron` and `/api/forms/cron` every minute.
+Nothing to configure. The forms job retries failed response ingests,
+deletes responses past each form's retention period, and removes the
+stored files of deleted responses from object storage.
 
 ## 10. Backups
 

@@ -668,11 +668,11 @@
       "showingPagination": "Showing {start}-{end} of {total}",
       "pageCount": "Page {page} of {total}",
       "deleteContactTitle": "Delete contact",
-      "deleteContactDesc": "Are you sure you want to delete {name}? This action cannot be undone.",
+      "deleteContactDesc": "Are you sure you want to delete {name}? Their conversations and form responses are deleted too. This action cannot be undone.",
       "cancel": "Cancel",
       "deleteBtn": "Delete",
       "deleteBulkTitle": "Delete contacts",
-      "deleteBulkDesc": "Are you sure you want to delete {count} selected contacts? This action cannot be undone.",
+      "deleteBulkDesc": "Are you sure you want to delete {count} selected contacts? Their conversations and form responses are deleted too. This action cannot be undone.",
       "toastFailedLoad": "Failed to load contacts",
       "toastFailedDelete": "Failed to delete contact",
       "toastDeleted": "Contact deleted",
@@ -4936,7 +4936,8 @@
         "captcha": "Bot protection",
         "captchaHint": "Checks that a person is submitting (Cloudflare Turnstile). Recommended.",
         "indexing": "Let search engines list this form",
-        "indexingHint": "Off by default: only people with the link find it."
+        "indexingHint": "Off by default: only people with the link find it.",
+        "noticeMissing": "Say why you collect these details and link your privacy policy. India’s DPDP rules ask for a clear notice before you collect personal data."
       },
       "look": {
         "title": "Look",
@@ -5058,7 +5059,9 @@
     "honeypot": "Leave this field empty",
     "securityCheck": "Security check",
     "ctaDefaultText": "Hi! I just filled in “{form}”.",
-    "ctaReferenceLine": "Reference: {reference}"
+    "ctaReferenceLine": "Reference: {reference}",
+    "privacyNotice": "Your answers go to {business}. You can ask them to delete your data at any time.",
+    "privacyNoticeGeneric": "Your answers go to the business that shared this form. You can ask them to delete your data at any time."
   },
   "FormEmails": {
     "subject": "New response to {form}: {name}",

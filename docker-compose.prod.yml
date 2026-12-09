@@ -314,7 +314,8 @@ services:
   # Scheduler, every minute: automation waits/timeouts, flow timeouts,
   # Meta (/api/meta/cron answers at once and decides itself what is due:
   # Ads insights every ~2h per ad account) and forms (failed response
-  # ingests retried).
+  # ingests retried, per-form retention, stored files of deleted
+  # responses removed).
   cron:
     image: curlimages/curl:8.11.1
     restart: unless-stopped

@@ -13,6 +13,7 @@ import { ANSWER_TOKEN_PREFIX, firstName, type LeadVars } from '@/lib/meta/lead-a
 import { displayValue } from './answers'
 import { parseFormTriggerConfig } from './form-trigger-config'
 import { answerFields, parseFormSchema, parseFormSettings, type AnswerValue, type FormSchema } from './schema'
+import { logText } from './log'
 
 interface ResponseRow {
   form_id: string
@@ -42,7 +43,7 @@ export async function responseAnswersForTrigger(
   try {
     return (await loadResponse(db, accountId, responseId))?.answers ?? null
   } catch (err) {
-    console.warn('[forms] trigger answers failed:', err instanceof Error ? err.message : err)
+    console.warn('[forms] trigger answers failed:', logText(err))
     return null
   }
 }

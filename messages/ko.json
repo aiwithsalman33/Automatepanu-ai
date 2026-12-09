@@ -668,11 +668,11 @@
       "showingPagination": "전체 {total}개 중 {start}-{end}",
       "pageCount": "{total} 중 {page}페이지",
       "deleteContactTitle": "연락처 삭제",
-      "deleteContactDesc": "{name}을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+      "deleteContactDesc": "{name}을(를) 삭제하시겠습니까? 대화와 양식 응답도 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
       "cancel": "취소",
       "deleteBtn": "삭제",
       "deleteBulkTitle": "연락처 삭제",
-      "deleteBulkDesc": "선택한 연락처 {count}개를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+      "deleteBulkDesc": "선택한 연락처 {count}개를 삭제하시겠습니까? 대화와 양식 응답도 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
       "toastFailedLoad": "연락처를 불러오지 못했습니다",
       "toastFailedDelete": "연락처를 삭제하지 못했습니다",
       "toastDeleted": "연락처가 삭제되었습니다",
@@ -4936,7 +4936,8 @@
         "captcha": "봇 방지",
         "captchaHint": "사람이 제출하는지 확인합니다(Cloudflare Turnstile). 권장.",
         "indexing": "검색 엔진에 이 양식 노출",
-        "indexingHint": "기본값은 꺼짐: 링크가 있는 사람만 찾을 수 있습니다."
+        "indexingHint": "기본값은 꺼짐: 링크가 있는 사람만 찾을 수 있습니다.",
+        "noticeMissing": "정보를 수집하는 이유를 적고 개인정보 처리방침 링크를 추가하세요. 인도 DPDP 규정은 개인정보를 수집하기 전에 명확한 고지를 요구합니다."
       },
       "look": {
         "title": "디자인",
@@ -5058,7 +5059,9 @@
     "honeypot": "이 칸은 비워 두세요",
     "securityCheck": "보안 확인",
     "ctaDefaultText": "안녕하세요! 방금 “{form}” 양식을 작성했습니다.",
-    "ctaReferenceLine": "참조 번호: {reference}"
+    "ctaReferenceLine": "참조 번호: {reference}",
+    "privacyNotice": "답변은 {business}에 전달됩니다. 언제든지 내 데이터 삭제를 요청할 수 있습니다.",
+    "privacyNoticeGeneric": "답변은 이 양식을 공유한 업체에 전달됩니다. 언제든지 내 데이터 삭제를 요청할 수 있습니다."
   },
   "FormEmails": {
     "subject": "{form} 새 응답: {name}",

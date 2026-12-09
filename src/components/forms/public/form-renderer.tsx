@@ -347,15 +347,23 @@ export function FormRenderer(props: FormRendererProps) {
             </button>
           </div>
 
-          {isLast && props.settings.privacy_url ? (
+          {/* Privacy notice on every form (DPDP): who gets the answers, the
+              right to have them deleted, and the policy when there is one. */}
+          {isLast ? (
             <p className="text-center text-xs text-muted-foreground">
-              {t.rich('privacy', {
-                link: (chunks) => (
-                  <a href={props.settings.privacy_url!} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
-                    {chunks}
-                  </a>
-                ),
-              })}
+              {props.businessName ? t('privacyNotice', { business: props.businessName }) : t('privacyNoticeGeneric')}
+              {props.settings.privacy_url ? (
+                <>
+                  {' '}
+                  {t.rich('privacy', {
+                    link: (chunks) => (
+                      <a href={props.settings.privacy_url!} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                        {chunks}
+                      </a>
+                    ),
+                  })}
+                </>
+              ) : null}
             </p>
           ) : null}
         </div>

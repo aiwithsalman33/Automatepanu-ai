@@ -177,12 +177,13 @@ describe('one response', () => {
     expect((await PATCH_ONE(send('PATCH', { status: 'spam' }, 'http://evil.test'), p({ responseId: R1 }))).status).toBe(403)
   })
 
-  it('deletes a response and its stored files (admins only)', async () => {
+  it('deletes a response for good (admins only)', async () => {
     h.requireRole.mockRejectedValueOnce(new ForbiddenError())
     expect((await DELETE_ONE(send('DELETE'), p({ responseId: R1 }))).status).toBe(403)
     const res = await DELETE_ONE(send('DELETE'), p({ responseId: R1 }))
     expect(await res.json()).toEqual({ deleted: 1 })
-    expect(h.store.delete).toHaveBeenCalledWith(expect.any(String), 'A/f/r1/cv.pdf')
+    // The stored file is queued by a DB trigger and removed by the cron (tests/db, forms-cron.test).
+    expect(h.store.delete).not.toHaveBeenCalled()
     expect(fake.tables.form_responses.some((r) => r.id === R1)).toBe(false)
     expect((await DELETE_ONE(send('DELETE'), p({ responseId: R1 }))).status).toBe(404)
   })

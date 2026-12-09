@@ -20,6 +20,7 @@ import {
 import { turnstileKeys, verifyTurnstile } from '@/lib/forms/turnstile'
 import { isUniqueViolation } from '@/lib/forms/route-helpers'
 import { ingestFormResponse } from '@/lib/forms/ingest-response'
+import { logText } from '@/lib/forms/log'
 
 export const runtime = 'nodejs'
 
@@ -220,7 +221,7 @@ export async function POST(request: Request, { params }: Ctx) {
     }
     return confirmation(spam ? null : reference)
   } catch (err) {
-    console.error(`[forms] submit to ${publicId} failed:`, err instanceof Error ? err.message : err)
+    console.error(`[forms] submit to ${publicId} failed:`, logText(err))
     return fail('unexpected', 500)
   }
 }

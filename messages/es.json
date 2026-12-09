@@ -668,11 +668,11 @@
       "showingPagination": "Mostrando {start}-{end} de {total}",
       "pageCount": "Página {page} de {total}",
       "deleteContactTitle": "Eliminar contacto",
-      "deleteContactDesc": "¿Seguro que quieres eliminar a {name}? Esta acción no se puede deshacer.",
+      "deleteContactDesc": "¿Seguro que quieres eliminar a {name}? También se eliminan sus conversaciones y respuestas de formularios. Esta acción no se puede deshacer.",
       "cancel": "Cancelar",
       "deleteBtn": "Eliminar",
       "deleteBulkTitle": "Eliminar contactos",
-      "deleteBulkDesc": "¿Seguro que quieres eliminar los {count} contactos seleccionados? Esta acción no se puede deshacer.",
+      "deleteBulkDesc": "¿Seguro que quieres eliminar los {count} contactos seleccionados? También se eliminan sus conversaciones y respuestas de formularios. Esta acción no se puede deshacer.",
       "toastFailedLoad": "Error al cargar los contactos",
       "toastFailedDelete": "Error al eliminar el contacto",
       "toastDeleted": "Contacto eliminado",
@@ -4936,7 +4936,8 @@
         "captcha": "Protección contra bots",
         "captchaHint": "Comprueba que envía una persona (Cloudflare Turnstile). Recomendado.",
         "indexing": "Permitir que los buscadores muestren este formulario",
-        "indexingHint": "Desactivado por defecto: solo lo encuentra quien tiene el enlace."
+        "indexingHint": "Desactivado por defecto: solo lo encuentra quien tiene el enlace.",
+        "noticeMissing": "Explica para qué recoges estos datos y enlaza tu política de privacidad. Las normas DPDP de la India piden un aviso claro antes de recoger datos personales."
       },
       "look": {
         "title": "Apariencia",
@@ -5058,7 +5059,9 @@
     "honeypot": "Deja este campo vacío",
     "securityCheck": "Comprobación de seguridad",
     "ctaDefaultText": "¡Hola! Acabo de rellenar «{form}».",
-    "ctaReferenceLine": "Referencia: {reference}"
+    "ctaReferenceLine": "Referencia: {reference}",
+    "privacyNotice": "Tus respuestas llegan a {business}. Puedes pedirles que eliminen tus datos en cualquier momento.",
+    "privacyNoticeGeneric": "Tus respuestas llegan a la empresa que compartió este formulario. Puedes pedirles que eliminen tus datos en cualquier momento."
   },
   "FormEmails": {
     "subject": "Nueva respuesta a {form}: {name}",
