@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acceptAttribute, acceptedMimes, cleanFileName, contentMatches, formFilePath, maxFileBytes, resolveMime } from './files'
+import { attachmentHeader, acceptAttribute, acceptedMimes, cleanFileName, contentMatches, formFilePath, maxFileBytes, resolveMime } from './files'
 
 const bytes = (...xs: (number | string)[]) =>
   new Uint8Array(xs.flatMap((x) => (typeof x === 'string' ? [...x].map((c) => c.charCodeAt(0)) : [x])))
@@ -54,5 +54,16 @@ describe('file rules', () => {
     const b = formFilePath('acc', 'frm', 'My Photo.JPG')
     expect(a).toMatch(/^account-acc\/forms\/frm\/[A-Za-z0-9_-]+\.jpg$/)
     expect(a).not.toBe(b)
+  })
+})
+
+describe('attachmentHeader', () => {
+  it('gives an ASCII fallback and the exact UTF-8 name', () => {
+    expect(attachmentHeader('cv.pdf')).toBe(`attachment; filename="cv.pdf"; filename*=UTF-8''cv.pdf`)
+    const h = attachmentHeader('படிவம் "x".csv')
+    const ascii = /filename="([^"]*)";/.exec(h)?.[1]
+    expect(ascii).toMatch(/^[ -~]+$/)
+    expect(ascii).not.toContain('"')
+    expect(h).toContain(`filename*=UTF-8''${encodeURIComponent('படிவம் "x".csv')}`)
   })
 })

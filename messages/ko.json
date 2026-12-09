@@ -3495,7 +3495,12 @@
       "publishConflict": "방금 다른 사람이 이 양식을 게시했습니다. 새로고침해서 최신 버전을 확인하세요.",
       "notPublished": "게시된 양식만 마감할 수 있습니다.",
       "notClosed": "이 양식은 마감되지 않았습니다.",
-      "copySuffix": "사본"
+      "copySuffix": "사본",
+      "responseNotFound": "응답을 찾을 수 없습니다.",
+      "fileNotFound": "파일을 찾을 수 없습니다.",
+      "storageUnavailable": "지금은 파일 저장소를 사용할 수 없습니다. 나중에 다시 시도하세요.",
+      "deleteNeedsAdmin": "관리자와 소유자만 응답을 삭제할 수 있습니다.",
+      "createTagNeedsAdmin": "관리자와 소유자만 태그를 만들 수 있습니다. 기존 태그를 선택하세요."
     }
   },
   "Marketing": {
@@ -4055,7 +4060,8 @@
       "webhook": "웹훅",
       "reconcile": "누락 확인",
       "backfill": "가져오기",
-      "manual": "직접 추가"
+      "manual": "직접 추가",
+      "website_form": "웹사이트 양식"
     },
     "platform": {
       "fb": "Facebook",
@@ -4146,6 +4152,11 @@
       "noManual": {
         "title": "아직 직접 추가한 리드가 없습니다",
         "description": "전화, 방문, 추천으로 받은 리드를 추가하세요. 여기에 표시됩니다."
+      },
+      "noForm": {
+        "title": "아직 웹사이트 양식에서 온 리드가 없습니다",
+        "description": "리드를 만드는 양식은 응답한 모든 사람을 여기에 추가합니다.",
+        "action": "양식으로 이동"
       }
     },
     "drawer": {
@@ -4194,7 +4205,9 @@
       "tagsNeedContact": "태그는 연락처에 저장됩니다. 이 리드는 연락처에 연결되어 있지 않아 태그를 달 수 없습니다.",
       "tagAdded": "태그를 추가했습니다",
       "tagRemoved": "태그를 삭제했습니다",
-      "tagFailed": "태그를 업데이트하지 못했습니다."
+      "tagFailed": "태그를 업데이트하지 못했습니다.",
+      "response": "양식 응답",
+      "viewResponse": "양식 응답 보기"
     },
     "autoMessage": {
       "title": "WhatsApp 자동 메시지",
@@ -4314,7 +4327,8 @@
       "label": "리드 출처",
       "all": "전체 리드",
       "meta": "Meta에서",
-      "manual": "직접 추가"
+      "manual": "직접 추가",
+      "form": "웹사이트 양식"
     },
     "stats": {
       "total": "전체 리드",
@@ -4554,7 +4568,123 @@
       "count": "지금까지 응답 {count}개",
       "emptyTitle": "아직 응답이 없습니다",
       "emptyDraft": "양식을 게시하고 링크를 공유하면 응답을 받을 수 있습니다.",
-      "emptyDescription": "링크를 공유해 응답을 받으세요. 각 응답은 리드 페이지에도 표시됩니다."
+      "emptyDescription": "링크를 공유해 응답을 받으세요. 각 응답은 리드 페이지에도 표시됩니다.",
+      "noName": "이름 없음",
+      "unassigned": "미지정",
+      "loadMore": "더 보기",
+      "loadFailed": "응답을 더 불러오지 못했습니다.",
+      "views": {
+        "label": "응답 보기 방식",
+        "summary": "요약",
+        "table": "표"
+      },
+      "stats": {
+        "total": "응답",
+        "today": "오늘",
+        "week": "최근 7일",
+        "spam": "스팸"
+      },
+      "filters": {
+        "search": "이름, 전화번호, 이메일 또는 참조 번호 검색",
+        "range": "제출일",
+        "allTime": "전체 기간",
+        "today": "오늘",
+        "lastDays": "최근 {days}일",
+        "custom": "날짜 직접 선택",
+        "from": "시작일",
+        "to": "종료일",
+        "showSpam": "스팸 표시",
+        "clear": "지우기"
+      },
+      "noMatch": {
+        "title": "일치하는 응답이 없습니다",
+        "description": "다른 검색어나 날짜로 시도해 보세요."
+      },
+      "status": {
+        "new": "신규",
+        "spam": "스팸"
+      },
+      "table": {
+        "submitted": "제출일",
+        "name": "이름",
+        "phone": "전화번호",
+        "email": "이메일",
+        "status": "상태",
+        "leadStatus": "리드 상태",
+        "assigned": "담당자",
+        "whatsapp": "WhatsApp",
+        "utmSource": "UTM 소스",
+        "utmCampaign": "UTM 캠페인",
+        "removed": "삭제됨"
+      },
+      "summary": {
+        "emptyDescription": "사람들이 양식에 응답하면 답변 분포가 여기에 표시됩니다.",
+        "noQuestions": "이 양식에는 요약할 질문이 없습니다.",
+        "sampled": "최근 응답 {count}개 기준입니다. 스팸은 제외됩니다.",
+        "answered": "{count, plural, =0 {응답 없음} other {응답 #개}}",
+        "noAnswers": "아직 이 질문에 응답한 사람이 없습니다.",
+        "bar": "{label}: {count} ({percent}%)",
+        "average": "평균 ({max}점 만점)",
+        "seeAll": "표에서 {count}개 모두 보기",
+        "contactNote": "연락처 정보는 여기서 요약하지 않고 표에 표시됩니다.",
+        "filesNote": "업로드된 파일은 표와 각 응답의 상세 정보에 있습니다."
+      },
+      "bulk": {
+        "selected": "{count}개 선택됨",
+        "selectAll": "이 페이지의 응답 모두 선택",
+        "select": "{name} 선택",
+        "markSpam": "스팸으로 표시",
+        "notSpam": "스팸 아님",
+        "addTag": "태그 추가",
+        "sendTemplate": "템플릿 보내기",
+        "delete": "삭제",
+        "clear": "선택 해제",
+        "markedSpam": "{count, plural, other {응답 #개를 스팸으로 표시했습니다.}}",
+        "restored": "{count, plural, other {응답 #개를 복원했습니다.}}",
+        "deleted": "{count, plural, other {응답 #개를 삭제했습니다.}}",
+        "deleteConfirm": "{count, plural, one {이 응답과 파일을 영구 삭제할까요?} other {응답 #개와 파일을 영구 삭제할까요?}} 되돌릴 수 없습니다. 연락처와 리드는 CRM에 남습니다.",
+        "tagged": "{count, plural, other {연락처 #개에 태그를 추가했습니다.}}",
+        "tagFailed": "태그를 추가하지 못했습니다.",
+        "noContacts": "선택한 응답 중 연락처가 있는 응답이 없습니다.",
+        "noPhones": "선택한 응답 중 전화번호가 있는 응답이 없습니다.",
+        "failed": "실패했습니다. 다시 시도하세요."
+      },
+      "export": {
+        "button": "내보내기",
+        "buttonSelected": "{count}개 내보내기",
+        "scopeFiltered": "필터와 일치하는 응답",
+        "scopeSelected": "{count, plural, other {선택한 응답 #개}}",
+        "xlsx": "Excel (.xlsx)",
+        "csv": "CSV (.csv)",
+        "done": "{count, plural, other {응답 #개를 내보냈습니다}}",
+        "downloaded": "내보내기 파일을 다운로드했습니다",
+        "failed": "응답을 내보내지 못했습니다. 다시 시도하세요."
+      },
+      "drawer": {
+        "title": "응답",
+        "notFound": "이 응답은 삭제되었거나 이 워크스페이스에 없습니다.",
+        "submitted": "{time} 제출",
+        "spam": "스팸으로 표시됨.",
+        "spamWithReason": "스팸으로 표시됨: {reason}",
+        "openContact": "연락처 열기",
+        "openInbox": "받은편지함에서 열기",
+        "openLead": "리드 열기",
+        "markSpam": "스팸 표시",
+        "notSpam": "스팸 아님",
+        "delete": "삭제",
+        "answers": "답변",
+        "noAnswers": "답변이 없습니다.",
+        "lead": "리드",
+        "source": "유입 경로",
+        "page": "페이지",
+        "referrer": "리퍼러",
+        "consent": "동의",
+        "whatsappConsent": "WhatsApp",
+        "consentText": "동의한 문구",
+        "yes": "예",
+        "no": "아니요",
+        "version": "양식 버전 {version}에 응답했습니다."
+      }
     },
     "publishIssues": {
       "title": "게시 준비가 거의 끝났습니다",
@@ -4848,7 +4978,33 @@
       "utmLink": "UTM 링크"
     },
     "answerYes": "예",
-    "notificationBody": "웹사이트 양식 · {form}"
+    "notificationBody": "웹사이트 양식 · {form}",
+    "export": {
+      "sheetName": "응답",
+      "removedColumn": "{label} (삭제됨)",
+      "yes": "예",
+      "no": "아니요",
+      "status": {
+        "new": "신규",
+        "spam": "스팸",
+        "deleted": "삭제됨"
+      },
+      "columns": {
+        "submittedAt": "제출 일시",
+        "reference": "참조 번호",
+        "name": "이름",
+        "phone": "전화번호",
+        "email": "이메일",
+        "status": "상태",
+        "leadStatus": "리드 상태",
+        "assignedTo": "담당자",
+        "whatsappMessage": "WhatsApp 메시지",
+        "whatsappConsent": "WhatsApp 동의",
+        "utmSource": "UTM 소스",
+        "utmMedium": "UTM 매체",
+        "utmCampaign": "UTM 캠페인"
+      }
+    }
   },
   "FormPublic": {
     "required": "필수",

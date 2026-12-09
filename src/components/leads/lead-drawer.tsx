@@ -24,6 +24,8 @@ import type { PickerTag } from './tag-picker'
 interface LeadDetail {
   lead: LeadRow
   form: { form_id: string; name: string | null } | null
+  /** Website-form leads: the form and the response that made the lead. */
+  websiteForm?: { id: string; title: string | null; responseId: string | null } | null
   contact: { id: string; name: string | null; phone: string; email: string | null; company: string | null } | null
   /** The contact's tags (tags belong to contacts). */
   tags: PickerTag[]
@@ -368,6 +370,21 @@ export function LeadDrawer({
               <Section title={t('drawer.source')}>
                 {lead.source === 'manual' ? (
                   <Field label={t('drawer.origin')} value={t('source.manual')} />
+                ) : lead.source === 'website_form' ? (
+                  <>
+                    <Field label={t('drawer.origin')} value={t('source.website_form')} />
+                    <Field label={t('table.form')} value={detail.websiteForm?.title ?? null} />
+                    {detail.websiteForm?.responseId ? (
+                      <div className="grid grid-cols-[8rem_1fr] gap-2 text-sm">
+                        <dt className="sr-only">{t('drawer.response')}</dt>
+                        <dd className="col-start-2">
+                          <Link href={`/forms/responses/${detail.websiteForm.responseId}`} className="font-medium text-primary underline-offset-2 hover:underline">
+                            {t('drawer.viewResponse')}
+                          </Link>
+                        </dd>
+                      </div>
+                    ) : null}
+                  </>
                 ) : (
                   <>
                     <Field label={t('table.form')} value={detail.form?.name ?? lead.form_id} />

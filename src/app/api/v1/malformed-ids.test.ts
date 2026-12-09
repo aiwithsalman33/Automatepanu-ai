@@ -18,6 +18,7 @@ import {
   PATCH as patchWebhook,
   DELETE as deleteWebhook,
 } from './webhooks/[id]/route';
+import { GET as getFormResponses } from './forms/[id]/responses/route';
 
 const params = { params: Promise.resolve({ id: 'not-a-uuid' }) };
 
@@ -38,6 +39,7 @@ describe('v1 [id] routes with a non-UUID id', () => {
       () => patchWebhook(req('PATCH', { is_active: true }), params),
     ],
     ['DELETE webhooks/{id}', () => deleteWebhook(req('DELETE'), params)],
+    ['GET forms/{id}/responses', () => getFormResponses(req(), params)],
   ])('%s returns 404 not_found', async (_name, call) => {
     const res = await call();
     expect(res.status).toBe(404);

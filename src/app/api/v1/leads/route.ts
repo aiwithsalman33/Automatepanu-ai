@@ -10,6 +10,7 @@
 
 import { requireApiKey } from '@/lib/auth/api-context';
 import { fail, okList, toApiErrorResponse } from '@/lib/api/v1/respond';
+import { websiteFormTitles } from '@/lib/forms/responses-api';
 import {
   applyLeadFilters,
   encodeLeadCursor,
@@ -50,8 +51,12 @@ export async function GET(request: Request) {
       for (const f of (forms ?? []) as { form_id: string; name: string | null }[]) names.set(f.form_id, f.name);
     }
 
+    const websiteForms = await websiteFormTitles(ctx.db, ctx.accountId, items.map((r) => r.website_form_id));
+
     return okList(
-      items.map((r) => serializeLead(r, r.form_id ? names.get(r.form_id) : null)),
+      items.map((r) =>
+        serializeLead(r, r.form_id ? names.get(r.form_id) : r.website_form_id ? websiteForms.get(r.website_form_id) : null),
+      ),
       rows.length > query.limit ? encodeLeadCursor(items[items.length - 1]) : null,
     );
   } catch (err) {

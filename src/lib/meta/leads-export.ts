@@ -23,7 +23,7 @@ export const MAX_ANSWER_COLUMNS = 60
 
 export const EXPORT_LEAD_COLUMNS =
   'id, leadgen_id, form_id, ad_name, adset_name, campaign_name, platform, is_organic, created_time, full_name, email, ' +
-  'phone, city, company, answers, status, assigned_to, source, whatsapp_consent, auto_message_status, replied_at'
+  'phone, city, company, answers, status, assigned_to, source, website_form_id, whatsapp_consent, auto_message_status, replied_at'
 
 export type ExportLeadRow = Pick<
   LeadRow,
@@ -45,6 +45,7 @@ export type ExportLeadRow = Pick<
   | 'status'
   | 'assigned_to'
   | 'source'
+  | 'website_form_id'
   | 'whatsapp_consent'
   | 'auto_message_status'
   | 'replied_at'
@@ -52,6 +53,8 @@ export type ExportLeadRow = Pick<
 
 export interface ExportLookups {
   formName: Map<string, string | null>
+  /** Website forms' titles (forms.id), for website-form leads. */
+  websiteFormName?: Map<string, string>
   memberName: Map<string, string | null>
 }
 
@@ -99,7 +102,15 @@ const FIXED: [string, (r: ExportLeadRow, l: ExportLookups, t: Translate, tz: str
   ['campaign', (r) => r.campaign_name],
   ['adSet', (r) => r.adset_name],
   ['ad', (r, _l, t) => (r.is_organic ? t('organic') : r.ad_name)],
-  ['form', (r, l) => (r.form_id ? (l.formName.get(r.form_id) ?? r.form_id) : '')],
+  [
+    'form',
+    (r, l) =>
+      r.form_id
+        ? (l.formName.get(r.form_id) ?? r.form_id)
+        : r.website_form_id
+          ? (l.websiteFormName?.get(r.website_form_id) ?? '')
+          : '',
+  ],
   ['platform', (r, _l, t) => (r.platform && KNOWN_PLATFORMS.has(r.platform) ? t(`platform.${r.platform}`) : (r.platform ?? ''))],
   [
     'whatsappConsent',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { csvCell, toCsv } from './csv'
+import { csvCell, csvPhoneCell, toCsv } from './csv'
 
 describe('csvCell', () => {
   it('leaves plain values alone and quotes commas, quotes and newlines', () => {
@@ -31,5 +31,19 @@ describe('csvCell', () => {
 describe('toCsv', () => {
   it('writes a BOM, a header row and CRLF rows', () => {
     expect(toCsv(['Name', 'City'], [['Priya', 'Kochi'], ['Ravi', null]])).toBe('﻿Name,City\r\nPriya,Kochi\r\nRavi,\r\n')
+  })
+})
+
+describe('csvPhoneCell', () => {
+  it('keeps a bare phone number as text so a spreadsheet keeps the + and leading zeros', () => {
+    expect(csvPhoneCell('+919845012345')).toBe('"=""+919845012345"""')
+    expect(csvPhoneCell('09845012345')).toBe('"=""09845012345"""')
+  })
+
+  it('treats anything else like any other cell', () => {
+    expect(csvPhoneCell('+91 98450 12345')).toBe('+91 98450 12345')
+    expect(csvPhoneCell('=1+1')).toBe("'=1+1")
+    expect(csvPhoneCell(null)).toBe('')
+    expect(csvPhoneCell('123')).toBe('123')
   })
 })

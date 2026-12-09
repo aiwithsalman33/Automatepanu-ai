@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { DbClient } from '@/lib/db/types'
 import { getCurrentAccount } from '@/lib/auth/account'
 import { canEditSettings, hasMinRole } from '@/lib/auth/roles'
 import { getT } from '@/lib/i18n/translate'
@@ -82,6 +83,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       // Tags belong to contacts: a lead's tags are its contact's.
       row.contact_id ? listContactTags(db, accountId, row.contact_id).catch(() => []) : Promise.resolve([]),
     ])
+    // Website-form leads: the form's title and the response that made the lead.
+    const websiteForm = row.website_form_id ? await websiteFormFor(db, accountId, row.website_form_id, row.id) : null
     const am = autoMessage.data as { id: string; status: string; created_at: string } | null
     const pl = ((pipeline.data ?? []) as {
       id: string
@@ -93,6 +96,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       {
         lead: row,
         form: form.data ?? null,
+        websiteForm,
         contact: contact.data ?? null,
         tags,
         conversationId: ((conversation.data ?? []) as { id: string }[])[0]?.id ?? null,
@@ -108,4 +112,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   } catch (err) {
     return metaErrorResponse(err, 'lead GET')
   }
+}
+
+async function websiteFormFor(db: DbClient, accountId: string, formId: string, leadId: string) {
+  const [form, response] = await Promise.all([
+    db.from('forms').select('id, title').eq('account_id', accountId).eq('id', formId).maybeSingle(),
+    db
+      .from('form_responses')
+      .select('id')
+      .eq('account_id', accountId)
+      .eq('lead_id', leadId)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ])
+  const f = form.data as { id: string; title: string } | null
+  return { id: formId, title: f?.title ?? null, responseId: (response.data as { id: string } | null)?.id ?? null }
 }

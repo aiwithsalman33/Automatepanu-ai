@@ -4,6 +4,7 @@ import { getT } from '@/lib/i18n/translate'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { metaErrorResponse } from '@/lib/meta/route-helpers'
 import { toCsv } from '@/lib/export/csv'
+import { websiteFormTitles } from '@/lib/forms/responses-api'
 import { toXlsx } from '@/lib/export/xlsx'
 import { applyLeadFilters, encodeLeadCursor, decodeLeadCursor, parseLeadsQuery } from '@/lib/meta/leads-query'
 import {
@@ -91,9 +92,11 @@ export async function GET(request: Request) {
       db.from('meta_lead_forms').select('form_id, name').eq('account_id', accountId),
       db.from('account_members').select('user_id, full_name').eq('account_id', accountId),
     ])
+    const websiteFormName = await websiteFormTitles(db, accountId, rows.map((r) => r.website_form_id))
     const table = buildLeadExport(
       rows,
       {
+        websiteFormName,
         formName: new Map(((formsRes.data ?? []) as { form_id: string; name: string | null }[]).map((f) => [f.form_id, f.name])),
         memberName: new Map(
           ((membersRes.data ?? []) as { user_id: string; full_name: string | null }[]).map((m) => [m.user_id, m.full_name]),
