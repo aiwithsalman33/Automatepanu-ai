@@ -306,6 +306,9 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
       </Section>
 
       <Section title={t('privacy.title')} description={t('privacy.description')}>
+        {!s.privacy_url || !s.purpose_text.trim() ? (
+          <p className="rounded-lg bg-status-warning-bg px-3 py-2 text-sm text-status-warning">{t('privacy.noticeMissing')}</p>
+        ) : null}
         <Field label={t('privacy.url')} hint={t('privacy.urlHint')} htmlFor={ids.privacy}>
           <UrlInput id={ids.privacy} value={s.privacy_url} onChange={(v) => set({ privacy_url: v })} />
         </Field>
@@ -320,11 +323,13 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
             onChange={(e) => set({ retention_days: e.target.value ? Number(e.target.value) : null })}
           >
             <option value="">{t('privacy.keepForever')}</option>
-            {[30, 90, 180, 365, 730].map((d) => (
-              <option key={d} value={d}>
-                {t('privacy.days', { days: d })}
-              </option>
-            ))}
+            {[...new Set([30, 90, 180, 365, 730, ...(s.retention_days ? [s.retention_days] : [])])]
+              .sort((a, b) => a - b)
+              .map((d) => (
+                <option key={d} value={d}>
+                  {t('privacy.days', { days: d })}
+                </option>
+              ))}
           </select>
         </Field>
         <Toggle label={t('privacy.captcha')} hint={t('privacy.captchaHint')} checked={s.require_captcha} onChange={(v) => set({ require_captcha: v })} />

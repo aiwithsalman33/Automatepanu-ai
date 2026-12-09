@@ -1,4 +1,5 @@
 import type { SharedDb } from '@/lib/db/types'
+import { logText } from './log'
 
 /**
  * "Continue on WhatsApp": the thank-you screen's prefilled message carries
@@ -68,11 +69,11 @@ export async function linkFormReference(
         .eq('account_id', input.accountId)
         .eq('id', response.lead_id)
         .is('replied_at', null)
-      if (leadError) console.warn('[forms] lead replied_at update failed:', leadError.message)
+      if (leadError) console.warn('[forms] lead replied_at update failed:', logText(leadError))
     }
     return response.id
   } catch (err) {
-    console.warn('[forms] WhatsApp reference link failed:', err instanceof Error ? err.message : err)
+    console.warn('[forms] WhatsApp reference link failed:', logText(err))
     return null
   }
 }

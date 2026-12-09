@@ -288,10 +288,17 @@ describe('deleting responses', () => {
       await cc.query('RESET ROLE');
       const files = await cc.query('SELECT count(*)::int AS n FROM form_response_files WHERE response_id = $1', [responseId]);
       const lead = await cc.query('SELECT form_response_id FROM meta_leads WHERE id = $1', [leadId]);
-      return { files: files.rows[0].n as number, lead: lead.rows[0] as { form_response_id: string | null } | undefined };
+      const queued = await cc.query('SELECT storage_path FROM form_file_purges WHERE storage_path LIKE $1', [`%/${responseId}/%`]);
+      return {
+        files: files.rows[0].n as number,
+        lead: lead.rows[0] as { form_response_id: string | null } | undefined,
+        queued: queued.rows.map((r) => r.storage_path as string),
+      };
     });
     expect(after.files).toBe(0);
     expect(after.lead).toEqual({ form_response_id: null });
+    // The stored file is queued for the forms cron to remove.
+    expect(after.queued).toEqual([`account-${fx.A.accountId}/forms/${responseId}/cv.pdf`]);
   });
 
   it('members of the workspace can read file rows; others cannot', async () => {
@@ -304,5 +311,52 @@ describe('deleting responses', () => {
       attempt(cc, 'SELECT id FROM form_response_files WHERE response_id = $1', [responseId])
     );
     expect(theirs.status === 'ok' && theirs.rowCount, describeOutcome(theirs)).toBe(0);
+  });
+});
+
+describe("deleting a person's data", () => {
+  it('deleting a contact deletes the responses it sent and queues their files', async () => {
+    const formId = await newForm(fx.A.accountId);
+    const contact = await c.query(
+      `INSERT INTO contacts (account_id, user_id, phone, name) VALUES ($1, $2, '+919822222222', 'Erase me') RETURNING id`,
+      [fx.A.accountId, fx.A.members.owner.userId]
+    );
+    const contactId: string = contact.rows[0].id;
+    const response = await c.query(
+      `INSERT INTO form_responses (account_id, form_id, form_version, schema_snapshot, contact_id, name, phone)
+       VALUES ($1, $2, 1, $3, $4, 'Erase me', '+919822222222') RETURNING id`,
+      [fx.A.accountId, formId, SNAPSHOT, contactId]
+    );
+    const responseId: string = response.rows[0].id;
+    const path = `account-${fx.A.accountId}/forms/${responseId}/id.pdf`;
+    await c.query(
+      `INSERT INTO form_response_files (account_id, response_id, field_id, storage_path, file_name, mime, size_bytes)
+       VALUES ($1, $2, 'id', $3, 'id.pdf', 'application/pdf', 1)`,
+      [fx.A.accountId, responseId, path]
+    );
+
+    const after = await asPrincipal(c, user(fx.A.members.admin), async (cc) => {
+      const o = await attempt(cc, 'DELETE FROM contacts WHERE id = $1 RETURNING id', [contactId]);
+      expect(o.status === 'ok' && o.rowCount, describeOutcome(o)).toBe(1);
+      await cc.query('RESET ROLE');
+      const responses = await cc.query('SELECT count(*)::int AS n FROM form_responses WHERE id = $1', [responseId]);
+      const queued = await cc.query('SELECT account_id FROM form_file_purges WHERE storage_path = $1', [path]);
+      return { responses: responses.rows[0].n as number, queued: queued.rows };
+    });
+    expect(after.responses).toBe(0);
+    expect(after.queued).toEqual([{ account_id: fx.A.accountId }]);
+  });
+
+  it('members cannot read or empty the purge queue', async () => {
+    await c.query(`INSERT INTO form_file_purges (account_id, storage_path) VALUES ($1, $2)`, [
+      fx.A.accountId,
+      `account-${fx.A.accountId}/forms/x/q.pdf`,
+    ]);
+    for (const role of ['owner', 'admin'] as const) {
+      const read = await asPrincipal(c, user(fx.A.members[role]), (cc) => attempt(cc, 'SELECT id FROM form_file_purges'));
+      expect(read.status === 'error' && read.code === PRIVILEGE_ERROR, describeOutcome(read)).toBe(true);
+      const del = await asPrincipal(c, user(fx.A.members[role]), (cc) => attempt(cc, 'DELETE FROM form_file_purges'));
+      expect(del.status === 'error' && del.code === PRIVILEGE_ERROR, describeOutcome(del)).toBe(true);
+    }
   });
 });

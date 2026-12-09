@@ -33,6 +33,7 @@ import { isUniqueViolation } from '@/lib/contacts/dedupe'
 import { labelledAnswers, mappedDetails } from './answers'
 import { formResponseEmail } from './emails'
 import { emptySchema, parseFormSchema, parseFormSettings, type AnswerValue, type FormSettings } from './schema'
+import { logText } from './log'
 
 /** A response is retried by the forms cron up to this many attempts. */
 export const MAX_INGEST_ATTEMPTS = 5
@@ -178,7 +179,7 @@ export async function ingestFormResponse(
     return { status: 'done', contactId: contact?.id ?? null, leadId, leadCreated }
   } catch (err) {
     const key = err instanceof LeadError ? err.key : 'unexpected'
-    console.error(`[forms] response ${responseId} (account ${accountId}) ingest failed: ${key}`, err instanceof Error ? err.message : '')
+    console.error(`[forms] response ${responseId} (account ${accountId}) ingest failed: ${key}`, logText(err))
     await db
       .from('form_responses')
       .update({ ingest_error: key })
@@ -264,7 +265,7 @@ async function addDefaultTags(db: DbClient, accountId: string, contactId: string
     const { data } = await db.from('tags').select('id').eq('account_id', accountId).in('id', tagIds)
     await addTagsToContact(db, accountId, contactId, ((data as { id: string }[] | null) ?? []).map((t) => t.id))
   } catch (err) {
-    console.warn('[forms] default tags failed:', err instanceof Error ? err.message : err)
+    console.warn('[forms] default tags failed:', logText(err))
   }
 }
 
@@ -293,7 +294,7 @@ async function announce(db: DbClient, a: Announcement) {
       triggerType: 'new_contact_created',
       contactId: a.contact.id,
       context,
-    }).catch((err) => console.error('[forms] new_contact_created dispatch failed:', err instanceof Error ? err.message : err))
+    }).catch((err) => console.error('[forms] new_contact_created dispatch failed:', logText(err)))
   }
   // Every response (new contact or not): rules filter by form and answer.
   await runAutomationsForTrigger({
@@ -301,7 +302,7 @@ async function announce(db: DbClient, a: Announcement) {
     triggerType: 'form_submitted',
     contactId: a.contact?.id ?? null,
     context,
-  }).catch((err) => console.error('[forms] form_submitted dispatch failed:', err instanceof Error ? err.message : err))
+  }).catch((err) => console.error('[forms] form_submitted dispatch failed:', logText(err)))
 
   const notify = a.settings.notify
   let recipients: string[] = []
@@ -309,7 +310,7 @@ async function announce(db: DbClient, a: Announcement) {
     try {
       recipients = await notifyRecipients(db, a.accountId, notify.member_ids)
     } catch (err) {
-      console.warn('[forms] recipients failed:', err instanceof Error ? err.message : err)
+      console.warn('[forms] recipients failed:', logText(err))
     }
   }
   if (notify.in_app && recipients.length) {
@@ -338,7 +339,7 @@ async function announce(db: DbClient, a: Announcement) {
         '[forms]',
       )
     } catch (err) {
-      console.warn('[forms] notifications failed:', err instanceof Error ? err.message : err)
+      console.warn('[forms] notifications failed:', logText(err))
     }
   }
   if (notify.email && recipients.length) await emailMembers(db, a, recipients)
@@ -394,6 +395,6 @@ async function emailMembers(db: DbClient, a: Announcement, userIds: string[]) {
     }
   } catch (err) {
     if (err instanceof MailerNotConfiguredError) return
-    console.warn('[forms] notification email failed:', err instanceof Error ? err.message : err)
+    console.warn('[forms] notification email failed:', logText(err))
   }
 }

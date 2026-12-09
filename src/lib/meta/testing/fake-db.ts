@@ -23,6 +23,14 @@ function cmp(a: unknown, b: unknown): number {
   return String(a) < String(b) ? -1 : 1
 }
 
+/** A column, or one key of a JSON column (`settings->retention_days`, `settings->>x`). */
+function val(r: Row, k: string): unknown {
+  const m = /^(\w+)->>?(\w+)$/.exec(k)
+  if (!m) return r[k]
+  const obj = r[m[1]]
+  return obj && typeof obj === 'object' ? (obj as Row)[m[2]] : undefined
+}
+
 /** SQL LIKE / ILIKE (case-insensitive) with backslash escapes. */
 function likeToRegex(pattern: string): RegExp {
   const esc = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -202,8 +210,8 @@ export function makeFakeDb(tables: Tables = {}, rpc: Record<string, (args: Recor
       lte: (k: string, v: unknown) => (filters.push((r) => r[k] != null && cmp(r[k], v) <= 0), b),
       lt: (k: string, v: unknown) => (filters.push((r) => r[k] != null && cmp(r[k], v) < 0), b),
       ilike: (k: string, pattern: string) => (filters.push((r) => r[k] != null && likeToRegex(pattern).test(String(r[k]))), b),
-      is: (k: string, v: unknown) => (filters.push((r) => (v === null ? r[k] == null : r[k] === v)), b),
-      not: (k: string, o: string, v: unknown) => (filters.push((r) => (o === 'is' && v === null ? r[k] != null : r[k] !== v)), b),
+      is: (k: string, v: unknown) => (filters.push((r) => (v === null ? val(r, k) == null : val(r, k) === v)), b),
+      not: (k: string, o: string, v: unknown) => (filters.push((r) => (o === 'is' && v === null ? val(r, k) != null : val(r, k) !== v)), b),
       or: (expr: string) => ((usedOr = true), filters.push(parseOr(expr)), b),
       update: (p: Row, o?: { count?: string }) => ((op = 'update'), (patch = p), o?.count ? (counting = { head: false }) : null, b),
       delete: (o?: { count?: string }) => ((op = 'delete'), o?.count ? (counting = { head: false }) : null, b),

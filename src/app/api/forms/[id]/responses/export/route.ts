@@ -18,6 +18,7 @@ import {
 } from '@/lib/forms/responses-query'
 import { csvLine, exportColumns, exportHeaders, exportRow, responsesFileName, type ExportContext } from '@/lib/forms/responses-export'
 import { parseFormSchema, type FormSchema } from '@/lib/forms/schema'
+import { logText } from '@/lib/forms/log'
 
 type Ctx = { params: Promise<{ id: string }> }
 const BATCH = 500
@@ -142,7 +143,7 @@ export async function GET(request: Request, { params }: Ctx) {
           const leads = await leadsFor(db, accountId, next.value.map((r) => r.lead_id).filter((x): x is string => Boolean(x)))
           controller.enqueue(enc.encode(next.value.map((r) => csvLine(exportRow(r, columns, { ...ctx, leads })) + '\r\n').join('')))
         } catch (err) {
-          console.error(`[forms] export of form ${id} failed:`, err instanceof Error ? err.message : err)
+          console.error(`[forms] export of form ${id} failed:`, logText(err))
           controller.error(err)
         }
       },

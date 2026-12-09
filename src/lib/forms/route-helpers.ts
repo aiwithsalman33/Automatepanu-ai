@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { ForbiddenError, UnauthorizedError, toErrorResponse } from '@/lib/auth/account'
 import { getT } from '@/lib/i18n/translate'
+import { logText } from './log'
 
 const t = getT('Api.forms')
 
@@ -9,7 +10,7 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 /** Errors inside a /api/forms route → JSON. Never leaks internals; logs ids only. */
 export function formsErrorResponse(err: unknown, logLabel: string): NextResponse {
   if (err instanceof UnauthorizedError || err instanceof ForbiddenError) return toErrorResponse(err)
-  console.error(`[forms] ${logLabel}:`, err instanceof Error ? err.message : err)
+  console.error(`[forms] ${logLabel}:`, logText(err))
   return NextResponse.json({ error: t('unexpected') }, { status: 500 })
 }
 

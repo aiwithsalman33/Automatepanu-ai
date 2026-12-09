@@ -8,8 +8,6 @@
  */
 
 import type { DbClient } from '@/lib/db/types'
-import { objectStore, type ObjectStore } from '@/lib/storage/s3'
-import { FORM_FILES_BUCKET } from './files'
 import { emptySchema, parseFormSchema, parseFormSettings, type FormSchema, type FormSettings } from './schema'
 
 export interface ResponsesForm {
@@ -90,31 +88,13 @@ export async function memberNames(db: DbClient, accountId: string): Promise<Map<
 }
 
 /**
- * Delete responses for good: their stored files first (best effort: a
- * file the store can't delete is logged by path id and left), then the
- * rows (file rows and notifications go with them; a lead stays in the
- * CRM, unlinked). Returns how many responses were deleted.
+ * Delete responses for good. Their file rows and notifications go with
+ * them, and a trigger queues each stored file for the forms cron to
+ * remove from storage (form_file_purges, migration 0023); a lead stays
+ * in the CRM, unlinked. Returns how many responses were deleted.
  */
-export async function deleteResponses(
-  db: DbClient,
-  accountId: string,
-  formId: string,
-  ids: string[],
-  store: ObjectStore | null = objectStore(),
-): Promise<number> {
+export async function deleteResponses(db: DbClient, accountId: string, formId: string, ids: string[]): Promise<number> {
   if (!ids.length) return 0
-  const files = await filesFor(db, accountId, ids)
-  if (files.length && store) {
-    for (const f of files) {
-      try {
-        await store.delete(FORM_FILES_BUCKET, f.storage_path)
-      } catch (err) {
-        console.warn(`[forms] file ${f.id} of response ${f.response_id} not deleted:`, err instanceof Error ? err.message : err)
-      }
-    }
-  } else if (files.length) {
-    console.warn(`[forms] storage not configured: ${files.length} file(s) of deleted responses left in place`)
-  }
   const { count, error } = await db
     .from('form_responses')
     .delete({ count: 'exact' })

@@ -864,6 +864,19 @@ export const TABLES: TableSpec[] = [
       size_bytes: 1024,
     }),
   },
+  {
+    table: 'form_file_purges',
+    pk: 'id',
+    read: 'none',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      storage_path: `account-${ctx.accountId}/forms/${r()}.pdf`,
+    }),
+  },
 ];
 
 export const SPEC_BY_TABLE = new Map(TABLES.map((t) => [t.table, t]));
